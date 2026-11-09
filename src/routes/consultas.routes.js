@@ -1,0 +1,10 @@
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const consultas = usandoMySQL ? require('../controllers/mysql/consultas.controller') : require('../controllers/consultas.controller');
+const { autenticar, permitirPerfis } = require('../middlewares/auth.middlewares');
+router.use(autenticar, permitirPerfis('CLIENTE', 'TAROLOGO'));
+router.post('/', permitirPerfis('CLIENTE'), consultas.agendarConsulta);
+router.get('/minhas', consultas.listarMinhasConsultas);
+router.patch('/:id/status', consultas.alterarStatusConsulta);
+module.exports = router;

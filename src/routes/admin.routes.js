@@ -1,0 +1,11 @@
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const admin = usandoMySQL ? require('../controllers/mysql/admin.controller') : require('../controllers/admin.controller');
+const { autenticar, apenasAdmin } = require('../middlewares/auth.middlewares');
+router.use(autenticar, apenasAdmin);
+router.get('/dashboard', admin.painelAdmin);
+router.get('/tarologos', admin.listarTodosTarologos);
+router.patch('/tarologos/:id/status', admin.alterarStatusTarologo);
+router.delete('/tarologos/:id', admin.deletarTarologo);
+module.exports = router;

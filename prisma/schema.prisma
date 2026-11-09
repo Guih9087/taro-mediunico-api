@@ -1,0 +1,125 @@
+// Prisma 6.x: CommonJS / Node.js. Valores financeiros armazenados em centavos.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum TipoUsuario {
+  CLIENTE
+  TAROLOGO
+  ADMIN
+}
+
+enum StatusTarologo {
+  PENDENTE
+  APROVADO
+  BLOQUEADO
+}
+
+enum StatusConsulta {
+  AGENDADO
+  EM_ANDAMENTO
+  FINALIZADO
+  CANCELADO
+}
+
+enum TipoMovimento {
+  CREDITO_DEMO
+  DEBITO_CONSULTA
+  ESTORNO_CONSULTA
+  CREDITO_PAGAMENTO
+}
+
+model Usuario {
+  id                 Int                 @id @default(autoincrement())
+  nome               String              @db.VarChar(100)
+  email              String              @unique @db.VarChar(254)
+  senha              String              @db.VarChar(255)
+  tipo               TipoUsuario
+  ativo              Boolean             @default(true)
+  saldoCentavos      Int                 @default(0)
+  criadoEm           DateTime            @default(now())
+  atualizadoEm       DateTime            @updatedAt
+  perfilTarologo     PerfilTarologo?
+  consultasCliente   Consulta[]          @relation("ClienteConsultas")
+  consultasTarologo  Consulta[]          @relation("TarologoConsultas")
+  mensagens          Mensagem[]
+  movimentos         MovimentoCarteira[]
+  avaliacoesCliente  Avaliacao[]         @relation("ClienteAvaliacoes")
+  avaliacoesTarologo Avaliacao[]         @relation("TarologoAvaliacoes")
+}
+
+model PerfilTarologo {
+  usuarioId             Int            @id
+  usuario               Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  especialidade         String         @default("") @db.VarChar(120)
+  bio                   String         @db.Text
+  valorConsultaCentavos Int            @default(0)
+  valorMinutoCentavos   Int            @default(0)
+  disponivel            Boolean        @default(false)
+  status                StatusTarologo @default(PENDENTE)
+}
+
+model Consulta {
+  id                Int                 @id @default(autoincrement())
+  idCliente         Int
+  cliente           Usuario             @relation("ClienteConsultas", fields: [idCliente], references: [id], onDelete: Restrict)
+  idTarologo        Int
+  tarologo          Usuario             @relation("TarologoConsultas", fields: [idTarologo], references: [id], onDelete: Restrict)
+  dataHora          DateTime
+  fimPrevisto       DateTime
+  duracaoMinutos    Int
+  valorCentavos     Int
+  status            StatusConsulta      @default(AGENDADO)
+  criadoEm          DateTime            @default(now())
+  atualizadoEm      DateTime            @updatedAt
+  mensagens         Mensagem[]
+  avaliacao         Avaliacao?
+  movimentos        MovimentoCarteira[]
+  @@index([idCliente, status, dataHora])
+  @@index([idTarologo, status, dataHora])
+}
+
+model Mensagem {
+  id           Int      @id @default(autoincrement())
+  idConsulta   Int
+  consulta     Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  idEmissor    Int
+  emissor      Usuario  @relation(fields: [idEmissor], references: [id], onDelete: Restrict)
+  mensagem     String   @db.VarChar(2000)
+  criadoEm     DateTime @default(now())
+  @@index([idConsulta, criadoEm])
+}
+
+model MovimentoCarteira {
+  id                Int            @id @default(autoincrement())
+  idUsuario         Int
+  usuario           Usuario        @relation(fields: [idUsuario], references: [id], onDelete: Restrict)
+  idConsulta        Int?
+  consulta          Consulta?      @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  tipo              TipoMovimento
+  valorCentavos     Int
+  chaveIdempotencia String?        @unique @db.VarChar(191)
+  criadoEm          DateTime       @default(now())
+  @@index([idUsuario, criadoEm])
+  @@index([idConsulta, tipo])
+}
+
+model Avaliacao {
+  id            Int      @id @default(autoincrement())
+  idConsulta    Int      @unique
+  consulta      Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  idCliente     Int
+  cliente       Usuario  @relation("ClienteAvaliacoes", fields: [idCliente], references: [id], onDelete: Restrict)
+  idTarologo    Int
+  tarologo      Usuario  @relation("TarologoAvaliacoes", fields: [idTarologo], references: [id], onDelete: Restrict)
+  nota          Int
+  comentario    String   @db.Text
+  criadoEm      DateTime @default(now())
+  @@index([idTarologo, criadoEm])
+}

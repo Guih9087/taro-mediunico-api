@@ -1,0 +1,11 @@
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const tarologo = usandoMySQL ? require('../controllers/mysql/tarologos.controller') : require('../controllers/tarologos.controller');
+const { autenticar, apenasAdmin, permitirPerfis } = require('../middlewares/auth.middlewares');
+router.get('/', tarologo.listarTarologos);
+router.get('/:id', tarologo.buscarTarologo);
+router.post('/', tarologo.criarTarologo);
+router.put('/:id', autenticar, permitirPerfis('TAROLOGO'), tarologo.atualizarTarologo);
+router.delete('/:id', autenticar, apenasAdmin, tarologo.removerTarologo);
+module.exports = router;

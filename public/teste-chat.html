@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaroMediunico | Teste de Chat</title>
+  <link rel="stylesheet" href="/css/teste-chat.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/teste-chat.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>🔮 TaroMediunico — Teste de Chat</h1>
+    <p>Esta é uma página técnica de teste. Entre com uma conta que participe de uma consulta agendada.</p>
+    <form id="login">
+      <label>E-mail <input id="email" type="email" required autocomplete="username"></label>
+      <label>Senha <input id="senha" type="password" required autocomplete="current-password"></label>
+      <button type="submit">1. Autenticar</button>
+    </form>
+    <div class="painel">
+      <label>ID da consulta <input id="idConsulta" type="number" min="1" value="1"></label>
+      <button id="entrar" type="button" disabled>2. Entrar na sala</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Entre com sua conta para conectar.</p>
+    <section id="mensagens" aria-label="Mensagens do chat"></section>
+    <form id="chat">
+      <label>Mensagem <input id="mensagem" type="text" maxlength="2000" required></label>
+      <button type="submit" disabled>3. Enviar</button>
+    </form>
+  </main>
+</body>
+</html>
