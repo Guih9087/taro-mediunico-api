@@ -1,13 +1,10 @@
 'use strict';
-const { usandoMySQL, prisma } = require('../src/db/client');
+const { validarApi } = require('../src/db/destinos');
+const { verificarConexao } = require('./mysql-readonly');
 async function main() {
-    if (!usandoMySQL) throw new Error('Configure DATABASE_MODE=mysql no .env.');
-    await prisma.$connect();
-    const [usuarios, consultas, mensagens, movimentos] = await Promise.all([
-        prisma.usuario.count(), prisma.consulta.count(), prisma.mensagem.count(), prisma.movimentoCarteira.count()
-    ]);
-    console.log('MySQL + Prisma conectados e tabelas acessíveis.');
-    console.log({ usuarios, consultas, mensagens, movimentos });
+    if (process.env.DATABASE_MODE !== 'mysql') throw new Error('Configure DATABASE_MODE=mysql no .env.');
+    validarApi();
+    const resultado = await verificarConexao(process.env.DATABASE_URL, 'taro_dev', 'taromediunico_dev');
+    console.log(JSON.stringify(resultado, null, 2));
 }
-main().catch(e => { console.error('Falha no MySQL:', e.message); process.exitCode = 1; })
-    .finally(async () => { if (prisma) await prisma.$disconnect(); });
+main().catch(() => { console.error('Falha na verificacao MySQL; detalhes de conexao suprimidos.'); process.exitCode = 1; });

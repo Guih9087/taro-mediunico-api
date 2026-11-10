@@ -1,5 +1,10 @@
 # 🔮 TaroMediunico — Etapa 2: MySQL + Prisma
 
+> **Procedimento local atual:** siga [ETAPA2_5_1.md](ETAPA2_5_1.md) para MySQL84
+> em `127.0.0.1:3307`, com contas separadas para API e migrações. Preserve o `.env`
+> existente. As instruções originais de instalação abaixo são históricas; nesta
+> etapa estão autorizadas somente validações, sem provisionamento, migrations ou seeds.
+
 Esta versão acrescenta persistência com **MySQL + Prisma ORM 6.19.3**, mantendo os endpoints Express, Socket.io e a página técnica `public/teste-chat.html` da Etapa 1. O modo anterior em memória permanece selecionável para comparação e para os testes legados. **Não é um frontend comercial completo e não está pronto para receber dinheiro real.**
 
 > Escolhemos Prisma 6 para preservar o projeto CommonJS sem uma migração geral para ESM/TypeScript. A versão 7 possui requisitos distintos para a inicialização do cliente; não altere as versões do Prisma isoladamente.

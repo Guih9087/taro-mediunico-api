@@ -7,9 +7,10 @@ if (process.env.NODE_ENV === 'production' && modo !== 'mysql') throw new Error('
 const usandoMySQL = modo === 'mysql';
 let prisma = null;
 if (usandoMySQL) {
-    if (!process.env.DATABASE_URL) throw new Error('Configure DATABASE_URL antes de iniciar em DATABASE_MODE=mysql.');
+    require('./destinos').validarApi();
     const { PrismaClient } = require('@prisma/client');
-    prisma = new PrismaClient();
+    // Fixar a URL já validada, independentemente do carregamento automático de .env pelo Prisma.
+    prisma = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
 }
 
 async function encerrarBanco() {
