@@ -1,4 +1,5 @@
 // Prisma 6.x: CommonJS / Node.js. Valores financeiros armazenados em centavos.
+// CHECKs, ENGINE e collations específicos: migration inicial e ETAPA2_6_3.md.
 generator client {
   provider = "prisma-client-js"
 }
@@ -50,13 +51,14 @@ model Usuario {
   consultasTarologo  Consulta[]          @relation("TarologoConsultas")
   mensagens          Mensagem[]
   movimentos         MovimentoCarteira[]
+  operacoesIdempotentes OperacaoIdempotente[]
   avaliacoesCliente  Avaliacao[]         @relation("ClienteAvaliacoes")
   avaliacoesTarologo Avaliacao[]         @relation("TarologoAvaliacoes")
 }
 
 model PerfilTarologo {
   usuarioId             Int            @id
-  usuario               Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuario               Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   especialidade         String         @default("") @db.VarChar(120)
   bio                   String         @db.Text
   valorConsultaCentavos Int            @default(0)
@@ -68,9 +70,9 @@ model PerfilTarologo {
 model Consulta {
   id                Int                 @id @default(autoincrement())
   idCliente         Int
-  cliente           Usuario             @relation("ClienteConsultas", fields: [idCliente], references: [id], onDelete: Restrict)
+  cliente           Usuario             @relation("ClienteConsultas", fields: [idCliente], references: [id], onDelete: Restrict, onUpdate: Restrict)
   idTarologo        Int
-  tarologo          Usuario             @relation("TarologoConsultas", fields: [idTarologo], references: [id], onDelete: Restrict)
+  tarologo          Usuario             @relation("TarologoConsultas", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
   dataHora          DateTime
   fimPrevisto       DateTime
   duracaoMinutos    Int
@@ -78,6 +80,8 @@ model Consulta {
   status            StatusConsulta      @default(AGENDADO)
   criadoEm          DateTime            @default(now())
   atualizadoEm      DateTime            @updatedAt
+  valorMinutoCentavosAplicado Int
+  operacoesIdempotentes OperacaoIdempotente[]
   mensagens         Mensagem[]
   avaliacao         Avaliacao?
   movimentos        MovimentoCarteira[]
@@ -88,38 +92,63 @@ model Consulta {
 model Mensagem {
   id           Int      @id @default(autoincrement())
   idConsulta   Int
-  consulta     Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  consulta     Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
   idEmissor    Int
-  emissor      Usuario  @relation(fields: [idEmissor], references: [id], onDelete: Restrict)
+  emissor      Usuario  @relation(fields: [idEmissor], references: [id], onDelete: Restrict, onUpdate: Restrict)
   mensagem     String   @db.VarChar(2000)
   criadoEm     DateTime @default(now())
   @@index([idConsulta, criadoEm])
+  @@index([idEmissor])
 }
 
 model MovimentoCarteira {
   id                Int            @id @default(autoincrement())
   idUsuario         Int
-  usuario           Usuario        @relation(fields: [idUsuario], references: [id], onDelete: Restrict)
+  usuario           Usuario        @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
   idConsulta        Int?
-  consulta          Consulta?      @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  consulta          Consulta?      @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
   tipo              TipoMovimento
   valorCentavos     Int
-  chaveIdempotencia String?        @unique @db.VarChar(191)
+  chaveIdempotencia String         @unique @db.VarChar(191)
   criadoEm          DateTime       @default(now())
   @@index([idUsuario, criadoEm])
-  @@index([idConsulta, tipo])
+  @@unique([idConsulta, tipo])
 }
 
 model Avaliacao {
   id            Int      @id @default(autoincrement())
   idConsulta    Int      @unique
-  consulta      Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict)
+  consulta      Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
   idCliente     Int
-  cliente       Usuario  @relation("ClienteAvaliacoes", fields: [idCliente], references: [id], onDelete: Restrict)
+  cliente       Usuario  @relation("ClienteAvaliacoes", fields: [idCliente], references: [id], onDelete: Restrict, onUpdate: Restrict)
   idTarologo    Int
-  tarologo      Usuario  @relation("TarologoAvaliacoes", fields: [idTarologo], references: [id], onDelete: Restrict)
+  tarologo      Usuario  @relation("TarologoAvaliacoes", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
   nota          Int
   comentario    String   @db.Text
   criadoEm      DateTime @default(now())
   @@index([idTarologo, criadoEm])
+  @@index([idCliente])
+}
+
+// PROCESSANDO só deve existir dentro da transação de agendamento, sem commit isolado.
+enum EstadoOperacaoIdempotente {
+  PROCESSANDO
+  CONCLUIDA
+}
+
+model OperacaoIdempotente {
+  id            Int @id @default(autoincrement())
+  idUsuario     Int
+  usuario       Usuario @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  escopo        String @db.VarChar(32)
+  chaveHash     String @db.Char(64)
+  payloadHash   String @db.Char(64)
+  estado        EstadoOperacaoIdempotente @default(PROCESSANDO)
+  idConsulta    Int?
+  consulta      Consulta? @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  statusHttp    Int?
+  resposta      Json?
+  criadoEm      DateTime @default(now())
+  @@unique([idUsuario, escopo, chaveHash], map: "OperacaoIdempotente_usuario_escopo_chave_key")
+  @@index([idConsulta])
 }

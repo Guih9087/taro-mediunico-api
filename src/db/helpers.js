@@ -2,9 +2,22 @@
 const { Prisma } = require('@prisma/client');
 const { erroHttp } = require('../utils/validacao');
 
-function excecaoBanco(erro) {
-    if (erro?.code === 'P2002') return erroHttp(409, 'Registro já existente (e-mail ou avaliação duplicados).');
-    if (erro?.code === 'P2025') return erroHttp(404, 'Registro não encontrado.');
+function erroTransitorioBanco(erro) {
+    // Não incluir P2028 (erro genérico da API transacional) nem erros desconhecidos.
+    return ['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(erro?.code || erro?.errorCode);
+}
+function excecaoBanco(erro, { idempotencia = false, reservaIdempotente = false } = {}) {
+    const codigo = erro?.code || erro?.errorCode;
+    if (codigo === 'P2002') return erroHttp(409, reservaIdempotente
+        ? 'Conflito na reserva do agendamento. Repita com a mesma Idempotency-Key.'
+        : 'Registro já existente (e-mail, avaliação ou movimento duplicado).');
+    if (codigo === 'P2004') return erroHttp(409, 'Operação viola uma regra de integridade.');
+    if (codigo === 'P2034') return erroHttp(409, 'Conflito de escrita após as tentativas de transação. Repita a operação.');
+    if (codigo === 'P2020' || codigo === 'P2000') return erroHttp(400, 'Valor fora dos limites suportados.');
+    if (codigo === 'P2025') return erroHttp(404, 'Registro não encontrado.');
+    if (erroTransitorioBanco(erro)) return erroHttp(503, idempotencia
+        ? 'Não foi possível confirmar o agendamento. Repita com a mesma Idempotency-Key.'
+        : 'Banco temporariamente indisponível.');
     return erro;
 }
 function clientePublico(u) {
@@ -42,4 +55,4 @@ async function transacaoSegura(prisma, fn) {
         }
     }
 }
-module.exports = { excecaoBanco, clientePublico, tarologoPublico, consultaPublica, transacaoSegura };
+module.exports = { excecaoBanco, erroTransitorioBanco, clientePublico, tarologoPublico, consultaPublica, transacaoSegura };

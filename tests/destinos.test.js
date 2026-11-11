@@ -11,7 +11,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { criarUrl, validarApi, validarMigracao } = require('../src/db/destinos');
-const { textoApiExistente, executarCli } = require('../scripts/prisma-local');
+const { textoApiExistente, executarCli, executarComandoLocal } = require('../scripts/prisma-local');
+const { simularCarregamento } = require('./fixtures/prisma-env-harness.cjs');
 const { verificarApiSemShadow } = require('../scripts/mysql-readonly');
 const api = criarUrl('taro_dev', 'taromediunico_dev', 'senha-ficticia-apenas-offline');
 const principal = criarUrl('taro_migrate', 'taromediunico_dev', 'senha-ficticia-apenas-offline');
@@ -61,14 +62,39 @@ test('Configuração: recusa variáveis de banco preexistentes sem revelar valor
     }
 });
 
-test('CLI: migração recusa destino inválido antes de carregar o Prisma CLI', () => {
-    const resultado = spawnSync(process.execPath, ['scripts/prisma-local.js', 'migrate'], {
-        cwd: require('node:path').resolve(__dirname, '..'), encoding: 'utf8',
-        env: { ...process.env, DATABASE_URL: api, SHADOW_DATABASE_URL: shadow }
+test('CLI: migração recusa destino inválido antes de carregar o Prisma CLI', async () => {
+    // Mesmo dispatcher usado pelo main, sem possibilidade de usar dependências reais.
+    let conexoes = 0, execucoes = 0;
+    const dependencias = {
+        conectar: async () => { conexoes++; throw new Error('conexao_nao_autorizada_no_teste'); },
+        executar: () => { execucoes++; throw new Error('CLI_nao_autorizado_no_teste'); }
+    };
+    for (const env of [
+        { DATABASE_URL: api, SHADOW_DATABASE_URL: shadow },
+        { DATABASE_URL: principal, SHADOW_DATABASE_URL: principal },
+        { DATABASE_URL: principal.replace(':3307', ':3306'), SHADOW_DATABASE_URL: shadow }, {}
+    ]) {
+        await assert.rejects(executarComandoLocal('migrate', env, dependencias),
+            erro => /Destino MySQL/.test(erro.message) && !erro.message.includes('mysql://'));
+    }
+    assert.equal(conexoes, 0);
+    assert.equal(execucoes, 0);
+});
+
+test('CLI: dispatcher usa os executores injetados e recusa falha de preflight antes do CLI', async () => {
+    const eventos = [];
+    const env = { DATABASE_URL: principal, SHADOW_DATABASE_URL: shadow };
+    await assert.rejects(executarComandoLocal('migrate', env, {
+        conectar: async () => { eventos.push('preflight'); throw new Error('preflight_simulado'); },
+        executar: () => { eventos.push('CLI'); }
+    }), /preflight_simulado/);
+    assert.deepEqual(eventos, ['preflight']);
+    eventos.length = 0;
+    await executarComandoLocal('validate', env, {
+        conectar: async () => { throw new Error('validate_nao_deve_conectar'); },
+        executar: args => { eventos.push(args[0]); }
     });
-    assert.equal(resultado.status, 1);
-    assert.match(resultado.stderr, /recusada/);
-    assert.doesNotMatch(resultado.stdout + resultado.stderr, /mysql:\/\//);
+    assert.deepEqual(eventos, ['validate']);
 });
 
 test('Memória: URLs de banco herdadas não importam o Prisma nem abrem conexão', () => {
@@ -188,26 +214,36 @@ function comAmbientePrismaOffline(operacao) {
     }
 }
 
-test('Prisma 6 real: carregador reproduz a expansão perigosa com dados fictícios, sem banco', () => {
-    comAmbientePrismaOffline((pasta, env) => {
-        Object.assign(env, {
-            DATABASE_URL: principal.replace('senha-ficticia-apenas-offline', 'prefixo${REDIRECIONAR}'),
-            SHADOW_DATABASE_URL: shadow,
-            REDIRECIONAR: '@203.0.113.9:3307/banco_inesperado?resto=', TARO_OFFLINE_MODE: 'unsafe'
-        });
-        assert.throws(() => validarMigracao(env));
-        // Executar somente validate, contornando intencionalmente o guardião neste teste
-        // para demonstrar o comportamento posterior do CLI. O preload proíbe a rede.
-        const resultado = spawnSync(process.execPath, ['--require', require.resolve('./fixtures/prisma-env-observer.cjs'),
-            require.resolve('prisma/build/index.js'), 'validate', '--schema', path.join(pasta, 'prisma/schema.prisma')],
-        { cwd: pasta, env, encoding: 'utf8', timeout: 30000 });
-        assert.equal(resultado.status, 0, 'CLI validate offline deve concluir sem acesso ao banco');
-        const observado = JSON.parse(fs.readFileSync(env.TARO_OFFLINE_REPORT, 'utf8'));
-        assert.equal(observado.loaderExecuted, true);
-        assert.equal(observado.hostChanged, true);
-        assert.equal(observado.databaseChanged, true);
-        assert.equal(observado.networkAttempts, 0);
+test('Harness simulado: carregador reproduz a expansão perigosa e o guardião impede a execução', () => {
+    const inseguro = {
+        DATABASE_URL: principal.replace('senha-ficticia-apenas-offline', 'prefixo${REDIRECIONAR}'),
+        SHADOW_DATABASE_URL: shadow,
+        REDIRECIONAR: '@203.0.113.9:3307/banco_inesperado?resto='
+    };
+    // Demonstrar em memória o efeito da expansão crua, sem iniciar o CLI.
+    const alterado = simularCarregamento(inseguro);
+    assert.notEqual(new URL(alterado.DATABASE_URL).hostname, '127.0.0.1');
+    assert.notEqual(new URL(alterado.DATABASE_URL).pathname, '/taromediunico_dev');
+    assert.throws(() => validarMigracao(alterado));
+    let iniciados = 0;
+    assert.throws(() => executarCli(['validate'], inseguro, () => { iniciados++; }));
+    assert.equal(iniciados, 0);
+
+    const protegido = {
+        ...inseguro, DATABASE_URL: criarUrl('taro_migrate', 'taromediunico_dev', 'prefixo${REDIRECIONAR}')
+    };
+    executarCli(['validate'], protegido, (_node, _args, opcoes) => {
+        iniciados++;
+        assert.equal(Object.isFrozen(opcoes.env), true);
+        const carregado = simularCarregamento(opcoes.env, 'MARCADOR_RAIZ=root', 'MARCADOR_SCHEMA=schema');
+        assert.equal(carregado.DATABASE_URL, opcoes.env.DATABASE_URL);
+        assert.equal(carregado.SHADOW_DATABASE_URL, opcoes.env.SHADOW_DATABASE_URL);
+        assert.equal(carregado.MARCADOR_RAIZ, 'root');
+        assert.equal(carregado.MARCADOR_SCHEMA, 'schema');
+        validarMigracao(carregado);
+        return { status: 0, stdout: '', stderr: '' };
     });
+    assert.equal(iniciados, 1); // Somente executor simulado, nunca Prisma CLI.
 });
 
 test('Prisma 6 real: ambiente protegido permanece idêntico após carregar .env da raiz e do schema', () => {

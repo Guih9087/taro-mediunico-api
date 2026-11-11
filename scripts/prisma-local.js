@@ -9,7 +9,7 @@ const { verificarConexao, verificarApiSemShadow } = require('./mysql-readonly');
 const raiz = path.resolve(__dirname, '..');
 const schema = path.join(raiz, 'prisma/schema.prisma');
 
-function executarCli(args, env, iniciar = spawnSync) {
+function executarCli(args, env, iniciar = spawnSync, informar = console.log) {
     const filhoEnv = { ...env, CHECKPOINT_DISABLE: '1', PRISMA_HIDE_UPDATE_MESSAGE: '1' };
     // Não permitir logs de depuração contendo dados de conexão.
     for (const chave of Object.keys(filhoEnv)) {
@@ -27,7 +27,7 @@ function executarCli(args, env, iniciar = spawnSync) {
     });
     // Saídas nativas podem conter URLs: nunca repassá-las ao terminal.
     if (resultado.error || resultado.status !== 0) throw new Error('Prisma CLI falhou; detalhes privados suprimidos.');
-    console.log('Prisma CLI: ' + args[0] + ' concluido.');
+    informar('Prisma CLI: ' + args[0] + ' concluido.');
 }
 
 function textoApiExistente(buffer) {
@@ -114,11 +114,7 @@ async function configurar(caminhoRelatorio) {
     }
 }
 
-async function main() {
-    const [comando, extra, ...resto] = process.argv.slice(2);
-    if (comando === 'configure' && resto.length === 0) return configurar(extra);
-    if (resto.length || extra) throw new Error('Argumentos adicionais nao autorizados.');
-    const env = { ...process.env };
+async function executarComandoLocal(comando, env, { conectar = verificarConexao, executar = executarCli } = {}) {
     // Migração não carrega o .env da API antes de verificar as duas URLs temporárias.
     validarMigracao(env);
     const comandos = {
@@ -129,14 +125,21 @@ async function main() {
     };
     if (!Object.hasOwn(comandos, comando)) throw new Error('Comando Prisma nao autorizado.');
     if (comando === 'migrate' || comando === 'deploy') {
-        await verificarConexao(env.DATABASE_URL, 'taro_migrate', 'taromediunico_dev');
-        await verificarConexao(env.SHADOW_DATABASE_URL, 'taro_migrate', 'taromediunico_shadow');
+        await conectar(env.DATABASE_URL, 'taro_migrate', 'taromediunico_dev');
+        await conectar(env.SHADOW_DATABASE_URL, 'taro_migrate', 'taromediunico_shadow');
     }
-    executarCli(comandos[comando], env);
+    executar(comandos[comando], env);
+}
+
+async function main() {
+    const [comando, extra, ...resto] = process.argv.slice(2);
+    if (comando === 'configure' && resto.length === 0) return configurar(extra);
+    if (resto.length || extra) throw new Error('Argumentos adicionais nao autorizados.');
+    await executarComandoLocal(comando, { ...process.env });
 }
 
 if (require.main === module) main().catch(() => {
     console.error('Operacao Prisma recusada ou falhou. Confira destinos e variaveis temporarias; detalhes privados suprimidos.');
     process.exitCode = 1;
 });
-module.exports = { textoApiExistente, acrescentarApi, executarCli };
+module.exports = { textoApiExistente, acrescentarApi, executarCli, executarComandoLocal };

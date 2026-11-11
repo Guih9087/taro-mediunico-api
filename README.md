@@ -1,6 +1,9 @@
 # 🔮 TaroMediunico — Etapa 2: MySQL + Prisma
 
-> **Procedimento local atual:** siga [ETAPA2_5_1.md](ETAPA2_5_1.md) para MySQL84
+> **Etapa atual 2.6.3:** [schema consolidado e primeira migration preparada para revisão](ETAPA2_6_3.md).
+> Nenhuma migration foi aplicada. Não executar comandos de aplicação ou seed nesta etapa.
+>
+> **Configuração local anterior:** siga [ETAPA2_5_1.md](ETAPA2_5_1.md) para MySQL84
 > em `127.0.0.1:3307`, com contas separadas para API e migrações. Preserve o `.env`
 > existente. As instruções originais de instalação abaixo são históricas; nesta
 > etapa estão autorizadas somente validações, sem provisionamento, migrations ou seeds.
@@ -62,7 +65,7 @@ npm.cmd run db:generate
 npm.cmd run db:check
 ```
 
-O comando `db:migrate` gera uma migração inicial a partir de `prisma/schema.prisma`, cria as tabelas em `taromediunico_dev` e gera o cliente. **Esta versão inclui o schema, não uma migração pré-gerada:** ela será criada localmente no primeiro `db:migrate`, quando existir uma conexão de verdade com o MySQL. Após rodar `db:migrate`, mantenha `prisma/migrations/` e o `package-lock.json` no seu projeto/Git (sem credenciais).
+O comando `db:migrate` conecta ao banco e aplica alterações; **não o execute na Etapa 2.6.3**. A primeira migration já está preparada em `prisma/migrations/20261110000000_inicial/migration.sql`, exclusivamente para revisão. Validação e geração offline pelo guardião estão descritas em [ETAPA2_6_3.md](ETAPA2_6_3.md). Aplicação, seed e commit exigem autorização futura.
 
 > Se `P1001`: verifique se o serviço MySQL está ligado e a porta 3306 está acessível. Se `P1000`: revise usuário/senha e encoding da URL. Se `P3014`: verifique se o banco shadow existe e se `taro_dev` possui permissões nele. **Nunca use `prisma migrate reset` em banco contendo dados importantes**, pois ele apaga as tabelas.
 

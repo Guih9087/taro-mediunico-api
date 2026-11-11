@@ -1,4 +1,5 @@
 'use strict';
+const { INT_MAX } = require('./limites');
 
 function erroHttp(status, mensagem) {
     const erro = new Error(mensagem);
@@ -11,7 +12,7 @@ function idPositivo(valor, nome = 'ID') {
         throw erroHttp(400, `${nome} inválido.`);
     }
     const numero = Number(valor);
-    if (!Number.isSafeInteger(numero) || numero <= 0) {
+    if (!Number.isSafeInteger(numero) || numero <= 0 || numero > INT_MAX) {
         throw erroHttp(400, `${nome} inválido.`);
     }
     return numero;
@@ -46,7 +47,7 @@ function moedaEmCentavos(valor, { permitirZero = false, maximo = 100000 } = {}) 
         throw erroHttp(400, 'Valor monetário inválido.');
     }
     const centavos = Math.round(valor * 100);
-    if (Math.abs(valor * 100 - centavos) > 1e-7 || (!permitirZero && centavos < 1)) {
+    if (!Number.isSafeInteger(centavos) || centavos > INT_MAX || Math.abs(valor * 100 - centavos) > 1e-7 || (!permitirZero && centavos < 1)) {
         throw erroHttp(400, 'Informe valor positivo com até duas casas decimais.');
     }
     return centavos;

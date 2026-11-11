@@ -127,6 +127,16 @@
     "/consultas": {
       "post": {
         "summary": "Agendar consulta (cliente)",
+        "description": "No modo MySQL, Idempotency-Key é opcional. Mesma chave e payload equivalente recuperam o status 201 e o JSON original; chave reutilizada com outro payload gera 409. Sem chave, mantém o comportamento legado. No modo memory, o cabeçalho não habilita idempotência.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "description": "Identificador opaco estável por operação, vinculado ao usuário autenticado. De 1 a 191 caracteres ASCII visíveis, sem espaços. Preservar a mesma chave nos retries.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 191, "pattern": "^[!-~]+$" }
+          }
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -134,10 +144,16 @@
         ],
         "responses": {
           "201": {
-            "description": "Consulta agendada"
+            "description": "Consulta agendada ou resposta original recuperada"
+          },
+          "400": {
+            "description": "ID, data, duração, tarifa ou cabeçalho inválido; saldo insuficiente"
           },
           "409": {
-            "description": "Conflito"
+            "description": "Sobreposição, payload divergente para a chave, operação pendente ou conflito de gravação"
+          },
+          "503": {
+            "description": "Não foi possível confirmar a operação; repetir com a mesma Idempotency-Key"
           }
         }
       }
