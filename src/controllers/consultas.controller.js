@@ -23,14 +23,14 @@ function agendarConsulta(req, res, next) {
             throw erroHttp(400, 'A data e hora devem ser válidas e futuras.');
         }
         const fim = new Date(inicio.getTime() + minutos * 60_000);
-        const tarologo = tarologos.find(t => t.id === id);
+        const tarologo = tarologos.find(t => t.id === id && t.ativo !== false);
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
         if (tarologo.status !== 'APROVADO' || !tarologo.disponivel) {
             throw erroHttp(400, 'Este tarólogo não está disponível para consultas.');
         }
         const tarifa = moedaEmCentavos(tarologo.valorMinuto, { maximo: 1000 });
         const valorCentavos = tarifa * minutos;
-        const cliente = clientes.find(c => c.id === req.usuario.id);
+        const cliente = clientes.find(c => c.id === req.usuario.id && c.ativo !== false);
         if (!cliente) throw erroHttp(404, 'Cliente não encontrado.');
         const conflito = consultas.some(c => {
             if (!['AGENDADO', 'EM_ANDAMENTO'].includes(c.status)) return false;

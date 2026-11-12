@@ -27,12 +27,12 @@ function buscarMeuPerfil(req, res, next) {
 }
 
 function listarTarologos(req, res) {
-    res.json(tarologos.filter(t => t.status === 'APROVADO').map(t => publicoTarologo(t)));
+    res.json(tarologos.filter(t => t.ativo !== false && t.status === 'APROVADO').map(t => publicoTarologo(t)));
 }
 
 function buscarTarologo(req, res, next) {
     try {
-        const tarologo = tarologos.find(t => t.id === idPositivo(req.params.id) && t.status === 'APROVADO');
+        const tarologo = tarologos.find(t => t.id === idPositivo(req.params.id) && t.ativo !== false && t.status === 'APROVADO');
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
         res.json(publicoTarologo(tarologo));
     } catch (erro) { next(erro); }
@@ -89,13 +89,14 @@ function removerTarologo(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         const index = tarologos.findIndex(t => t.id === id);
-        if (index < 0) throw erroHttp(404, 'Tarólogo não encontrado para remoção.');
+        if (index < 0 || tarologos[index].ativo === false) throw erroHttp(404, 'Tarólogo não encontrado para remoção.');
         const { consultas } = require('./consultas.controller');
         if (consultas.some(c => c.idTarologo === id && ['AGENDADO', 'EM_ANDAMENTO'].includes(c.status))) {
             throw erroHttp(409, 'Tarólogo possui consultas ativas.');
         }
-        tarologos.splice(index, 1);
-        return res.json({ mensagem: `Tarólogo com ID ${id} removido com sucesso.` });
+        tarologos[index].ativo = false;
+        require('../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'TAROLOGO', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
+        return res.json({ mensagem: `Tarólogo com ID ${id} desativado (histórico preservado).` });
     } catch (erro) { next(erro); }
 }
 

@@ -17,6 +17,7 @@ async function verificarToken(token) {
     } else {
         const { encontrarPorIdentidade } = require('../services/usuarios.service');
         usuario = encontrarPorIdentidade(decoded.tipo, decoded.id);
+        if (usuario?.ativo === false) throw new Error('Conta indisponível');
         if (usuario?.tipo === 'TAROLOGO' && usuario.status === 'BLOQUEADO') throw new Error('Conta indisponível');
     }
     if (!usuario || usuario.email !== decoded.email || usuario.tipo !== decoded.tipo) throw new Error('Conta indisponível');

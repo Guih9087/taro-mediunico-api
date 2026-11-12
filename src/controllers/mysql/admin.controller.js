@@ -1,7 +1,6 @@
 'use strict';
 const { prisma } = require('../../db/client');
-const { erroHttp, idPositivo } = require('../../utils/validacao');
-const { tarologoPublico, excecaoBanco } = require('../../db/helpers');
+const { tarologoPublico } = require('../../db/helpers');
 const { removerTarologo } = require('./tarologos.controller');
 
 async function painelAdmin(req, res, next) {
@@ -25,16 +24,9 @@ async function listarTodosTarologos(req, res, next) {
         res.json(lista.map(t => tarologoPublico(t, true)));
     } catch (e) { next(e); }
 }
-async function alterarStatusTarologo(req, res, next) {
-    try {
-        const id = idPositivo(req.params.id);
-        const { status } = req.body || {};
-        if (!['APROVADO', 'BLOQUEADO', 'PENDENTE'].includes(status)) throw erroHttp(400, 'Status inválido. Use APROVADO, BLOQUEADO ou PENDENTE.');
-        const usuario = await prisma.usuario.findFirst({ where: { id, tipo: 'TAROLOGO', ativo: true } });
-        if (!usuario) throw erroHttp(404, 'Tarólogo não encontrado.');
-        await prisma.perfilTarologo.update({ where: { usuarioId: id }, data: { status } });
-        const t = await prisma.usuario.findUnique({ where: { id }, include: { perfilTarologo: true } });
-        res.json({ mensagem: `Status do tarólogo ${t.nome} alterado para ${status}.`, tarologo: tarologoPublico(t, true) });
-    } catch (e) { next(excecaoBanco(e)); }
-}
-module.exports = { painelAdmin, listarTodosTarologos, alterarStatusTarologo, deletarTarologo: removerTarologo };
+const { criarGestao } = require('../admin-usuarios.controller');
+const profissionais = criarGestao('TAROLOGO', { banco: prisma, apresentar: u => tarologoPublico(u, true) });
+const clientes = criarGestao('CLIENTE', { banco: prisma });
+module.exports = { painelAdmin, listarTodosTarologos, listarTarologosPaginados: profissionais.listar,
+    listarClientesPaginados: clientes.listar, alterarStatusCliente: clientes.alterar,
+    alterarStatusTarologo: profissionais.alterar, deletarTarologo: removerTarologo };

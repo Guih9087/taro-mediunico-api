@@ -42,6 +42,7 @@ async function deletarCliente(req, res, next) {
         const ativas = await prisma.consulta.count({ where: { idCliente: id, status: { in: ['AGENDADO', 'EM_ANDAMENTO'] } } });
         if (ativas) throw erroHttp(409, 'Cliente possui consultas ativas.');
         await prisma.usuario.update({ where: { id }, data: { ativo: false } });
+        require('../../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'CLIENTE', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
         res.json({ mensagem: `Cliente com ID ${id} desativado (histórico preservado).` });
     } catch (e) { next(excecaoBanco(e)); }
 }

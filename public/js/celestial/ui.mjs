@@ -19,7 +19,7 @@ export const data = v => {
     return Number.isNaN(d.getTime()) ? 'Data não informada' : new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
 };
 export const link = (texto, href, classe = 'button') => el('a', { href, class: classe }, texto);
-export const etiquetas = { AGENDADO: 'Agendada', EM_ANDAMENTO: 'Em atendimento', FINALIZADO: 'Finalizada', CANCELADO: 'Cancelada', APROVADO: 'Aprovado', PENDENTE: 'Pendente', BLOQUEADO: 'Bloqueado' };
+export const etiquetas = { ATIVO: 'Ativo', INATIVO: 'Conta desativada', AGENDADO: 'Agendada', EM_ANDAMENTO: 'Em atendimento', FINALIZADO: 'Finalizada', CANCELADO: 'Cancelada', APROVADO: 'Aprovado', PENDENTE: 'Pendente', BLOQUEADO: 'Bloqueado' };
 export const selo = status => el('span', { class: 'badge status-' + (Object.hasOwn(etiquetas, status) ? status.toLowerCase() : 'neutro') }, etiquetas[status] || 'Não informado');
 export function aviso(texto, tipo = 'info') { return el('p', { class: 'notice notice-' + tipo, role: tipo === 'erro' ? 'alert' : 'status' }, texto); }
 export function vazio(titulo, texto) { return el('div', { class: 'empty-state' }, el('span', { class: 'empty-star', 'aria-hidden': 'true' }, '✧'), el('h3', {}, titulo), el('p', {}, texto)); }

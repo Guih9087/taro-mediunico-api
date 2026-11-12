@@ -2,7 +2,7 @@
 
 const bcrypt = require('bcryptjs');
 const { demoEnabled } = require('../config');
-const { erroHttp, idPositivo, publicoTarologo } = require('../utils/validacao');
+const { publicoTarologo } = require('../utils/validacao');
 const { tarologos, removerTarologo } = require('./tarologos.controller');
 
 // Administrador não tem cadastro público; bootstrap de desenvolvimento apenas por variáveis de ambiente.
@@ -17,27 +17,23 @@ if (demoEnabled() && process.env.DEMO_ADMIN_EMAIL && process.env.DEMO_ADMIN_PASS
 }
 
 function painelAdmin(req, res) {
+    const { clientes } = require('./cliente.controller');
+    const { consultas } = require('./consultas.controller');
     res.json({ mensagem: 'Bem-vindo ao Painel Administrativo!', estatisticas: {
-        statusSistema: 'Operacional', usuarioLogado: req.usuario
+        statusSistema: 'Operacional', usuarioLogado: req.usuario,
+        clientes: clientes.filter(c => c.ativo !== false).length,
+        tarologos: tarologos.filter(t => t.ativo !== false).length, consultas: consultas.length,
+        valorConsultasFinalizadas: consultas.filter(c => c.status === 'FINALIZADO').reduce((total, c) => total + c.valorTotal, 0)
     }});
 }
 
 function listarTodosTarologos(req, res) {
-    res.json(tarologos.map(t => publicoTarologo(t, true)));
+    res.json(tarologos.filter(t => t.ativo !== false).map(t => publicoTarologo(t, true)));
 }
 
-function alterarStatusTarologo(req, res, next) {
-    try {
-        const id = idPositivo(req.params.id);
-        const { status } = req.body || {};
-        if (!['APROVADO', 'BLOQUEADO', 'PENDENTE'].includes(status)) {
-            throw erroHttp(400, 'Status inválido. Use APROVADO, BLOQUEADO ou PENDENTE.');
-        }
-        const tarologo = tarologos.find(t => t.id === id);
-        if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
-        tarologo.status = status;
-        res.json({ mensagem: `Status do tarólogo ${tarologo.nome} alterado para ${status}.`, tarologo: publicoTarologo(tarologo, true) });
-    } catch (erro) { next(erro); }
-}
-
-module.exports = { admins, painelAdmin, listarTodosTarologos, alterarStatusTarologo, deletarTarologo: removerTarologo };
+const { criarGestao } = require('./admin-usuarios.controller');
+const profissionais = criarGestao('TAROLOGO', { lista: () => tarologos, apresentar: u => publicoTarologo(u, true) });
+const clientes = criarGestao('CLIENTE', { lista: () => require('./cliente.controller').clientes });
+module.exports = { admins, painelAdmin, listarTodosTarologos, listarTarologosPaginados: profissionais.listar,
+    listarClientesPaginados: clientes.listar, alterarStatusCliente: clientes.alterar,
+    alterarStatusTarologo: profissionais.alterar, deletarTarologo: removerTarologo };

@@ -81,6 +81,7 @@ async function removerTarologo(req, res, next) {
         const ativas = await prisma.consulta.count({ where: { idTarologo: id, status: { in: ['AGENDADO', 'EM_ANDAMENTO'] } } });
         if (ativas) throw erroHttp(409, 'Tarólogo possui consultas ativas.');
         await prisma.usuario.update({ where: { id }, data: { ativo: false } });
+        require('../../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'TAROLOGO', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
         res.json({ mensagem: `Tarólogo com ID ${id} desativado (histórico preservado).` });
     } catch (e) { next(e); }
 }

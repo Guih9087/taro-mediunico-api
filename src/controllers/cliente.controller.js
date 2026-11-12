@@ -14,7 +14,7 @@ const clientes = demoEnabled() ? [
 let proximoId = clientes.length + 1;
 
 function listarClientes(req, res) {
-    return res.json(clientes.map(publicoCliente));
+    return res.json(clientes.filter(c => c.ativo !== false).map(publicoCliente));
 }
 
 function criarCliente(req, res, next) {
@@ -54,13 +54,15 @@ function deletarCliente(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         const index = clientes.findIndex(c => c.id === id);
-        if (index < 0) throw erroHttp(404, 'Cliente não encontrado.');
+        if (index < 0 || clientes[index].ativo === false) throw erroHttp(404, 'Cliente não encontrado.');
+        if (clientes[index].saldo !== 0) throw erroHttp(409, 'Cliente possui saldo; resolva-o antes de desativar a conta.');
         const { consultas } = require('./consultas.controller');
         if (consultas.some(c => c.idCliente === id && ['AGENDADO', 'EM_ANDAMENTO'].includes(c.status))) {
             throw erroHttp(409, 'Cliente possui consultas ativas.');
         }
-        clientes.splice(index, 1);
-        return res.json({ mensagem: `Cliente com ID ${id} removido com sucesso.` });
+        clientes[index].ativo = false;
+        require('../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'CLIENTE', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
+        return res.json({ mensagem: `Cliente com ID ${id} desativado (histórico preservado).` });
     } catch (erro) { next(erro); }
 }
 

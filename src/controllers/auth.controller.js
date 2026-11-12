@@ -11,7 +11,7 @@ function login(req, res, next) {
         const { email, senha } = req.body || {};
         if (typeof senha !== 'string' || !senha) throw erroHttp(400, 'E-mail e senha são obrigatórios.');
         const usuario = encontrarPorEmail(emailValido(email));
-        if (!usuario || !bcrypt.compareSync(senha, usuario.senha) || (usuario.tipo === 'TAROLOGO' && usuario.status === 'BLOQUEADO')) {
+        if (!usuario || usuario.ativo === false || !bcrypt.compareSync(senha, usuario.senha) || (usuario.tipo === 'TAROLOGO' && usuario.status === 'BLOQUEADO')) {
             throw erroHttp(401, 'Credenciais inválidas.');
         }
         const token = jwt.sign({ id: usuario.id, email: usuario.email, tipo: usuario.tipo }, jwtSecret(), {

@@ -25,6 +25,7 @@ function registrarChat(io) {
         } catch { next(new Error('Autenticação do chat inválida.')); }
     });
     io.on('connection', socket => {
+        require('./sessoes.service').registrarSessao(socket);
         const ultimoEnvio = { quando: 0 };
         socket.on('entrar_sala', async (idConsulta, ack) => {
             try {
