@@ -4,6 +4,7 @@ const { usandoMySQL } = require('../db/client');
 const tarologo = usandoMySQL ? require('../controllers/mysql/tarologos.controller') : require('../controllers/tarologos.controller');
 const { autenticar, apenasAdmin, permitirPerfis } = require('../middlewares/auth.middlewares');
 router.get('/', tarologo.listarTarologos);
+router.get('/meu-perfil', autenticar, permitirPerfis('TAROLOGO'), tarologo.buscarMeuPerfil);
 router.get('/:id', tarologo.buscarTarologo);
 router.post('/', tarologo.criarTarologo);
 router.put('/:id', autenticar, permitirPerfis('TAROLOGO'), tarologo.atualizarTarologo);

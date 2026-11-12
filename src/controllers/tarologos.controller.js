@@ -20,6 +20,12 @@ const tarologos = demoEnabled() ? [
 ] : [];
 let proximoId = tarologos.length + 1;
 
+function buscarMeuPerfil(req, res, next) {
+    const t = tarologos.find(t => t.id === req.usuario.id);
+    if (!t) return next(erroHttp(404, 'Perfil profissional não encontrado.'));
+    return res.json(publicoTarologo(t, true));
+}
+
 function listarTarologos(req, res) {
     res.json(tarologos.filter(t => t.status === 'APROVADO').map(t => publicoTarologo(t)));
 }
@@ -93,4 +99,4 @@ function removerTarologo(req, res, next) {
     } catch (erro) { next(erro); }
 }
 
-module.exports = { listarTarologos, buscarTarologo, criarTarologo, atualizarTarologo, removerTarologo, tarologos };
+module.exports = { listarTarologos, buscarTarologo, buscarMeuPerfil, criarTarologo, atualizarTarologo, removerTarologo, tarologos };

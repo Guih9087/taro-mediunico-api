@@ -25,7 +25,7 @@ const io = new Server(server, { cors: { origin: allowedOrigins(), methods: ['GET
 registrarChat(io);
 
 app.get('/health', (req, res) => res.json({ status: 'ok', persistencia: usandoMySQL ? 'mysql' : 'memory' }));
-app.get('/', (req, res) => res.redirect(302, '/teste-chat.html'));
+app.get('/', (req, res) => res.redirect(302, '/index.html'));
 app.use('/auth', require('./src/routes/auth.routes'));
 app.use('/clientes', require('./src/routes/cliente.routes'));
 app.use('/tarologos', require('./src/routes/tarologos.routes'));

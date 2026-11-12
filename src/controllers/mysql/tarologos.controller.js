@@ -5,6 +5,14 @@ const { erroHttp, idPositivo, texto, emailValido, senhaValida, moedaEmCentavos, 
 const { tarologoPublico, excecaoBanco, transacaoSegura } = require('../../db/helpers');
 const incluirPerfil = { perfilTarologo: true };
 
+async function buscarMeuPerfil(req, res, next) {
+    try {
+        const t = await prisma.usuario.findFirst({ where: { id: req.usuario.id, tipo: 'TAROLOGO', ativo: true }, include: incluirPerfil });
+        if (!t?.perfilTarologo) throw erroHttp(404, 'Perfil profissional não encontrado.');
+        res.json(tarologoPublico(t, true));
+    } catch (e) { next(e); }
+}
+
 async function listarTarologos(req, res, next) {
     try {
         const lista = await prisma.usuario.findMany({ where: { tipo: 'TAROLOGO', ativo: true,
@@ -76,4 +84,4 @@ async function removerTarologo(req, res, next) {
         res.json({ mensagem: `Tarólogo com ID ${id} desativado (histórico preservado).` });
     } catch (e) { next(e); }
 }
-module.exports = { listarTarologos, buscarTarologo, criarTarologo, atualizarTarologo, removerTarologo };
+module.exports = { listarTarologos, buscarTarologo, buscarMeuPerfil, criarTarologo, atualizarTarologo, removerTarologo };

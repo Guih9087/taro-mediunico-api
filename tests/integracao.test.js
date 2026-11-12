@@ -40,7 +40,7 @@ test('API: autenticação, perfis, carteira, agendamento e cancelamento', { skip
         assert.equal(jsChat.status, 200, 'O JavaScript do chat deve estar acessível');
         const redirecionamentoInicial = await fetch(`${url}/`, { redirect: 'manual' });
         assert.equal(redirecionamentoInicial.status, 302);
-        assert.equal(redirecionamentoInicial.headers.get('location'), '/teste-chat.html');
+        assert.equal(redirecionamentoInicial.headers.get('location'), '/index.html');
         const health = await api('/health');
         assert.equal(health.status, 200);
         assert.equal(health.dados.persistencia, 'memory');

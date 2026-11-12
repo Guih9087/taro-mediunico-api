@@ -25,6 +25,18 @@
         }
       }
     },
+    "/tarologos/meu-perfil": {
+      "get": {
+        "summary": "Consultar o próprio perfil de tarólogo, inclusive pendente",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Perfil profissional do usuário autenticado, sem senha" },
+          "401": { "description": "Token ausente, inválido ou conta indisponível" },
+          "403": { "description": "Perfil autenticado não é TAROLOGO" },
+          "404": { "description": "Perfil profissional não encontrado" }
+        }
+      }
+    },
     "/tarologos": {
       "get": {
         "summary": "Listar tarólogos aprovados",
