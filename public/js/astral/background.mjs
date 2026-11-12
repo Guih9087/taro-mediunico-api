@@ -87,8 +87,12 @@ export function iniciarAstral(host, { win = window, doc = document, carregarCena
     ouvir(toque, 'change', redimensionar);
     ouvir(win, 'resize', redimensionar);
     ouvir(win, 'hashchange', rota);
-    ouvir(win, 'pointermove', e => { if (cena && q().parallax) cena.pointer(e.clientX / win.innerWidth * 2 - 1, 1 - e.clientY / win.innerHeight * 2); });
-    ouvir(doc, 'pointerleave', () => cena?.pointer(0, 0));
+    ouvir(win, 'pointermove', e => {
+        if (cena && permitido() && q().parallax && e.pointerType === 'mouse') {
+            cena.pointer(e.clientX / win.innerWidth * 2 - 1, 1 - e.clientY / win.innerHeight * 2);
+        }
+    });
+    ouvir(doc, 'pointerleave', () => cena?.pointer(0, 0, false));
     ouvir(win, 'pagehide', e => {
         if (!e.persisted) { controle.dispose(); return; }
         cancelarIdle(); geracao++; loop.parar();

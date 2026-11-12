@@ -25,22 +25,26 @@ export function particulas(count, aspect, random = Math.random) {
     return { positions, sizes, phases, speeds };
 }
 
-// Aglomerados curtos nas margens; os vertices reutilizam o orcamento de estrelas.
+// Desenhos nas margens; os vertices reutilizam o orcamento de estrelas.
 export function constelacoes(aspect, mobile = false) {
     const grupos = [
-        [[-.94, .65], [-.82, .77], [-.73, .59], [-.84, .42], [-.69, .34]],
-        [[.72, .82], [.86, .68], [.76, .51], [.94, .38]],
-        [[-.95, -.43], [-.8, -.57], [-.91, -.79], [-.7, -.85]],
-        [[.94, -.36], [.8, -.48], [.89, -.67], [.74, -.82]]
+        { nodes: [[-.87,.8],[-.73,.93],[-.47,.82],[-.42,.62],[-.63,.58],[-.92,.6],[-.62,.75]],
+            edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,6],[1,6],[2,6],[4,6],[5,6]] },
+        { nodes: [[.56,.82],[.72,.58],[.8,.69],[.91,.52],[.72,.35]], edges: [[0,1],[1,2],[2,3],[3,4],[4,1]] },
+        { nodes: [[-.88,-.5],[-.67,-.43],[-.48,-.61],[-.57,-.79]], edges: [[0,1],[1,2],[2,3],[0,2]] },
+        { nodes: [[.48,-.35],[.72,-.2],[.94,-.39],[.92,-.68],[.63,-.85],[.43,-.62]],
+            edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[0,4],[2,5]] }
     ].slice(0, mobile ? 2 : 4);
     const positions = [], segments = [];
     for (const grupo of grupos) {
-        const vertices = grupo.map(([x, y]) => {
-            const margem = Math.sign(x) * (mobile ? .93 + (Math.abs(x) - .69) * .2 : .83 + (Math.abs(x) - .69) * .5);
-            return [margem * 120 * Math.tan(Math.PI / 6) * aspect, y * 120 * Math.tan(Math.PI / 6), -120];
+        const vertices = grupo.nodes.map(([x, y]) => {
+            // Comprimir a altura no retrato evita desenhos esticados junto aos textos.
+            const margem = mobile ? Math.sign(x) * (.57 + (Math.abs(x) - .4) * .75) : x;
+            const altura = mobile ? (x < 0 ? .84 + (y - .65) * .22 : .58 + (y - .6) * .26) : y;
+            return [margem * 120 * Math.tan(Math.PI / 6) * aspect, altura * 120 * Math.tan(Math.PI / 6), -120];
         });
         positions.push(...vertices.flat());
-        for (let i = 1; i < vertices.length; i++) segments.push(...vertices[i - 1], ...vertices[i]);
+        for (const [a, b] of grupo.edges) segments.push(...vertices[a], ...vertices[b]);
     }
     return { positions: new Float32Array(positions), segments: new Float32Array(segments) };
 }

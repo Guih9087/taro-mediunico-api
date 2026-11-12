@@ -41,13 +41,17 @@ test('Astral: quantidade, DPR e orcamento de pixels se adaptam ao dispositivo', 
 test('Astral: constelacoes ficam nas margens e mobile reduz vertices sem aumentar estrelas', async () => {
     const { constelacoes, qualidade } = await import('../public/js/astral/config.mjs');
     const desktop = constelacoes(1.5), mobile = constelacoes(.5, true);
-    assert.equal(desktop.positions.length / 3, 17); assert.equal(mobile.positions.length / 3, 9);
+    assert.equal(desktop.positions.length / 3, 22); assert.equal(mobile.positions.length / 3, 12);
     assert.ok(mobile.segments.length < desktop.segments.length);
     for (let i = 0; i < desktop.positions.length; i += 3) {
         const xNormal = desktop.positions[i] / (120 * Math.tan(Math.PI / 6) * 1.5);
-        assert.ok(Math.abs(xNormal) >= .82 && Math.abs(xNormal) <= .96001); // Tolerancia Float32.
+        assert.ok(Math.abs(xNormal) >= .41 && Math.abs(xNormal) <= .96001);
     }
-    for (let i = 0; i < mobile.positions.length; i += 3) assert.ok(Math.abs(mobile.positions[i] / (120 * Math.tan(Math.PI / 6) * .5)) >= .92);
+    for (let i = 0; i < mobile.positions.length; i += 3) {
+        const escala = 120 * Math.tan(Math.PI / 6);
+        assert.ok(Math.abs(mobile.positions[i] / (escala * .5)) >= .57);
+        assert.ok(mobile.positions[i + 1] / escala > .5);
+    }
     assert.equal(qualidade({ width: 1440, height: 900 }).count, 620);
     assert.equal(qualidade({ width: 390, height: 844 }).count, 190);
 });
@@ -60,6 +64,45 @@ test('Astral: loop e idempotente, limita FPS e nao acumula tempo oculto', async 
     tick(0); tick(16); tick(34); assert.equal(tempos.length, 2);
     loop.parar(); assert.equal(a.raf.size, 0);
     loop.iniciar(); tick(50000); assert.equal(tempos.at(-1), tempos.at(-2)); loop.parar();
+});
+
+test('Astral: mouse suavizado independe do FPS, retorna ao repouso e desliga no mobile', async () => {
+    const { criarInteracao } = await import('../public/js/astral/interaction.mjs');
+    const simular = fps => {
+        const mouse = criarInteracao(); mouse.apontar(4, -8);
+        let estado;
+        for (let i = 0; i < fps; i++) estado = mouse.atualizar(1 / fps);
+        return { mouse, estado };
+    };
+    const a = simular(30), b = simular(60);
+    assert.ok(Math.abs(a.estado.x - b.estado.x) < 1e-10);
+    assert.ok(a.estado.x > .99 && a.estado.x <= 1);
+    assert.ok(a.estado.y >= -1 && a.estado.y < -.99);
+    a.mouse.apontar(0, 0, false);
+    for (let i = 0; i < 60; i++) a.estado = a.mouse.atualizar(1 / 30);
+    assert.ok(Math.abs(a.estado.x) < .001 && a.estado.forca < .001);
+    b.mouse.apontar(1, 1);
+    assert.deepEqual(b.mouse.atualizar(1, false), { x: 0, y: 0, forca: 0 });
+    b.mouse.apontar(NaN, Infinity);
+    const invalido = b.mouse.atualizar(NaN);
+    assert.ok(Object.values(invalido).every(Number.isFinite));
+});
+
+test('Astral: apenas mouse desktop visivel interage e sair da pagina encerra a influencia', async () => {
+    const { iniciarAstral } = await import('../public/js/astral/background.mjs');
+    const a = ambiente(), movimentos = [];
+    const c = iniciarAstral(a.host, { win: a.win, doc: a.doc, carregarCena: async () => () => ({
+        render() {}, resize() {}, dispose() {}, pointer(...args) { movimentos.push(args); }
+    }) });
+    await a.preparar();
+    const evento = { clientX: 1400, clientY: 900, pointerType: 'mouse' };
+    a.win.emitir('pointermove', { ...evento, pointerType: 'touch' }); assert.equal(movimentos.length, 0);
+    a.win.emitir('pointermove', evento); assert.deepEqual(movimentos, [[1, -1]]);
+    a.doc.emitir('pointerleave'); assert.deepEqual(movimentos.at(-1), [0, 0, false]);
+    a.doc.hidden = true; a.win.emitir('pointermove', evento); assert.equal(movimentos.length, 2);
+    a.doc.hidden = false; a.toque.matches = true;
+    a.win.emitir('pointermove', evento); assert.equal(movimentos.length, 2);
+    c.dispose(); assert.equal(a.win.total + a.doc.total, 0);
 });
 test('Astral: uma instancia, pausa em aba oculta, retoma e descarta listeners/GPU', async () => {
     const { iniciarAstral } = await import('../public/js/astral/background.mjs');
