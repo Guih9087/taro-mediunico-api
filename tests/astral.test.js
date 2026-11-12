@@ -35,8 +35,21 @@ test('Astral: quantidade, DPR e orcamento de pixels se adaptam ao dispositivo', 
     assert.ok(1920 * 1080 * desk.pixelRatio ** 2 <= 1600001);
     const campo = particulas(80, 1.5);
     assert.equal(campo.positions.length, 240);
-    assert.ok(campo.sizes.every(n => Number.isFinite(n) && n >= 1.1 && n <= 5.71));
+    assert.ok(campo.sizes.every(n => Number.isFinite(n) && n >= 2 && n <= 8.21));
     assert.ok(new Set(campo.phases).size > 60); assert.ok(new Set(campo.speeds).size > 60);
+});
+test('Astral: constelacoes ficam nas margens e mobile reduz vertices sem aumentar estrelas', async () => {
+    const { constelacoes, qualidade } = await import('../public/js/astral/config.mjs');
+    const desktop = constelacoes(1.5), mobile = constelacoes(.5, true);
+    assert.equal(desktop.positions.length / 3, 17); assert.equal(mobile.positions.length / 3, 9);
+    assert.ok(mobile.segments.length < desktop.segments.length);
+    for (let i = 0; i < desktop.positions.length; i += 3) {
+        const xNormal = desktop.positions[i] / (120 * Math.tan(Math.PI / 6) * 1.5);
+        assert.ok(Math.abs(xNormal) >= .82 && Math.abs(xNormal) <= .96001); // Tolerancia Float32.
+    }
+    for (let i = 0; i < mobile.positions.length; i += 3) assert.ok(Math.abs(mobile.positions[i] / (120 * Math.tan(Math.PI / 6) * .5)) >= .92);
+    assert.equal(qualidade({ width: 1440, height: 900 }).count, 620);
+    assert.equal(qualidade({ width: 390, height: 844 }).count, 190);
 });
 test('Astral: loop e idempotente, limita FPS e nao acumula tempo oculto', async () => {
     const { criarLoop } = await import('../public/js/astral/animation.mjs');

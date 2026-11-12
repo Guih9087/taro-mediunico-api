@@ -5,10 +5,10 @@ body { isolation: isolate; }
     z-index: -1;
     pointer-events: none;
     overflow: hidden;
-    opacity: .58;
+    opacity: .92;
     background-image:
-        radial-gradient(1px 1px at 7% 16%, #dfc18c, transparent 3px),
-        radial-gradient(2px 2px at 89% 21%, #dfc18c88, transparent 4px),
+        radial-gradient(2px 2px at 7% 16%, #ffe0a3, transparent 4px),
+        radial-gradient(3px 3px at 89% 21%, #ffe0a3bb, transparent 6px),
         radial-gradient(1px 1px at 38% 8%, #d5b985, transparent 3px),
         radial-gradient(1px 1px at 63% 75%, #d5b98599, transparent 3px),
         radial-gradient(2px 2px at 19% 85%, #dfc18c88, transparent 4px),
@@ -17,8 +17,25 @@ body { isolation: isolate; }
         radial-gradient(1px 1px at 81% 56%, #dfc18c99, transparent 3px);
     background-repeat: no-repeat;
 }
+#astral-background::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at -20% 35%, #9551b84d, transparent 38%),
+        radial-gradient(ellipse at 120% 65%, #8d47c74d, transparent 38%);
+}
 #astral-background[data-state="webgl"] { background-image: none; }
-#astral-background.astral-quiet { opacity: .23; }
+#astral-background[data-state="webgl"]::before { display: none; }
+#astral-background.astral-quiet { opacity: .22; }
 #astral-background canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
-@media (max-width: 650px) { #astral-background { opacity: .43; } }
-@media (prefers-reduced-motion: reduce) { #astral-background { opacity: .45; } }
+.hero-art { isolation: isolate; }
+.hero-art::before {
+    content: "";
+    position: absolute;
+    inset: 10% 5%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse, #d7b7821f, #b18a4b0a 40%, transparent 68%);
+}
+@media (max-width: 650px) { #astral-background { opacity: .78; } }
+@media (prefers-reduced-motion: reduce) { #astral-background { opacity: .72; } }
