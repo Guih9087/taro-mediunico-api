@@ -11,6 +11,20 @@ const { criarPrismaFake } = require('./fixtures/prisma-agendamento-fake.cjs');
 const pedido = () => ({ idTarologo: 2, dataHora: new Date(Date.now() + 86400000).toISOString(), duracaoMinutos: 30 });
 const falha = (code, target) => Object.assign(new Error('detalhe_interno_ficticio'), { code, ...(target ? { meta: { target } } : {}) });
 
+test('CHECK nativo MySQL 3819 do Prisma 6.19.3 recebe 409 sem expor mensagem privada', () => {
+    const e = Object.assign(new Error('ConnectorError: Server(MysqlError { code: 3819, message: "Check constraint \'Usuario_saldo_intervalo_chk\' is violated.", state: "HY000" })'),
+        { name: 'PrismaClientUnknownRequestError', clientVersion: '6.19.3' });
+    const r = excecaoBanco(e);
+    assert.equal(r.status, 409); assert.equal(r.message, 'Operação viola uma regra de integridade.');
+    assert.notEqual(r, e);
+    for (const alteracao of [{ name: 'Error' }, { clientVersion: 'outra' }, { message: 'Usuario digitou 3819' },
+        { message: 'Server(MysqlError { code: 1452, message: "Check constraint \'x\' is violated." })' }]) {
+        const outro = Object.assign(new Error(e.message), e, alteracao);
+        assert.equal(excecaoBanco(outro), outro);
+    }
+    assert.equal(excecaoBanco({ code: 'P2010', meta: { code: '3819' } }).status, 409);
+});
+
 async function requisicao(db, chave, body = pedido()) {
     let resposta;
     const res = { status(status) { this.codigo = status; return this; }, json(json) { resposta = { status: this.codigo, json }; } };
