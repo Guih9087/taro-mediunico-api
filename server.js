@@ -26,6 +26,11 @@ registrarChat(io);
 
 app.get('/health', (req, res) => res.json({ status: 'ok', persistencia: usandoMySQL ? 'mysql' : 'memory' }));
 app.get('/', (req, res) => res.redirect(302, '/index.html'));
+// Somente os dois modulos ESM do Three.js; nao expor node_modules inteiro.
+const threeBuild = path.dirname(require.resolve('three'));
+for (const arquivo of ['three.module.js', 'three.core.js']) {
+    app.get('/vendor/three/' + arquivo, (req, res) => res.sendFile(path.join(threeBuild, arquivo)));
+}
 app.use('/auth', require('./src/routes/auth.routes'));
 app.use('/clientes', require('./src/routes/cliente.routes'));
 app.use('/tarologos', require('./src/routes/tarologos.routes'));

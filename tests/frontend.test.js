@@ -27,6 +27,13 @@ test('Frontend: paginas locais, CSP, perfil proprio pendente e contratos de auto
         assert.match(html, /lang="pt-BR"/); assert.match(html, /type="module"/);
         assert.doesNotMatch(html, /on(?:click|submit)=|<script[^>]*>\s*[^<\s]/i);
         for (const url of ['/css/celestial.css', '/css/paineis.css', '/img/oraculo.svg', '/js/celestial/app.mjs', '/teste-chat.html']) assert.equal((await fetch(base + url)).status, 200);
+        for (const url of ['/css/astral.css', '/js/astral/background.mjs', '/vendor/three/three.module.js', '/vendor/three/three.core.js']) {
+            const r = await fetch(base + url);
+            assert.equal(r.status, 200); assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
+            await r.arrayBuffer();
+        }
+        assert.equal((await fetch(base + '/vendor/three/package.json')).status, 404);
+        assert.equal((await fetch(base + '/node_modules/three/package.json')).status, 404);
         assert.equal((await pedir('/tarologos')).dados.length, 0);
         assert.equal((await pedir('/tarologos/meu-perfil')).status, 401);
         const r = await pedir('/tarologos', 'POST', { nome: '<img src=x onerror=alert(1)>', email: 'profissional.front@example.test', senha: 'senha-sintetica-31', valorMinuto: 3.5 });
