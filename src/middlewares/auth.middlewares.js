@@ -3,14 +3,14 @@ const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config');
 const { usandoMySQL, prisma } = require('../db/client');
 
-async function verificarToken(token) {
+async function verificarToken(token, banco = prisma) {
     const decoded = jwt.verify(token, jwtSecret(), { algorithms: ['HS256'] });
     if (!decoded || !Number.isSafeInteger(decoded.id) || !['CLIENTE', 'TAROLOGO', 'ADMIN'].includes(decoded.tipo)) {
         throw new Error('Identidade inválida');
     }
     let usuario;
     if (usandoMySQL) {
-        usuario = await prisma.usuario.findUnique({ where: { id: decoded.id }, include: { perfilTarologo: true } });
+        usuario = await banco.usuario.findUnique({ where: { id: decoded.id }, include: { perfilTarologo: true } });
         if (!usuario?.ativo || (usuario.tipo === 'TAROLOGO' && usuario.perfilTarologo?.status === 'BLOQUEADO')) {
             throw new Error('Conta indisponível');
         }

@@ -93,6 +93,7 @@ function alterarStatusConsulta(req, res, next) {
         } else {
             throw erroHttp(409, 'Transição de status não permitida para seu perfil ou estado atual.');
         }
+        require('../services/consulta-eventos.service').publicarEstadoConsulta(consulta);
         return res.json({ mensagem: `Status da consulta #${id} atualizado para ${consulta.status}.`, consulta,
             ...(status === 'CANCELADO' ? { valorEstornado: consulta.valorTotal } : {}) });
     } catch (erro) { next(erro); }

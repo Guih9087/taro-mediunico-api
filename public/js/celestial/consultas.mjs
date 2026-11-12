@@ -1,6 +1,6 @@
 import { requisitar } from './api.mjs';
 import { sessao } from './session.mjs';
-import { el, dinheiro, data, selo, carregar, vazio, aviso, confirmarAcao } from './ui.mjs';
+import { el, dinheiro, data, selo, carregar, vazio, aviso, confirmarAcao, link } from './ui.mjs';
 
 export function acoesConsulta(c, tipo, agora = Date.now()) {
     if (tipo === 'CLIENTE') return c.status === 'AGENDADO' ? [{ status: 'CANCELADO', texto: 'Cancelar consulta' }] : [];
@@ -22,6 +22,7 @@ export function consultas(signal) {
         if (!dados.length) return vazio('Sua jornada começa aqui', 'Você ainda não tem consultas. Seus próximos encontros aparecerão neste espaço.');
         return el('div', {}, dados.map(c => {
             const acoes = el('div', { class: 'actions appointment-actions' });
+            acoes.append(link(['AGENDADO', 'EM_ANDAMENTO'].includes(c.status) ? 'Abrir sala' : 'Ver atendimento', '#/atendimento/' + c.id, 'button button-small'));
             for (const acao of acoesConsulta(c, tipo)) {
                 acoes.append(el('button', { type: 'button', class: 'button button-outline button-small', disabled: acao.desabilitada,
                     title: acao.desabilitada ? 'Disponível a partir do horário agendado. Atualize a lista nesse horário.' : undefined,

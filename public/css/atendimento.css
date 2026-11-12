@@ -1,0 +1,47 @@
+.sala { width: min(1480px, calc(100% - 40px)); padding-block: 48px; }
+.sala-topo { display: flex; justify-content: space-between; align-items: start; gap: 24px; }
+.sala h1 { font-size: clamp(2.1rem, 4vw, 3.5rem); margin-bottom: 25px; }
+.sala h2 { font-size: 1.6rem; }
+.sala-participantes { display: flex; gap: 35px; flex-wrap: wrap; }
+.sala-participantes > div { display: grid; gap: 4px; min-width: 0; }
+.sala-participantes strong { overflow-wrap: anywhere; }
+.sala-participantes .eyebrow { margin: 0; font-size: .62rem; }
+.sala-topo .muted { margin-top: 18px; font-size: .85rem; }
+.sala-voltar, .sala-acoes { flex-wrap: wrap; }
+.sala-voltar { margin-bottom: 28px; justify-content: space-between; }
+.sala-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: 28px; align-items: start; }
+.sala-mesa, .sala-chat { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); min-width: 0; }
+.sala-mesa { padding: 35px; min-height: 550px; background: radial-gradient(ellipse at 50% 65%, #49315533, transparent 65%), var(--surface); }
+.sala-mesa .eyebrow { font-size: .65rem; }
+.mesa-host { min-height: 370px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 20px; padding: 30px; border: 1px solid #d7b78226; border-radius: 50%; margin-top: 30px; color: var(--muted); }
+.mesa-host p { max-width: 280px; font-size: .85rem; }
+.mesa-simbolo { color: var(--gold); font-size: 3rem; }
+.sala-chat { display: flex; flex-direction: column; height: clamp(570px, 78dvh, 820px); overflow: hidden; }
+.sala-chat-topo { padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.sala-chat-topo h2 { margin-bottom: 10px; }
+.sala-conexao { font-size: .76rem; color: var(--gold); margin-bottom: 12px; }
+.sala-mensagens { flex: 1; min-height: 160px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 24px; }
+.sala-vazia { color: var(--muted); text-align: center; font-size: .85rem; padding-block: 35px; }
+.sala-mensagem { max-width: 92%; border: 1px solid var(--line); background: #2a2039; border-radius: 12px 12px 12px 2px; padding: 13px 16px; margin: 0 auto 15px 0; }
+.sala-mensagem-propria { margin-inline: auto 0; background: #49344e; border-color: #8e735677; border-radius: 12px 12px 2px 12px; }
+.sala-mensagem-cabecalho { display: flex; justify-content: space-between; gap: 12px; font-size: .73rem; color: var(--gold); }
+.sala-mensagem-cabecalho strong { overflow-wrap: anywhere; }
+.sala-mensagem p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; margin: 8px 0; }
+.sala-mensagem time { font-size: .64rem; color: var(--muted); }
+.sala-compor { padding: 20px 24px; border-top: 1px solid var(--line); gap: 12px; }
+.sala-compor textarea { resize: vertical; min-height: 80px; max-height: 150px; }
+.sala-compor .field-hint { text-align: right; }
+.sala-novas { align-self: center; margin: 4px 10px; }
+.sala-novas[hidden] { display: none; }
+@media (max-width: 850px) {
+    .sala-layout { grid-template-columns: minmax(0, 1fr); }
+    .sala-chat { order: -1; height: clamp(580px, 85dvh, 800px); }
+    .sala-mesa { min-height: 260px; padding: 25px; }
+    .mesa-host { min-height: 200px; border-radius: 16px; padding: 20px; }
+}
+@media (max-width: 480px) {
+    .sala-topo { flex-direction: column; }
+    .sala-participantes { gap: 22px; }
+    .sala-mensagens, .sala-chat-topo, .sala-compor { padding: 18px; }
+    .sala-mensagem { max-width: 98%; }
+}

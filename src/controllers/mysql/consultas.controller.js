@@ -54,6 +54,7 @@ async function alterarStatusConsulta(req, res, next) {
             }
             return tx.consulta.findUnique({ where: { id } });
         });
+        require('../../services/consulta-eventos.service').publicarEstadoConsulta(atualizada);
         res.json({ mensagem: `Status da consulta #${id} atualizado para ${atualizada.status}.`, consulta: consultaPublica(atualizada),
             ...(status === 'CANCELADO' ? { valorEstornado: atualizada.valorCentavos / 100 } : {}) });
     } catch (e) { next(excecaoBanco(e)); }

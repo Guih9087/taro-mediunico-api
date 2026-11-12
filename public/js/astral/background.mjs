@@ -81,7 +81,7 @@ export function iniciarAstral(host, { win = window, doc = document, carregarCena
             if (cena) { const config = q(); cena.resize(config); loop.setFPS(config.fps); }
         });
     }
-    function rota() { host.classList.toggle('astral-quiet', /^#\/(cliente|tarologo|admin)(?:$|[/?])/.test(win.location.hash)); }
+    function rota() { host.classList.toggle('astral-quiet', /^#\/(cliente|tarologo|admin|atendimento)(?:$|[/?])/.test(win.location.hash)); }
     ouvir(doc, 'visibilitychange', sincronizar);
     ouvir(reduzir, 'change', sincronizar);
     ouvir(toque, 'change', redimensionar);
