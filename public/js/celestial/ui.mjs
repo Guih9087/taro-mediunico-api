@@ -22,6 +22,20 @@ export const link = (texto, href, classe = 'button') => el('a', { href, class: c
 export const etiquetas = { ATIVO: 'Ativo', INATIVO: 'Conta desativada', AGENDADO: 'Agendada', EM_ANDAMENTO: 'Em atendimento', FINALIZADO: 'Finalizada', CANCELADO: 'Cancelada', APROVADO: 'Aprovado', PENDENTE: 'Pendente', BLOQUEADO: 'Bloqueado' };
 export const selo = status => el('span', { class: 'badge status-' + (Object.hasOwn(etiquetas, status) ? status.toLowerCase() : 'neutro') }, etiquetas[status] || 'Não informado');
 export function aviso(texto, tipo = 'info') { return el('p', { class: 'notice notice-' + tipo, role: tipo === 'erro' ? 'alert' : 'status' }, texto); }
+export function confirmarAcao(titulo, descricao, signal, rotulo = 'Confirmar') {
+    if (signal.aborted) return Promise.resolve(false);
+    return new Promise(resolve => {
+        const dialog = el('dialog', { class: 'confirm-dialog', 'aria-labelledby': 'confirmar-consulta-titulo' });
+        const fechar = valor => { signal.removeEventListener('abort', cancelar); dialog.close(); dialog.remove(); resolve(valor); };
+        const cancelar = () => fechar(false);
+        dialog.append(el('h2', { id: 'confirmar-consulta-titulo' }, titulo), el('p', {}, descricao),
+            el('div', { class: 'actions' }, el('button', { class: 'button button-outline', type: 'button', onClick: cancelar }, 'Voltar'),
+                el('button', { class: 'button', type: 'button', onClick: () => fechar(true) }, rotulo)));
+        dialog.addEventListener('cancel', e => { e.preventDefault(); cancelar(); });
+        signal.addEventListener('abort', cancelar, { once: true });
+        document.body.append(dialog); dialog.showModal(); dialog.querySelector('button').focus();
+    });
+}
 export function vazio(titulo, texto) { return el('div', { class: 'empty-state' }, el('span', { class: 'empty-star', 'aria-hidden': 'true' }, '✧'), el('h3', {}, titulo), el('p', {}, texto)); }
 export function cabecalho(sobre, titulo, descricao) {
     return el('div', { class: 'section-heading' }, el('p', { class: 'eyebrow' }, sobre), el('h1', {}, titulo), el('p', { class: 'muted' }, descricao));

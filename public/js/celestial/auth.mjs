@@ -2,7 +2,7 @@ import { requisitar } from './api.mjs';
 import { sessao, destinoPerfil } from './session.mjs';
 import { el, campo, envio, aviso, link } from './ui.mjs';
 
-export function autenticacao(rota) {
+export function autenticacao(rota, { destinoAposLogin } = {}) {
     const login = rota === '/entrar';
     const tarologo = rota === '/cadastro/tarologo';
     const form = el('form', { id: login ? 'login' : 'cadastro', class: 'celestial-form' });
@@ -29,7 +29,7 @@ export function autenticacao(rota) {
             valorMinuto: Number(dados.get('valorMinuto')), valorConsulta: Number(dados.get('valorConsulta')) });
         try {
             const r = await requisitar(login ? '/auth/login' : tarologo ? '/tarologos' : '/clientes', { method: 'POST', body });
-            if (login) { sessao.salvar(r); location.hash = '#' + destinoPerfil(r.usuario.tipo); }
+            if (login) { sessao.salvar(r); location.hash = '#' + (destinoAposLogin?.(r.usuario) || destinoPerfil(r.usuario.tipo)); }
             else {
                 form.reset(); mensagens.replaceChildren(aviso(r.mensagem || 'Conta criada com sucesso.', 'sucesso'), link('Entrar na minha conta', '#/entrar', 'text-link'));
             }

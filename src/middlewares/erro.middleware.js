@@ -13,6 +13,7 @@ module.exports = (err, req, res, next) => {
     return res.status(status).json({
         sucesso: false,
         status,
+        ...(err.codigo === 'HORARIO_INDISPONIVEL' ? { codigo: err.codigo } : {}),
         mensagem: status === 500 || (status >= 500 && isProduction)
             ? 'Erro interno no servidor.' : (err.message || 'Erro interno no servidor.')
     });

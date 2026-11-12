@@ -39,7 +39,7 @@ try { storage = globalThis.sessionStorage; } catch { /* Modo privado restrito. *
 export const sessao = criarSessao(storage);
 
 export function acesso(rota, usuario) {
-    const perfil = Object.keys(destinos).find(p => destinos[p] === rota);
+    const perfil = /^\/agendar\/[1-9][0-9]*$/.test(rota) ? 'CLIENTE' : Object.keys(destinos).find(p => destinos[p] === rota);
     if (!perfil) return rota;
     return !usuario ? '/entrar' : usuario.tipo === perfil ? rota : destinoPerfil(usuario.tipo);
 }

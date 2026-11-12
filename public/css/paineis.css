@@ -1,4 +1,11 @@
 .dashboard { display: grid; grid-template-columns: 215px minmax(0, 1fr); gap: 50px; }
+.dashboard-admin { width: min(1660px, calc(100% - 40px)); grid-template-columns: 190px minmax(0, 1fr); gap: 32px; }
+.admin-communities { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; margin-top: 45px; align-items: start; }
+.admin-community { min-width: 0; container: comunidade / inline-size; }
+.admin-communities .panel-section { margin-top: 0; }
+.admin-community .admin-list { max-height: clamp(360px, 62vh, 760px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 4px 8px 8px 0; }
+.admin-community .admin-actions { flex-wrap: wrap; }
+.dashboard-admin .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .sidebar { border: 1px solid var(--line); border-radius: 10px; padding: 28px 20px; align-self: start; background: #1d152d80; }
 .sidebar-symbol { font-size: 2.8rem; color: var(--gold); }
 .sidebar .eyebrow { font-size: .6rem; margin: 12px 0; }
@@ -15,7 +22,20 @@
 .balance-card p { color: var(--muted); font-size: .8rem; }
 .balance-value { display: block; font: 2.8rem/1.6 Georgia, serif; color: var(--gold); }
 .panel-section { margin-top: 45px; }
-.appointment { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; margin-block: 15px; background: #21182d80; }
+.appointment { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 20px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; margin-block: 15px; background: #21182d80; }
+.appointment-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+.appointment .badge { justify-self: start; }
+.appointment h3, .appointment p { overflow-wrap: anywhere; }
+.reader-booking { margin-top: 20px; }
+.professional-page { max-width: 920px; }
+.professional-detail h1, .booking-result h1, .booking-pending h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.professional-page .actions { margin-top: 25px; flex-wrap: wrap; }
+.booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: start; }
+.booking-page .actions, .confirm-dialog .actions { flex-wrap: wrap; }
+.booking-layout > *, .booking-preview { min-width: 0; }
+.booking-preview { padding: 20px; border: 1px solid var(--line); border-radius: 8px; }
+.booking-preview p:last-child { margin-bottom: 0; }
+.booking-resume { margin-top: 24px; }
 .appointment-number { color: var(--gold); font-size: .6rem; letter-spacing: .14em; }
 .appointment h3 { margin: 8px 0; font-size: 1rem; }
 .appointment p { font-size: .78rem; margin: 0; }
@@ -49,14 +69,22 @@
 .confirm-dialog h2 { font-size: 2rem; }
 .confirm-dialog p { overflow-wrap: anywhere; }
 @media (max-width: 900px) {
+    .booking-layout { grid-template-columns: minmax(0, 1fr); }
     .dashboard { grid-template-columns: 1fr; gap: 30px; }
     .sidebar { padding: 22px; }
     .sidebar-symbol, .sidebar-email { display: none; }
     .sidebar nav { flex-direction: row; flex-wrap: wrap; padding-top: 14px; margin-top: 10px; gap: 15px; }
 }
 @media (max-width: 480px) {
+    .appointment { grid-template-columns: minmax(0, 1fr); }
     .admin-filters { grid-template-columns: minmax(0, 1fr); }
     .metrics { grid-template-columns: 1fr; }
     .appointment, .profile-summary { align-items: flex-start; flex-direction: column; }
     .admin-reader { grid-template-columns: 1fr; }
 }
+@container comunidade (max-width: 520px) {
+    .admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-filters .field:first-child { grid-column: 1 / -1; }
+    .admin-reader { grid-template-columns: minmax(0, 1fr); }
+}
+@container comunidade (max-width: 340px) { .admin-filters { grid-template-columns: minmax(0, 1fr); } }

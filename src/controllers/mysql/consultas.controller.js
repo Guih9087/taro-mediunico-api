@@ -20,8 +20,9 @@ const agendarConsulta = criarAgendamentoController();
 async function listarMinhasConsultas(req, res, next) {
     try {
         const where = req.usuario.tipo === 'CLIENTE' ? { idCliente: req.usuario.id } : { idTarologo: req.usuario.id };
-        const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' } });
-        res.json(lista.map(consultaPublica));
+        const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' },
+            include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true } } } });
+        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: c.tarologo.nome })));
     } catch (e) { next(e); }
 }
 
@@ -53,7 +54,8 @@ async function alterarStatusConsulta(req, res, next) {
             }
             return tx.consulta.findUnique({ where: { id } });
         });
-        res.json({ mensagem: `Status da consulta #${id} atualizado para ${atualizada.status}.`, consulta: consultaPublica(atualizada) });
+        res.json({ mensagem: `Status da consulta #${id} atualizado para ${atualizada.status}.`, consulta: consultaPublica(atualizada),
+            ...(status === 'CANCELADO' ? { valorEstornado: atualizada.valorCentavos / 100 } : {}) });
     } catch (e) { next(excecaoBanco(e)); }
 }
 module.exports = { agendarConsulta, criarAgendamentoController, listarMinhasConsultas, alterarStatusConsulta, dadosAgendamento };

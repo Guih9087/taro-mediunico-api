@@ -25,7 +25,7 @@ async function agendar(prisma, idUsuario, body, chave) {
             OR: [{ idCliente: idUsuario }, { idTarologo: id }],
             dataHora: { lt: fim }, fimPrevisto: { gt: inicio }
         } });
-        if (conflito) throw erroHttp(409, 'Já existe uma consulta neste intervalo de horário.');
+        if (conflito) throw Object.assign(erroHttp(409, 'Já existe uma consulta neste intervalo de horário.'), { codigo: 'HORARIO_INDISPONIVEL' });
         const desconto = await tx.usuario.updateMany({ where: {
             id: idUsuario, tipo: 'CLIENTE', ativo: true, saldoCentavos: { gte: valorCentavos, lte: INT_MAX }
         }, data: { saldoCentavos: { decrement: valorCentavos } } });

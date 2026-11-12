@@ -1,5 +1,5 @@
 import { requisitar } from './api.mjs';
-import { el, dinheiro, carregar, vazio } from './ui.mjs';
+import { el, dinheiro, carregar, vazio, link } from './ui.mjs';
 
 export function catalogo(signal) {
     const lista = el('div', { class: 'catalog-grid', id: 'lista-tarologos' });
@@ -11,7 +11,8 @@ export function catalogo(signal) {
                 el('span', { class: 'availability' }, t.disponivel ? 'Disponível' : 'Indisponível no momento')),
             el('h3', {}, t.nome), el('p', { class: 'specialty' }, t.especialidade || 'Leitura de tarot'),
             el('details', {}, el('summary', {}, 'Conheça o profissional'), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.')),
-            el('div', { class: 'reader-bottom' }, el('span', {}, el('strong', {}, dinheiro(t.valorMinuto)), ' / minuto'), el('span', { 'aria-hidden': 'true' }, '✧'))
+            el('div', { class: 'reader-bottom' }, el('span', {}, el('strong', {}, dinheiro(t.valorMinuto)), ' / minuto'), el('span', { 'aria-hidden': 'true' }, '✧')),
+            link('Ver detalhes e agendamento', '#/profissional/' + t.id, 'button button-outline button-small reader-booking')
         )));
     });
     return lista;

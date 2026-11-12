@@ -3,26 +3,27 @@
 const { tarologos } = require('./tarologos.controller');
 const { clientes } = require('./cliente.controller');
 const { erroHttp, idPositivo, moedaEmCentavos } = require('../utils/validacao');
+const { dadosAgendamento } = require('../utils/agendamento');
+const { identificarOperacao, chaveDaRequisicao } = require('../services/idempotencia.service');
 
 const consultas = [];
+// Apenas modo memory; no MySQL a reserva e o resultado sao persistidos na transacao.
+const operacoes = new Map();
 let proximoId = 1;
 
 function agendarConsulta(req, res, next) {
     try {
-        const { idTarologo, dataHora, duracaoMinutos = 30 } = req.body || {};
-        const id = idPositivo(idTarologo, 'ID do tarólogo');
-        if (typeof dataHora !== 'string' || !/(Z|[+-]\d{2}:\d{2})$/.test(dataHora)) {
-            throw erroHttp(400, 'Informe dataHora em ISO 8601 com fuso horário.');
+        const { id, inicio, fim, minutos } = dadosAgendamento(req.body, { exigirFuturo: false });
+        const identidade = identificarOperacao(req.usuario.id, chaveDaRequisicao(req), { id, inicio, minutos });
+        const chave = identidade && `${identidade.idUsuario}:${identidade.escopo}:${identidade.chaveHash}`;
+        const anterior = chave && operacoes.get(chave);
+        if (anterior) {
+            if (anterior.payloadHash !== identidade.payloadHash) throw erroHttp(409, 'Idempotency-Key já utilizada com outro agendamento.');
+            return res.status(201).json(structuredClone(anterior.resposta));
         }
-        const minutos = Number(duracaoMinutos);
-        if (!Number.isSafeInteger(minutos) || minutos < 10 || minutos > 240) {
-            throw erroHttp(400, 'A duração deve ser de 10 a 240 minutos inteiros.');
-        }
-        const inicio = new Date(dataHora);
-        if (Number.isNaN(inicio.getTime()) || inicio <= new Date()) {
+        if (inicio <= new Date()) {
             throw erroHttp(400, 'A data e hora devem ser válidas e futuras.');
         }
-        const fim = new Date(inicio.getTime() + minutos * 60_000);
         const tarologo = tarologos.find(t => t.id === id && t.ativo !== false);
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
         if (tarologo.status !== 'APROVADO' || !tarologo.disponivel) {
@@ -39,7 +40,7 @@ function agendarConsulta(req, res, next) {
             const cFim = new Date(cInicio.getTime() + c.duracaoMinutos * 60_000);
             return inicio < cFim && fim > cInicio;
         });
-        if (conflito) throw erroHttp(409, 'Já existe uma consulta neste intervalo de horário.');
+        if (conflito) throw Object.assign(erroHttp(409, 'Já existe uma consulta neste intervalo de horário.'), { codigo: 'HORARIO_INDISPONIVEL' });
         const saldoCentavos = moedaEmCentavos(cliente.saldo, { permitirZero: true, maximo: 1e9 });
         if (saldoCentavos < valorCentavos) {
             throw erroHttp(400, `Saldo insuficiente. Saldo: R$ ${(saldoCentavos / 100).toFixed(2)}, consulta: R$ ${(valorCentavos / 100).toFixed(2)}.`);
@@ -51,14 +52,17 @@ function agendarConsulta(req, res, next) {
         // Com dados em memória, estas operações são síncronas em um único processo.
         cliente.saldo = (saldoCentavos - valorCentavos) / 100;
         consultas.push(consulta);
-        return res.status(201).json({ mensagem: 'Consulta agendada com sucesso!', consulta, saldoRestante: cliente.saldo });
+        const resposta = JSON.parse(JSON.stringify({ mensagem: 'Consulta agendada com sucesso!', consulta, saldoRestante: cliente.saldo }));
+        if (chave) operacoes.set(chave, { payloadHash: identidade.payloadHash, resposta: structuredClone(resposta) });
+        return res.status(201).json(resposta);
     } catch (erro) { next(erro); }
 }
 
 function listarMinhasConsultas(req, res) {
     const usuario = req.usuario;
     const lista = consultas.filter(c => usuario.tipo === 'CLIENTE' ? c.idCliente === usuario.id : c.idTarologo === usuario.id);
-    res.json(lista);
+    res.json(lista.map(c => ({ ...c, nomeCliente: clientes.find(u => u.id === c.idCliente)?.nome ?? null,
+        nomeTarologo: tarologos.find(u => u.id === c.idTarologo)?.nome ?? null })));
 }
 
 function alterarStatusConsulta(req, res, next) {
@@ -89,7 +93,8 @@ function alterarStatusConsulta(req, res, next) {
         } else {
             throw erroHttp(409, 'Transição de status não permitida para seu perfil ou estado atual.');
         }
-        return res.json({ mensagem: `Status da consulta #${id} atualizado para ${consulta.status}.`, consulta });
+        return res.json({ mensagem: `Status da consulta #${id} atualizado para ${consulta.status}.`, consulta,
+            ...(status === 'CANCELADO' ? { valorEstornado: consulta.valorTotal } : {}) });
     } catch (erro) { next(erro); }
 }
 

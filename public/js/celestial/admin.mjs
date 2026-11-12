@@ -65,7 +65,7 @@ export function gestao(signal, tipo = 'TAROLOGO') {
             return pagina;
         }, pagina => {
         if (!Array.isArray(pagina.dados) || !Number.isInteger(pagina.total)) throw new Error('Não foi possível interpretar a lista de usuários.');
-        const lista = el('div', { class: 'admin-list' }, pagina.dados.map(t => {
+        const lista = el('div', { class: 'admin-list', tabindex: 0, 'aria-label': 'Resultados de ' + plural }, pagina.dados.map(t => {
             const acoes = el('div', { class: 'actions admin-actions' });
             for (const [status, texto] of cliente ? [['ATIVO', 'Desbloquear'], ['BLOQUEADO', 'Bloquear']] : [['APROVADO', 'Aprovar'], ['BLOQUEADO', 'Bloquear']]) {
                 if (t.status === status) continue;
