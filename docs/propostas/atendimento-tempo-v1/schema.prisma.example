@@ -23,6 +23,7 @@ model AtendimentoConsulta {
   idConsulta                 Int @id
   consulta                   Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
   politicaVersao             String @db.VarChar(24)
+  geracaoProcesso            String @db.Char(36)
   estado                     FaseAtendimento @default(AGUARDANDO)
   revisao                    BigInt @default(0)
   inicioPrevisto             DateTime @db.DateTime(3)

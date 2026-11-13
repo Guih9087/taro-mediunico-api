@@ -1,10 +1,11 @@
--- PROPOSTA NAO APLICADA. Fora de prisma/migrations; nao executar nesta fase.
+-- Copia revisavel do DDL versionado em 20261113000000_atendimento_tempo_v1, NAO APLICADO.
 -- Revisar com schema.prisma.example e README.md. Nenhuma tabela existente e alterada.
--- Somente depois de aprovacao: gerar/revisar nova migration pelo guardiao e integrar os CHECKs.
+-- A aplicacao e ativacao dependem de autorizacao separada; preservar os CHECKs manuais.
 
 CREATE TABLE `AtendimentoConsulta` (
   `idConsulta` INTEGER NOT NULL,
   `politicaVersao` VARCHAR(24) NOT NULL,
+  `geracaoProcesso` CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `estado` ENUM('AGUARDANDO','EM_ATENDIMENTO','PAUSADO','ENCERRADO') NOT NULL DEFAULT 'AGUARDANDO',
   `revisao` BIGINT NOT NULL DEFAULT 0,
   `inicioPrevisto` DATETIME(3) NOT NULL,
@@ -103,6 +104,7 @@ ALTER TABLE `AtendimentoConsulta`
   ADD CONSTRAINT `Atendimento_intervalo_aberto_chk` CHECK (
     (`intervaloInicioEm` IS NULL AND `confirmadoAteEm` IS NULL AND `estado` <> 'EM_ATENDIMENTO')
     OR (`intervaloInicioEm` IS NOT NULL AND `confirmadoAteEm` IS NOT NULL AND `estado` = 'EM_ATENDIMENTO'
+      AND `iniciadoEm` IS NOT NULL AND `intervaloInicioEm` >= `iniciadoEm`
       AND `intervaloInicioEm` >= `inicioPrevisto` AND `confirmadoAteEm` >= `intervaloInicioEm` AND `confirmadoAteEm` <= `fimPrevisto`)
   ) ENFORCED,
   ADD CONSTRAINT `Atendimento_ciclo_chk` CHECK (
@@ -112,6 +114,8 @@ ALTER TABLE `AtendimentoConsulta`
     OR (`estado` = 'ENCERRADO' AND `pausaDesde` IS NULL)
   ) ENFORCED,
   ADD CONSTRAINT `Atendimento_instantes_chk` CHECK (
+    (`iniciadoEm` IS NOT NULL OR `tempoFaturavelMs` = 0)
+    AND
     (`iniciadoEm` IS NULL OR (`iniciadoEm` >= `inicioPrevisto` AND `iniciadoEm` < `fimPrevisto`))
     AND (`pausaDesde` IS NULL OR (`iniciadoEm` IS NOT NULL AND `pausaDesde` >= `iniciadoEm` AND `pausaDesde` <= `fimPrevisto`))
     AND (`encerradoEm` IS NULL OR (`encerradoEm` <= `fimPrevisto` AND (`iniciadoEm` IS NULL OR `encerradoEm` >= `iniciadoEm`)))

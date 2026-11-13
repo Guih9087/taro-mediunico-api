@@ -1,186 +1,159 @@
-# Proteção financeira TEMPO_V1 — proposta de persistência, não aplicada
+# Atendimento TEMPO_V1 — preparação inativa da persistência
 
-Esta entrega implementa o motor isolado. **A sala e os controllers existentes ainda
-não usam esse motor; o comportamento financeiro do MySQL não foi modificado.**
-Não testar reembolso proporcional com dinheiro/dados persistidos supondo que a
-proteção já esteja ativa. A integração depende da segunda fase autorizada.
+A Etapa A implementou o motor isolado; a Etapa B prepara checkpoint, repositório,
+serviço e migration. **A proteção continua inativa na API e na sala atuais.**
+Não testar reembolso proporcional no dev supondo que a integração já foi ligada.
+Nenhum MySQL foi acessado ou alterado nesta preparação.
 
-## Artefatos para aprovação
+## Arquivos de banco
 
-- `schema.prisma.example`: fragmento com quatro modelos, dois enums e backrelations
-  propostas. Não é o schema ativo nem um schema autônomo.
-- `migration.sql.example`: DDL de revisão com quatro tabelas, sete FKs e dezesseis
-  CHECKs. Não está na pasta de migrations e não foi executado.
-- O fragmento foi composto com uma cópia do schema ativo em TEMP e validado pelo
-  executor/guardião existente, somente com `validate`, ambiente fictício e rede
-  Node bloqueada. Nenhum client foi gerado. Isso **não valida o SQL manual no MySQL**.
+- Migration preparada: `prisma/migrations/20261113000000_atendimento_tempo_v1/migration.sql`.
+- Schema completo candidato: `prisma/atendimento.schema.prisma`, com onze modelos.
+- Schema ativo: `prisma/schema.prisma`, continua com sete modelos, sem alterações.
+- `schema.prisma.example` é o fragmento revisável; `migration.sql.example` acompanha
+  o DDL versionado. Nenhum desses exemplos é carregado pela API.
+- Migration inicial e `migration_lock.toml` permanecem intactos.
 
-`Consulta`, `Usuario`, `MovimentoCarteira`, seus CHECKs, tarifas, contratos e
-histórico existentes são preservados. Não adicionar coluna obrigatória às tabelas
-existentes nem inventar tempos para consultas legadas. As backrelations propostas
-no Prisma não acrescentam colunas às tabelas antigas.
+A nova migration cria somente quatro tabelas: **48 colunas, 15 índices incluindo
+PKs, sete FKs RESTRICT e dezesseis CHECKs ENFORCED**. Não há DML, backfill, triggers,
+mudanças de privilégios, DROP ou alteração das sete tabelas existentes.
+Os schemas ativo e candidato foram validados offline pelo guardião em TEMP, com
+ambiente fictício e rede Node bloqueada. **Isso não valida os CHECKs no MySQL.**
 
-## Modelo e integridade
+| Tabela | Colunas | Relações e unicidade |
+| --- | --- | --- |
+| AtendimentoConsulta | 23 | PK/FK para Consulta: um atendimento e um resultado por consulta. FK opcional/única para MovimentoCarteira confirma um único estorno. |
+| PresencaAtendimento | 10 | FKs para atendimento e Usuario. ID interno aleatório em SHA-256, nunca JWT; papel, sequência, geração do processo, prontidão e validade. |
+| IntervaloAtendimento | 6 | FK para atendimento; ordem única por consulta, início/fim e motivo. Segmentos positivos, sem exclusão posterior. |
+| EventoAtendimento | 9 | FKs para atendimento e ator opcional. Sequência única por consulta e hash único; JSON mínimo e marca de publicação posterior ao commit. |
 
-| Registro | Responsabilidade |
-| --- | --- |
-| `AtendimentoConsulta` | Um por consulta; política, snapshots imutáveis do contrato/débito, revisão, relógio confirmado, estado e resultado único da liquidação. |
-| `PresencaAtendimento` | Uma sessão interna por aba/conexão, vinculada ao usuário e papel; prontidão, sequência, prazo e geração do processo. Várias sessões do mesmo papel continuam sendo um participante. |
-| `IntervaloAtendimento` | Segmentos fechados e confirmados, positivos, ordenados por consulta. O segmento aberto usa início/cursor no atendimento. |
-| `EventoAtendimento` | Eventos com sequência única por consulta e chave hash única; ator opcional para ações do sistema. `publicadoEm` permite entrega posterior às telas, após commit. |
+Todos usam InnoDB e DATETIME(3). Hashes/gerações têm comparação ascii_bin. Índices
+explícitos já cobrem as dependências das FKs; nenhuma FK textual depende das
+collations dos identificadores. CHECKs somente em colunas locais sem FKs.
 
-SQL exige InnoDB, DATETIME(3), contrato e cálculo local coerentes, tempo dentro do
-contratado, soma cobrado+estorno igual ao débito, faixas de inteiros e estados/nulos
-consistentes. Hashes têm comparação ascii_bin; nenhuma FK textual depende deles.
-Presenças não admitem ADMIN. FKs usam RESTRICT; CHECKs não envolvem colunas de FK.
+SQL garante faixas monetárias/temporais, contrato copiado coerente, estados/nulos
+consistentes e cálculo final em centavos. Aplicação ainda garante: vínculo real do
+participante, snapshots iguais à consulta/débito, sequência de eventos, intervalos
+sem sobreposição e soma igual ao acumulado, movimento da mesma consulta/cliente,
+ausência de movimento zero, disciplina de locks e imutabilidade do resultado.
+CHECKs não consultam outras linhas e não tornam um valor válido imutável sozinhos.
 
-Continuam exigindo transação na aplicação: participante realmente vinculado à
-consulta, snapshots iguais ao contrato e débito original, não sobreposição dos
-intervalos, soma dos intervalos/cursor igual ao acumulado, limite de quatro sessões
-por papel, monotonicidade de sequências e imutabilidade do resultado terminal.
-CHECKs não fazem comparações entre linhas, não consultam o relógio atual e não
-impedem sozinhos alterações posteriores de valores válidos.
+## Serviço preparado, sem ativação
 
-O vínculo do movimento de estorno deve apontar para o mesmo cliente/consulta,
-tipo e valor da liquidação; não pode existir quando o estorno é zero. Essas
-verificações também são transacionais. Mantém-se a unicidade existente
-`(idConsulta,tipo)` e a chave `consulta:{id}:estorno`, sem criar crédito arbitrário,
-novo tipo financeiro, estornos incrementais ou alterar o débito original.
+`criarServicoPersistente` recebe o client já obtido pelo guardião. Não cria
+PrismaClient, não importa `db/client`, não carrega `.env`, não instala rotas,
+listeners ou timers. `habilitado=false` é o padrão; operações recusam antes de
+acessar qualquer delegate. O client atual de sete modelos também não satisfaz os
+pré-requisitos da integração habilitada.
 
-## Regras executáveis desta fase
+O futuro bootstrap precisará fornecer `habilitado:true`, um marco de início da
+política e uma geração UUID única por processo. Não gerar uma geração por request.
+O marco não é um backfill: registro de atendimento só ocorre no novo agendamento,
+após o débito, **dentro da mesma transação existente**. Replay idempotente conserva
+o registro. Consulta sem atendimento não é inicializada implicitamente.
 
-`src/services/atendimento/motor.js` não importa Prisma, controllers, servidor,
-JWT ou `.env`; não abre sockets, não cria timers e não movimenta carteiras.
-Recebe contrato/débito do servidor e um relógio injetável. É síncrono; não é um
-substituto de lock/transação no banco. `atualizar()` e os comandos processam os
-prazos em ordem cronológica, mesmo se o chamador acordar atrasado.
+- `registrarNovaEmTransacao(tx, consulta)`: ponto de integração futura do agendamento.
+- `comandar(...)`: abre sessão interna, prontidão, presença, saída, início,
+  finalização/cancelamento ou atualização de prazos. Revalida vínculo e conta na
+  transação; transportes ainda precisam verificar JWT e derivar o ator autenticado.
+- `CHECKPOINT_PRESENCAS`: lote exclusivamente interno com contexto autenticado de
+  cada sessão. Nunca aceitar um array de identidades enviado pelo navegador.
+- `liquidar(id)`: somente atendimento já encerrado/PENDENTE; confirma o débito,
+  valida o resultado congelado e efetiva a carteira uma única vez.
+- `recuperarPendentes(limite, aposId)`: lote limitado e paginado por ID; falhas
+  permanecem pendentes e são identificadas sem detalhes privados. O worker futuro
+  deve avançar o cursor, inclusive sobre falhas, e iniciar novo ciclo depois.
 
-- AGUARDANDO: nenhuma cobrança. Prontidão e presença de ambos não autorizam o
-  início sozinhas; o tarólogo precisa iniciar, a partir do horário contratado.
-- EM_ATENDIMENTO: acumula somente até a menor confirmação vigente entre os dois
-  papéis. Não usa a validade futura da sessão para presumir atendimento prestado.
-- PAUSADO: perda da última presença pronta de qualquer papel interrompe o segmento.
-  A retomada antes de 60s abre outro segmento no instante atual, sem retroagir.
-- ENCERRADO: corte e resultado financeiro congelados. Tolerância vencida encerra
-  com `INTERRUPCAO_PROLONGADA`; não há retomada tardia ou extensão do horário.
-- Após cinco minutos sem início: `AUSENCIA_TAROLOGO`, `AUSENCIA_CLIENTE`,
-  `AUSENCIA_AMBOS` ou `NAO_INICIADO` se ambos estavam prontos, mas o profissional
-  não iniciou. Todos têm tempo zero e devolução integral, sem multa ao cliente.
-- Duração contratada/fimPrevisto encerram no primeiro limite; em empate com outros
-  prazos, o fim da reserva prevalece. Não se ultrapassa a agenda seguinte.
-- Cancelamento antes do início conserva devolução integral. Finalização manual
-  exige tarólogo participante e atendimento iniciado, inclusive quando pausado.
+Essas funções são internas, não endpoints de crédito. Não mapear genericamente o
+body do navegador para o serviço. Derivar `{id,tipo}` do JWT revalidado, vincular o
+handle ao socket e revogar presença em desconexão, mudança de sala, bloqueio e
+expiração. O backend atual permanece inalterado até a autorização de ativação.
 
-Uma presença expira após **15s sem confirmação**, parâmetro técnico explícito
-desta política. O adaptador futuro deve solicitar confirmações a cada no máximo
-5s. Aos 15s a sessão expirada é invalidada, exigindo nova entrada e prontidão;
-a tolerância de 60s começa na perda observada/expiração. A cauda desde a última
-confirmação bilateral não é cobrada. Nenhum mecanismo detecta instantaneamente
-uma queda física ainda não observada pelo servidor.
+O DTO público não inclui sessões/checkpoints, JWT ou históricos internos.
+Handles em SHA-256 identificam sessões e não substituem autorização. Os eventos
+guardam IDs, papéis, instantes, motivos e valores; não conteúdo de chat/credenciais.
 
-O lote de confirmações é uma operação **interna do servidor**, com um contexto
-autenticado verificado para cada sessão. Não expor um array de identidades ao
-navegador. No instante exato de fimPrevisto, um checkpoint bilateral válido pode
-confirmar o último intervalo antes do corte; sem essa evidência, o restante não é
-cobrado. Uma única confirmação não prova a presença do outro participante. O
-arredondamento é feito uma única vez, depois de somar os milissegundos confirmados,
-com multiplicação/divisão BigInt e resultados inteiros em centavos.
+## Tempo, persistência e reinício
 
-O relógio deve ser fonte de tempo do servidor: regressão causa recusa, sem crédito
-ou cálculo negativo. Na integração, usar uma fonte coerente entre processos,
-guardar UTC e converter somente na apresentação. O relógio visual do navegador
-não terá autoridade sobre o cálculo.
+Mantidas as regras TEMPO_V1: início no horário e com prontidão de ambos; só tempo
+bilateral confirmado; pausa imediata na perda observada; reconexão antes de 60s
+sem cobrança do intervalo; ausência após cinco minutos sem multa; encerramento
+na duração contratada/fimPrevisto, o primeiro. Presença técnica expira em 15s;
+confirmar a cada no máximo 5s. A cauda sem evidência bilateral não é cobrada.
 
-## Contrato do adaptador autenticado
+O motor agora aceita checkpoint validado. Valida política, contrato/débito, estados,
+presenças, sequência/eventos e soma/ordem dos intervalos. Uma consulta em andamento
+nunca vira um motor vazio. Um checkpoint bilateral no instante exato de fim pode
+confirmar o último segmento antes do corte; hidratar não consome esse prazo antes
+do comando correspondente. Todos os tempos vêm do relógio do servidor.
 
-1. Revalidar JWT, conta ativa/aprovação e vínculo antes de cada comando.
-2. Extrair somente `{ id, tipo }` do usuário autenticado; não copiar identidade do
-   body. Guardar o handle da sessão no socket/contexto interno, associado à consulta.
-3. Aceitar somente campos previstos. Sequência crescente evita replay/atraso na
-   mesma sessão; sessão antiga/revogada não pode confirmar uma nova conexão.
-4. Iniciar/finalizar/cancelar com revisão esperada. Resultados terminais repetidos
-   retornam o mesmo corte/valores; uma revisão antiga não encerra um atendimento
-   ainda ativo que já passou por outras transições.
-5. Saída de sala, mudança de consulta, bloqueio, expiração JWT e desconexão devem
-   revogar a presença correspondente. Uma aba sair não apaga outra aba válida.
-6. Limitar frequência de comandos; não registrar JWT, senhas ou conteúdo de chat
-   nos eventos financeiros. IDs, papel, instantes e motivos bastam para auditoria.
+O atendimento também guarda `geracaoProcesso`. Na troca de geração, presenças
+antigas são revogadas e o segmento fecha no cursor já persistido; não é acumulado
+tempo até o novo relógio. O motor pausa desde o último checkpoint e processa os
+prazos vencidos no comando de atualização. Não cobra indisponibilidade do processo.
+Relógio regressivo ou checkpoint inconsistente causa recusa/revisão.
 
-O snapshot bruto contém handles internos e eventos para o repositório/testes;
-não devolvê-lo diretamente por HTTP/Socket.io. Publicar DTO mínimo com estado,
-tempo confirmado, motivo, revisão e valores, sem lista interna de sessões/eventos.
+A recuperação está preparada e testada em memória/driver simulado. Ainda faltam
+worker real, coordenação do ciclo de vida do processo e notificações persistidas.
+O desenho atual exige um processo ativo por geração; dois processos com gerações
+diferentes seriam tratados como reinício e não constituem suporte a escala horizontal.
 
-## Liquidação e concorrência da segunda fase
+## Corte e liquidação
 
-O adaptador MySQL ainda precisa ser implementado e testado. Fluxo proposto:
+Toda operação usa transação Serializable/retry P2034 existente. Lock parametrizado
+na Consulta antecede leitura/CAS do atendimento e alteração da carteira. Todas as
+rotas e workers da futura integração deverão respeitar essa disciplina; manter
+algum caminho antigo alterando o status independentemente seria inseguro.
 
-1. Sob lock/versionamento da consulta e do atendimento, fechar o intervalo,
-   persistir corte e resultado imutável e marcar ENCERRADO/PENDENTE. A sala deve
-   impedir novas interações nesse estado, mesmo antes da conclusão financeira.
-2. Outra transação Serializable lê o resultado e o débito original. Para estorno
-   positivo, incrementa saldo com limite INT32, cria o movimento único e vincula-o.
-   Registra conclusão, evento e status FINALIZADO (se iniciou) ou CANCELADO (se
-   não iniciou), atomicamente. Estorno zero não cria movimento.
-3. Uma falha na segunda transação conserva o corte PENDENTE; não retoma contagem,
-   não perde o crédito devido e não anuncia sucesso. Worker repete o mesmo intento.
-4. P2002 exige ler o resultado vencedor e comparar cliente/consulta/valor/chave,
-   nunca presumir sucesso. P2034 permite retry limitado do mesmo comando. Perda
-   de resposta após commit recupera o resultado persistido, sem creditar de novo.
+1. Persistir encerramento, intervalos/eventos e resultado PENDENTE sob lock/CAS.
+   A contagem fica congelada e a sala deve impedir novas interações.
+2. Outra transação valida o corte/débito. Incrementa saldo condicionado ao INT32,
+   insere estorno positivo, confirma vínculo/marca CONCLUIDA e atualiza status da
+   consulta atomicamente: FINALIZADO se iniciou, CANCELADO se não iniciou.
+3. Estorno zero não cria movimento. Preserva-se `Consulta.valorCentavos`, tarifa
+   contratada, débito original, chave `consulta:{id}:estorno` e unique consulta/tipo.
+4. Falha anterior ao commit reverte tudo; corte permanece PENDENTE. Falha depois
+   do commit permite somente leitura de confirmação. Repetições retornam o mesmo
+   resultado; P2002 não é sucesso implícito e um estorno conflitante exige revisão.
 
-Todas as operações da consulta, inclusive timers, presenças e cancelamento,
-devem usar a mesma disciplina de lock/CAS, com ordem estável e transações curtas.
-Não segurar transação aberta durante o atendimento. `AGENDAR_V1` permanece
-específico do agendamento; não reutilizar sua interpretação de payload/HTTP 201
-para liquidação. A chave e o registro único do atendimento controlam este fluxo.
+Cancelamentos guardam atendimento, eventos, intervalos e presenças revogadas;
+não apagam histórico. Antes do início conservam devolução integral. Após início,
+o cliente não pode transformar um atendimento prestado em cancelamento integral.
+Liquidação falha por limite de carteira fica pendente, sem descartar dívida.
+`AGENDAR_V1` e as funções financeiras ativas não foram generalizadas/modificadas.
 
-No reinício, validar checkpoints, soma/ordem dos intervalos, débito e política;
-invalidar sessões da geração antiga; conservar somente tempo confirmado persistido;
-pausar sem cobrar a indisponibilidade e processar os prazos já vencidos. Uma
-consulta EM_ANDAMENTO não pode virar um motor novo vazio. **A hidratação durável
-ainda não faz parte deste módulo**: o construtor aceita apenas consultas AGENDADO.
-Contagens em memória desta fase não sobrevivem ao encerramento do processo.
+## Legados e futura aplicação autorizada
 
-Depois de commit, usar os eventos persistidos para notificar a sala. A entrega
-pode se repetir; consumidores deduplicam pela sequência. Polling/HTTP recupera
-o estado quando uma notificação se perder. Sem novas dependências ou serviços
-nesta fase; múltiplos processos exigirão coordenação explícita de presença/worker.
+Sem backfill automático. As consultas existentes ficam sem registro TEMPO_V1;
+o novo serviço recusa esses IDs com indicação de revisão. Não reconstruir tempo
+por mensagens/atualizadoEm, não reembolsar retroativamente sem decisão específica.
+Definir o destino de consultas agendadas/ativas antes de ligar a política.
 
-## Ativação e manutenção da migration
+Comandos previstos **somente numa etapa autorizada**, nunca nesta entrega:
 
-1. Aprovar esta proposta e definir a recuperação das consultas legadas/ativas.
-   Não inferir tempo histórico a partir de `atualizadoEm` ou mensagens.
-2. Com autorização separada, compor schema e gerar uma NOVA migration pelo
-   guardião. Revisar diff exclusivamente aditivo, nomes e CHECKs manuais.
-3. Validar em MySQL isolado os quatro CREATEs, sete FKs, dezesseis CHECKs ENFORCED,
-   índices, collations e cenários concorrentes antes de aplicar no dev.
-4. Implementar o adaptador/hidratação/worker e a integração autenticada. Ativar a
-   política somente para consultas com registro de atendimento e política definidos;
-   decidir explicitamente o destino das consultas legadas antes da ativação.
-5. Integrar frontend: prontidão, presença, tempo confirmado, pausa, motivo de
-   término, liquidação pendente/concluída e atualização de saldo/consultas.
+1. Revisar/aprovar migration e plano para legados. Promover o candidato a schema
+   ativo em uma alteração de código autorizada e coordenar geração/deploy/reinício.
+2. `npm run db:validate:offline` e `npm run db:generate:offline` pelo executor
+   existente; gerar o client somente com o schema aprovado no caminho ativo.
+3. `npm run db:deploy`, exclusivamente pelo guardião, em contexto temporário da
+   conta de migration local. Esse comando aplica as migrations pendentes; não o
+   executar com `.env` da API nem reutilizar o lançador específico Deploy-Inicial.
+   Antes da aplicação, preparar/revisar entrada interativa segura para a segunda
+   migration, sem registrar senhas/URLs ou alterar `.env`.
+4. Conferir o histórico/checksum, quatro novas tabelas, sete FKs, dezesseis CHECKs
+   realmente ENFORCED, índices/collations e preservação das sete tabelas antigas.
+5. Estender o harness MySQL com dados sintéticos e limpeza dos quatro modelos;
+   validar concorrência/reinício/rollback reais. Só depois ligar agendamento,
+   status, revogações, sockets, worker e frontend em conjunto.
 
-Em migrations futuras, preservar os CHECKs e collations manuais deste roteiro e
-da migration inicial. Diff Prisma não comprova presença/efetividade dos CHECKs;
-conferir SHOW CREATE/information_schema e testes reais depois de autorização.
-Não alterar a migration já aplicada, não executar seed ou corrigir saldos por SQL.
+Prisma validate não valida SQL manual. Migrations futuras devem conservar os
+CHECKs/collations deste DDL e da inicial, com revisão SQL e verificação real após
+autorização. Não executar migrate dev, reset, db push, seed ou DROP para recuperar
+falhas. Uma aplicação DDL parcial deve ser inventariada, sem repetição/correção
+automática. Nenhuma aplicação foi tentada nesta etapa.
 
-## Testes e limites
-
-A fixture `tests/fixtures/atendimento-memory.cjs` guarda somente dados sintéticos
-próprios. Serializa chamadas em Promise e faz cópia/commit da carteira simulada;
-injeta rollback antes de commit e perda de resposta após commit. Não substitui o
-backend memory ativo nem prova transações/locks do MySQL. O resultado separado
-CONCLUIDA da fixture representa confirmação do repositório; o motor conserva seu
-intento PENDENTE imutável, sem alegar que uma movimentação financeira ocorreu.
-
-Testes cobrem integral, parcial, ausências, prontidão, abas, sequências, entrada
-expirada, pausas/reconexão, fim da reserva, arredondamento, limites, cortes repetidos,
-rollback e concorrência simulada. Nenhum teste novo usa MySQL simulado/real; os
-testes MySQL simulados anteriores apenas compõem a regressão offline.
-
-Pendentes para a fase seguinte: hidratação/reinício real, quedas entre commits,
-concorrência em conexões independentes, limites de carteira, cancelamento versus
-finalização/worker, preservação de CHECKs reais, vínculo e unicidade do estorno,
-interações com bloqueios/desativação e observabilidade de liquidações pendentes.
-Preservadas as pendências anteriores de corridas administrativas/avaliações/chat,
-equivalência parcial do harness de segurança e três alertas altos deepmerge-ts.
+Pendências: locks/concorrência e CHECKs reais; heartbeat/revogação em condições de
+rede, clocks entre processos, notificações após commit, recuperação de geração
+real e observabilidade de pendências. Permanecem os riscos anteriores de corridas
+administrativas/desativação/avaliações/chat, equivalência parcial do harness de
+segurança e três alertas altos deepmerge-ts. Sem novas dependências ou push.

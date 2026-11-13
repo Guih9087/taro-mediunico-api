@@ -3,6 +3,7 @@ const { randomUUID } = require('node:crypto');
 const { INT_MAX, DATA_MIN, DATA_MAX } = require('../../utils/limites');
 const { dadosAgendamento } = require('../../utils/agendamento');
 const { calcularLiquidacao } = require('./liquidacao');
+const { validarCheckpoint } = require('./checkpoint');
 
 const POLITICA = Object.freeze({ versao: 'TEMPO_V1', reconexaoMs: 60000, ausenciaMs: 300000,
     validadePresencaMs: 15000, maximoSessoesPorParticipante: 4 });
@@ -22,10 +23,12 @@ function congelar(objeto) {
  * Sessões são handles INTERNOS do adaptador; não substituem JWT. Nenhum tempo/valor do navegador é aceito.
  * Ao integrar persistência, serializar todos os comandos da mesma consulta em transação/versionamento.
  */
-function criarMotorAtendimento({ consulta, debitoOriginalCentavos, agora = Date.now, criarSessao = randomUUID }) {
+function criarMotorAtendimento({ consulta, debitoOriginalCentavos, agora = Date.now, criarSessao = randomUUID,
+    checkpoint = null, reinicio = false }) {
     const c = structuredClone(consulta);
     exigir(c && [c.id, c.idCliente, c.idTarologo].every(id => inteiro(id, 1, INT_MAX)), 'Consulta inválida.');
-    exigir(c.status === 'AGENDADO', 'Motor novo exige consulta agendada; retomada persistente requer recuperação própria.');
+    exigir(checkpoint ? ['AGENDADO', 'EM_ANDAMENTO', 'FINALIZADO', 'CANCELADO'].includes(c.status) : c.status === 'AGENDADO',
+        'Motor novo exige consulta agendada; retomada persistente requer recuperação própria.');
     const contrato = dadosAgendamento({ idTarologo: c.idTarologo, duracaoMinutos: c.duracaoMinutos,
         dataHora: c.dataHora instanceof Date ? c.dataHora.toISOString() : c.dataHora }, { exigirFuturo: false });
     const inicio = contrato.inicio.getTime(), fim = contrato.fim.getTime();
@@ -148,7 +151,30 @@ function criarMotorAtendimento({ consulta, debitoOriginalCentavos, agora = Date.
         // Confirmação de saída de prontidão não autoriza retroagir a contagem.
         acumular(t); reconciliar(t); processar(t); return snapshot();
     }
-    processar(lerRelogio());
+    if (checkpoint) {
+        const s = validarCheckpoint(checkpoint, c, debitoOriginalCentavos, POLITICA);
+        ({ estado, revisao, iniciadoEm, pausaDesde, tempoFaturavelMs, encerramento } = s);
+        ultimoAgora = s.ultimoProcessadoEm; aberto = s.intervaloAberto;
+        eventos.push(...s.eventos); intervalos.push(...s.intervalos);
+        for (const p of s.presencas) {
+            usados.add(p.id); sessoes.set(p.id, { ...p, idUsuario: p.tipo === 'CLIENTE' ? c.idCliente : c.idTarologo });
+        }
+        if (reinicio && !encerramento) {
+            // Não acumular até o novo relógio: só conservar o cursor já confirmado e persistido.
+            sessoes.clear();
+            if (estado === 'EM_ATENDIMENTO') {
+                fecharIntervalo('RECUPERADO_REINICIO'); estado = 'PAUSADO'; pausaDesde = ultimoAgora;
+            }
+            evento('RECUPERADO_REINICIO', ultimoAgora);
+        }
+        if (encerramento) congelar(encerramento);
+    }
+    if (checkpoint) {
+        // O comando seguinte define a ordem no limite exato (checkpoint bilateral antes do corte).
+        // Hidratar não pode consumir um prazo antes desse comando, mas já recusa relógio regressivo.
+        const t = agora();
+        exigir(inteiro(t, DATA_MIN, DATA_MAX) && t >= ultimoAgora, 'Relógio do servidor inválido ou regressivo.');
+    } else processar(lerRelogio());
     return Object.freeze({
         snapshot,
         abrirSessao(ator) {
