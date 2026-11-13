@@ -1,6 +1,17 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {validarDump,executar}=require('../scripts/backup-atendimento-dev');
+const {validarDump,validarPermissoes,executar}=require('../scripts/backup-atendimento-dev');
+test('Backup E2: permissões globais enumeradas e ALL PRIVILEGES têm a mesma validação, sem conceder direitos',()=>{
+    const lista='SELECT, SHOW VIEW, TRIGGER, EVENT, CREATE, INSERT, ALTER, INDEX, REFERENCES';
+    for(const texto of ['ALL PRIVILEGES',lista])assert.equal(validarPermissoes([`GRANT ${texto} ON *.* TO \`root\`@\`localhost\``]).aprovado,true);
+});
+test('Backup E2: grants de outro escopo ou incompletos e revogação parcial continuam bloqueados',()=>{
+    const insuficiente=validarPermissoes(['GRANT SELECT, CREATE ON *.* TO `root`@`localhost`']);
+    assert.equal(insuficiente.aprovado,false);assert.ok(insuficiente.ausentes.includes('TRIGGER'));
+    assert.equal(validarPermissoes(['GRANT ALL PRIVILEGES ON `outro`.* TO `root`@`localhost`']).aprovado,false);
+    assert.equal(validarPermissoes(['GRANT ALL PRIVILEGES ON *.* TO `root`@`localhost`','REVOKE SELECT ON `taromediunico_dev`.* FROM `root`@`localhost`']).aprovado,false);
+    assert.equal(JSON.stringify(insuficiente).includes('GRANT '),false);
+});
 const nomes=['Usuario','PerfilTarologo','Consulta','Mensagem','MovimentoCarteira','Avaliacao','OperacaoIdempotente','_prisma_migrations'];
 const base=()=>nomes.map(n=>'CREATE TABLE `'+n+'` (`id` INT);').join('\n');
 test('Backup E2: dump limitado a oito tabelas, dados como literais e SETs de sessão',()=>{

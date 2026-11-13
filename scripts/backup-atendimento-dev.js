@@ -8,6 +8,19 @@ const CONFIRMACAO='BACKUP_E_RESTAURACAO_E2_SOMENTE_DEV';
 const tabelas=['Usuario','PerfilTarologo','Consulta','Mensagem','MovimentoCarteira','Avaliacao','OperacaoIdempotente','_prisma_migrations'];
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=v=>JSON.stringify(v,(_,x)=>typeof x==='bigint'?x.toString():x instanceof Buffer?x.toString('hex'):x);
+function validarPermissoes(grants){
+    // MySQL 8.4 pode enumerar os privilégios de root em vez de ALL PRIVILEGES.
+    // Não exige GRANT OPTION: esta operação não concede privilégios a ninguém.
+    const exigidas=['SELECT','SHOW VIEW','TRIGGER','EVENT','CREATE','INSERT','ALTER','INDEX','REFERENCES'];
+    const globais=new Set();let todos=false;
+    for(const linha of grants){
+        const m=/^GRANT (.+) ON \*\.\* TO /.exec(linha);
+        if(m){for(const p of m[1].split(', ')){if(p==='ALL PRIVILEGES')todos=true;else globais.add(p);}}
+    }
+    const ausentes=exigidas.filter(p=>!todos&&!globais.has(p));
+    const revogacoesDetectadas=grants.some(g=>/^REVOKE /.test(g));
+    return {aprovado:!ausentes.length&&!revogacoesDetectadas,exigidas,ausentes,revogacoesDetectadas};
+}
 function conferirPasta(pasta){
     const base=fs.realpathSync.native(path.join(process.env.LOCALAPPDATA,'TaroMediunico','backups'));
     const real=fs.realpathSync.native(pasta),r=path.relative(base,real);
@@ -111,10 +124,11 @@ async function executar(entrada){
         const url=criarUrl(admin,DEV,senha);destino(url,admin,DEV);
         const {PrismaClient}=require('@prisma/client');db=new PrismaClient({datasources:{db:{url}},log:[]});
         fase='PREFLIGHT_ADMIN';
-        const [id]=await db.$queryRaw`SELECT VERSION() AS versao,@@port AS porta,@@bind_address AS host,DATABASE() AS banco,CURRENT_USER() AS conta,@@general_log AS logGeral,CURRENT_ROLE() AS papel`;
-        if(id.versao!=='8.4.13'||Number(id.porta)!==3307||id.host!=='127.0.0.1'||id.banco!==DEV||Number(id.logGeral)!==0||id.papel!=='NONE'||![admin+'@localhost',admin+'@127.0.0.1'].includes(id.conta))throw Error('IDENTIDADE_RECUSADA');
+        const [id]=await db.$queryRaw`SELECT VERSION() AS versao,@@port AS porta,@@bind_address AS host,DATABASE() AS banco,CURRENT_USER() AS conta,@@general_log AS logGeral,CURRENT_ROLE() AS papel,@@partial_revokes AS revogacoes,@@mandatory_roles AS papeisObrigatorios`;
+        if(id.versao!=='8.4.13'||Number(id.porta)!==3307||id.host!=='127.0.0.1'||id.banco!==DEV||Number(id.logGeral)!==0||id.papel!=='NONE'||Number(id.revogacoes)!==0||id.papeisObrigatorios!==''||![admin+'@localhost',admin+'@127.0.0.1'].includes(id.conta))throw Error('IDENTIDADE_RECUSADA');
         const grants=(await db.$queryRaw`SHOW GRANTS`).map(r=>String(Object.values(r)[0]));
-        if(!grants.some(g=>/^GRANT ALL PRIVILEGES ON \*\.\* TO /.test(g)))throw Error('PERMISSOES_BACKUP_RESTORE_NAO_COMPROVADAS');
+        const permissoes=validarPermissoes(grants);
+        if(!permissoes.aprovado)throw Object.assign(Error('PERMISSOES_BACKUP_RESTORE_NAO_COMPROVADAS'),{permissoes});
         const proprio=new PrismaClient({datasources:{db:{url}},log:[]});
         lock=await require('../src/services/atendimento/exclusividade').adquirirExclusividade(proprio);
         const [ativas]=await db.$queryRaw`SELECT COUNT(*) AS quantidade FROM Consulta WHERE status IN ('AGENDADO','EM_ANDAMENTO')`;
@@ -143,7 +157,7 @@ async function executar(entrada){
         if(json(antes)!==json(depois)||json(antes)!==json(await manifesto(db,DEV)))throw Error('RESTAURACAO_DIVERGENTE');
         const r={resultado:'BACKUP_E_RESTAURACAO_APROVADOS',backup:{arquivo:backup,bytes:bytes.length,sha256:sha(bytes),inspecao},bancoRestaurado:RESTORE,manifesto:antes,origemPreservada:true};
         fs.writeFileSync(path.join(pasta,'resultado.json'),JSON.stringify(r,null,2),{flag:'wx'});return r;
-    }catch(e){return {resultado:'BLOQUEADO',fase,codigo:/^P\d{4}$/.test(e.code||e.errorCode||'')?(e.code||e.errorCode):/^[A-Z_]+$/.test(e.message||'')?e.message:'FALHA_PRIVADA_SUPRIMIDA',backupParcial:!!backup,repetirAutomaticamente:false};}
+    }catch(e){return {resultado:'BLOQUEADO',fase,codigo:/^P\d{4}$/.test(e.code||e.errorCode||'')?(e.code||e.errorCode):/^[A-Z_]+$/.test(e.message||'')?e.message:'FALHA_PRIVADA_SUPRIMIDA',...(e.permissoes?{permissoes:e.permissoes}:{}),backupParcial:!!backup,repetirAutomaticamente:false};}
     finally{try{if(lock)await lock.encerrar();}finally{if(restaurado)await restaurado.$disconnect();if(db)await db.$disconnect();}}
 }
 if(require.main===module)(async()=>{
@@ -151,4 +165,4 @@ if(require.main===module)(async()=>{
     for await(const parte of process.stdin){texto+=parte;if(Buffer.byteLength(texto)>16384)throw Error('ENTRADA_RECUSADA');}
     const entrada=JSON.parse(texto);texto=null;const r=await executar(entrada);console.log(JSON.stringify(r));if(r.resultado!=='BACKUP_E_RESTAURACAO_APROVADOS')process.exitCode=1;
 })().catch(()=>{console.error('Backup/restauracao bloqueados; detalhes privados suprimidos.');process.exitCode=1;});
-module.exports={CONFIRMACAO,validarDump,tokensSQL,executar};
+module.exports={CONFIRMACAO,validarDump,tokensSQL,validarPermissoes,executar};
