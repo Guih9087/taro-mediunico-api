@@ -47,7 +47,11 @@ try {
     $taskEtapa='AGUARDAR_RESULTADO'
     $taskProcess.WaitForExit()
     $taskEtapa='LER_RESULTADO'
-    if($taskOut.Result){$taskOut.Result|ConvertFrom-Json|ConvertTo-Json -Depth 12}
+    if($taskOut.Result){
+        $taskResultado=$taskOut.Result|ConvertFrom-Json
+        $taskResultado|ConvertTo-Json -Depth 12
+        if($Relatorio -and -not (Test-Path -LiteralPath $Relatorio)){$taskResultado|ConvertTo-Json -Depth 12|Set-Content -LiteralPath $Relatorio -Encoding UTF8}
+    }
     else{Write-Host 'Operacao bloqueada; detalhes privados suprimidos.'}
     $taskExit=$taskProcess.ExitCode
 }catch{

@@ -15,8 +15,8 @@ function validarEntrada(entrada) {
         entrada.banco !== BANCO || entrada.confirmacao !== CONFIRMACAO ||
         typeof entrada.senhaTeste !== 'string' || !entrada.senhaTeste || /[\x00-\x1f\x7f]/.test(entrada.senhaTeste)) throw new Error('ENTRADA_RECUSADA');
     const solicitado = path.resolve(entrada.cliente || '');
-    const cliente = fs.realpathSync(solicitado);
-    const relativo = path.relative(fs.realpathSync(os.tmpdir()), cliente);
+    const cliente = fs.realpathSync.native(solicitado);
+    const relativo = path.relative(fs.realpathSync.native(os.tmpdir()), cliente);
     if (!/^taro-atendimento-real-[^\\/]+[\\/]client$/.test(relativo) ||
         !fs.existsSync(path.join(cliente, 'index.js'))) throw new Error('CLIENTE_ISOLADO_RECUSADO');
     const url = criarUrl(CONTA, BANCO, entrada.senhaTeste);

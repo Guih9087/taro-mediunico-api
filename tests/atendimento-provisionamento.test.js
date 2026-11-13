@@ -29,7 +29,14 @@ test('Entrada protegida rejeita alteração do endpoint e argumentos extras sem 
 test('Entrada protegida aceita o caminho TEMP canônico do Windows e preserva a restrição de diretório',()=>{
     const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
     const e={administrador:'root',senhaAdministrador:'FICTICIA',endpoint:ENDPOINT,confirmacao:CONFIRMACAO,
-        relatorio:path.join(fs.realpathSync(os.tmpdir()),'taro-atendimento-execucao-11111111-1111-4111-8111-111111111111.json')};
+        relatorio:path.join(fs.realpathSync.native(os.tmpdir()),'taro-atendimento-execucao-11111111-1111-4111-8111-111111111111.json')};
     assert.doesNotThrow(()=>validarPedido(e));
     assert.throws(()=>validarPedido({...e,relatorio:path.join(process.cwd(),path.basename(e.relatorio))}),/RELATORIO/);
+});
+test('Erros anteriores à autenticação distinguem nome com host e senha vazia sem expor valores',()=>{
+    const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+    const e={administrador:'root',senhaAdministrador:'FICTICIA',endpoint:ENDPOINT,confirmacao:CONFIRMACAO,
+        relatorio:path.join(fs.realpathSync(os.tmpdir()),'taro-atendimento-execucao-11111111-1111-4111-8111-111111111111.json')};
+    assert.throws(()=>validarPedido({...e,administrador:'root@localhost'}),/NOME_ADMIN_INVALIDO/);
+    assert.throws(()=>validarPedido({...e,senhaAdministrador:''}),/SENHA_ADMIN_NAO_PREENCHIDA/);
 });

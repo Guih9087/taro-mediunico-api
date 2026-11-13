@@ -8,11 +8,12 @@ const {BANCO,CONTA,CONFIRMACAO}=testes;
 const ENDPOINT='127.0.0.1:3307/'+BANCO;
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 function validarPedido(e){
-    if(!e||Object.keys(e).sort().join(',')!=='administrador,confirmacao,endpoint,relatorio,senhaAdministrador'||
-        e.confirmacao!==CONFIRMACAO||e.endpoint!==ENDPOINT||typeof e.administrador!=='string'||
-        !/^[A-Za-z0-9_]{1,32}$/.test(e.administrador)||typeof e.senhaAdministrador!=='string'||!e.senhaAdministrador)throw new Error('PEDIDO_RECUSADO');
+    if(!e||Object.keys(e).sort().join(',')!=='administrador,confirmacao,endpoint,relatorio,senhaAdministrador')throw new Error('PEDIDO_RECUSADO');
+    if(e.confirmacao!==CONFIRMACAO||e.endpoint!==ENDPOINT)throw new Error('ENDPOINT_RECUSADO');
+    if(typeof e.administrador!=='string'||!/^[A-Za-z0-9_]{1,32}$/.test(e.administrador))throw new Error('NOME_ADMIN_INVALIDO_USAR_APENAS_ROOT_OU_NOME_SEM_HOST');
+    if(typeof e.senhaAdministrador!=='string'||!e.senhaAdministrador)throw new Error('SENHA_ADMIN_NAO_PREENCHIDA');
     if(typeof e.relatorio!=='string'||!path.isAbsolute(e.relatorio)||
-        fs.realpathSync(path.dirname(e.relatorio))!==fs.realpathSync(os.tmpdir())||
+        fs.realpathSync.native(path.dirname(e.relatorio))!==fs.realpathSync.native(os.tmpdir())||
         !/^taro-atendimento-execucao-[a-f0-9-]{36}\.json$/.test(path.basename(e.relatorio))||fs.existsSync(e.relatorio))throw new Error('RELATORIO_RECUSADO');
     const url=criarUrl(e.administrador,'information_schema',e.senhaAdministrador);
     destino(url,e.administrador,'information_schema');return url;
@@ -103,5 +104,7 @@ if(require.main===module)(async()=>{
     if(process.argv.length!==2||process.stdin.isTTY)throw new Error('ENTRADA_RECUSADA');
     let texto='';process.stdin.setEncoding('utf8');for await(const bloco of process.stdin){texto+=bloco;if(Buffer.byteLength(texto)>16384)throw new Error('ENTRADA_RECUSADA');}
     const e=JSON.parse(texto);texto=null;const r=await executar(e);console.log(JSON.stringify(r));if(r.resultado!=='APROVADO')process.exitCode=1;
-})().catch(()=>{console.error(JSON.stringify({resultado:'BLOQUEADO',detalhesPrivados:'SUPRIMIDOS',repetirAutomaticamente:false}));process.exitCode=1;});
+})().catch(erro=>{console.log(JSON.stringify({resultado:'BLOQUEADO_ANTES_PREFLIGHT',concluido:true,
+    codigo:/^[A-Z][A-Z0-9_]+$/.test(erro.message||'')?erro.message:'ENTRADA_OU_AMBIENTE_RECUSADO',
+    detalhesPrivados:'SUPRIMIDOS',repetirAutomaticamente:false}));process.exitCode=1;});
 module.exports={ENDPOINT,validarPedido,preflight};
