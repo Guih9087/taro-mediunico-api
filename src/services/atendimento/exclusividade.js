@@ -26,7 +26,12 @@ async function adquirirExclusividade(cliente, aoPerder = () => {}) {
         try { await sinal; }
         finally { await tx.$queryRaw`SELECT RELEASE_LOCK('taromediunico_dev:atendimento:TEMPO_V1') AS liberado`; }
     }, { isolationLevel: 'ReadCommitted', maxWait: 5000, timeout: 2147483647 });
-    const fim = transacao.catch(() => { perder(); rejeitar(new Error('Exclusividade MySQL recusada ou perdida.')); })
+    const fim = transacao.catch(erro => {
+        perder();
+        const codigo = erro.code || erro.errorCode;
+        rejeitar(Object.assign(new Error('Exclusividade MySQL recusada ou perdida.'),
+            { code: /^P\d{4}$/.test(codigo || '') ? codigo : 'EXCLUSIVIDADE_RECUSADA' }));
+    })
         .finally(async () => {
             vivo = false; clearInterval(timer);
             try { await cliente.$disconnect(); } catch { throw new Error('Encerramento da sessão exclusiva não confirmado.'); }

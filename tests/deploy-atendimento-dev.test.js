@@ -55,3 +55,8 @@ test('Entrada CLI inválida suprime segredos e não importa driver para conectar
     const r=spawnSync(process.execPath,['scripts/deploy-atendimento-dev.js'],{cwd:require('node:path').join(__dirname,'..'),input:JSON.stringify({senha:segredo}),encoding:'utf8',windowsHide:true});
     assert.equal(r.status,1);assert.doesNotMatch(r.stdout+r.stderr,new RegExp(segredo));assert.match(r.stderr,/recusado/);
 });
+test('Deploy preparado: diagnóstico distingue falha de autenticação sem expor mensagem privada',async()=>{
+    const a=ambiente();a.portas.adquirir=async()=>{throw Object.assign(Error('SEGREDO_SINTETICO_NAO_EXIBIR'),{code:'P1000'});};
+    const r=await aplicar(env(),a.portas);assert.equal(r.fase,'CONEXAO_E_EXCLUSIVIDADE');assert.equal(r.codigo,'P1000');
+    assert.equal(r.tentativasDeploy,0);assert.equal(JSON.stringify(r).includes('SEGREDO_'),false);
+});

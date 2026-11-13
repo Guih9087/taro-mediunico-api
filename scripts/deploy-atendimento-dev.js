@@ -37,7 +37,7 @@ async function inventariar(db) {
 }
 async function aplicar(env, portas = {}) {
     env = Object.freeze({ ...env });
-    let db, lockClient, lock, tentativas = 0;
+    let db, lockClient, lock, tentativas = 0, fase = 'DESTINO_E_ARTEFATOS';
     try {
         validarMigracao(env);
         const conferir = portas.conferir || verificarLocal;
@@ -48,12 +48,17 @@ async function aplicar(env, portas = {}) {
         });
         db = criar(env.DATABASE_URL); lockClient = criar(env.DATABASE_URL);
         let perdeu = false;
+        fase = 'CONEXAO_E_EXCLUSIVIDADE';
         lock = await (portas.adquirir || adquirirExclusividade)(lockClient, () => { perdeu = true; });
+        fase = 'CONEXAO_E_PRIVILEGIOS';
         await (portas.permissoes || verificarConexao)(env.DATABASE_URL, 'taro_migrate', 'taromediunico_dev');
+        fase = 'HISTORICO_E_ESTRUTURA';
         await (portas.verificar || verificarBanco)(db, { conta: 'taro_migrate', completo: false });
+        fase = 'REVALIDACAO_ANTES_DO_DEPLOY';
         conferir(); await lock.validar(db);
         if (perdeu) throw new Error('EXCLUSIVIDADE_PERDIDA');
         tentativas = 1;
+        fase = 'DEPLOY_UNICO';
         let sucesso = false;
         try { sucesso = await (portas.deploy || deployProtegido)(env) === true; } catch { /* Não repetir. */ }
         let inventario;
@@ -67,8 +72,22 @@ async function aplicar(env, portas = {}) {
         } catch { /* Histórico/DDL parcial exige decisão humana. */ }
         return { resultado: sucesso && validado ? 'APLICADA_E_VALIDADA' : 'FALHA_OU_DIVERGENCIA',
             tentativasDeploy: 1, deployRetornouSucesso: sucesso, inventario, repetirAutomaticamente: false };
-    } catch {
-        return { resultado: tentativas ? 'RESULTADO_NAO_CONFIRMADO' : 'INTERROMPIDO_ANTES_DO_DEPLOY', tentativasDeploy: tentativas, repetirAutomaticamente: false };
+    } catch (erro) {
+        const codigo = erro.code || erro.errorCode;
+        const locais = {
+            'Identidade MySQL inesperada.': 'IDENTIDADE_RECUSADA',
+            'Bancos ou codificacao inesperados.': 'ESQUEMAS_OU_CODIFICACAO_DIVERGENTES',
+            'Escopo de permissoes inesperado.': 'ESCOPO_GRANTS_DIVERGENTE',
+            'Concessoes diferentes das autorizadas.': 'PRIVILEGIOS_DIVERGENTES',
+            'Privilegios globais, roles ou concessoes adicionais detectados.': 'GRANTS_ADICIONAIS_RECUSADOS',
+            HISTORICO_INCOMPATIVEL: 'HISTORICO_INCOMPATIVEL',
+            TABELAS_INCOMPATIVEIS: 'TABELAS_INCOMPATIVEIS',
+            ESTRUTURA_BASE_INCOMPATIVEL: 'ESTRUTURA_BASE_INCOMPATIVEL',
+            LEGADOS_ATIVOS_EXIGEM_DECISAO: 'LEGADOS_ATIVOS_EXIGEM_DECISAO'
+        };
+        return { resultado: tentativas ? 'RESULTADO_NAO_CONFIRMADO' : 'INTERROMPIDO_ANTES_DO_DEPLOY',
+            fase, codigo: /^P\d{4}$/.test(codigo || '') ? codigo : locais[erro.message] || 'VALIDACAO_NAO_COMPROVADA',
+            tentativasDeploy: tentativas, repetirAutomaticamente: false };
     } finally {
         try { if (lock) await lock.encerrar(); else if (lockClient) await lockClient.$disconnect(); }
         finally { if (db) await db.$disconnect(); }
