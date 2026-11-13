@@ -16,10 +16,13 @@ test('Bootstrap: configuração explícita completa; configuração parcial e de
 });
 test('Client: onze modelos e campos conferidos; schema ativo de sete modelos continua impedindo ativação',t=>{
     const f=criarPreflightFake();verificarModelos(f.db,f.Prisma);
-    assert.throws(()=>verificarClient(f.db,f.Prisma),/NAO_PROMOVIDO/);
     const fs=require('node:fs'),path=require('node:path'),ler=fs.readFileSync;
     const candidato=ler(path.join(__dirname,'../prisma/atendimento.schema.prisma'),'utf8');
-    t.mock.method(fs,'readFileSync',(p,...args)=>String(p)===path.join(__dirname,'../prisma/schema.prisma')?candidato:ler(p,...args));
+    let ativo=candidato.replace(/model (?:AtendimentoConsulta|PresencaAtendimento|IntervaloAtendimento|EventoAtendimento)\s*\{[\s\S]*?\n\}/g,'');
+    assert.equal([...ativo.matchAll(/^model /gm)].length,7);
+    t.mock.method(fs,'readFileSync',(p,...args)=>String(p)===path.join(__dirname,'../prisma/schema.prisma')?ativo:ler(p,...args));
+    assert.throws(()=>verificarClient(f.db,f.Prisma),/NAO_PROMOVIDO/);
+    ativo=candidato;
     verificarClient(f.db,f.Prisma); // Promoção apenas simulada na leitura, sem modificar arquivo.
     f.Prisma.dmmf.datamodel.models.at(-1).fields.pop();assert.throws(()=>verificarClient(f.db,f.Prisma),/CAMPOS/);
 });

@@ -2,7 +2,8 @@
 // Cliente de teste do protocolo Socket.IO/EIO4 sobre WebSocket nativo do Node.
 // Token somente no pacote de autenticacao, nunca na URL. Sem dependencia nova.
 const { EventEmitter } = require('node:events');
-async function conectarSocket(base, token) {
+async function conectarSocket(base, token, { timeoutAck = 4000 } = {}) {
+    if(!Number.isSafeInteger(timeoutAck)||timeoutAck<1000||timeoutAck>12000)throw new Error('Prazo de ACK invalido.');
     const ws = new WebSocket(base.replace(/^http/, 'ws') + '/socket.io/?EIO=4&transport=websocket');
     const eventos = new EventEmitter(), filas = new Map(), acks = new Map(), recebidos = [];
     let id = 0, conectado = false, resolver, rejeitar;
@@ -32,7 +33,7 @@ async function conectarSocket(base, token) {
         emitir(nome, dados) {
             if (!conectado) return Promise.reject(new Error('Socket desconectado.'));
             return new Promise((resolve,reject) => {
-                const numero = ++id, prazo = setTimeout(() => { acks.delete(numero); reject(new Error('ACK ausente.')); }, 4000);
+                const numero = ++id, prazo = setTimeout(() => { acks.delete(numero); reject(new Error('ACK ausente.')); }, timeoutAck);
                 acks.set(numero, { resolve, prazo }); ws.send('42' + numero + JSON.stringify([nome, dados]));
             });
         },

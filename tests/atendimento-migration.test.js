@@ -21,12 +21,22 @@ test('Migration preparada: quatro tabelas aditivas, sete FKs RESTRICT, dezesseis
     assert.equal(ler('prisma/migrations/migration_lock.toml').trim(), 'provider = "mysql"');
 });
 
-test('Schema candidato: onze modelos e sete contratos existentes preservados; ativo continua com sete', () => {
-    assert.equal(modelos(ativo).length, 7); assert.equal(modelos(candidato).length, 11);
-    for (const [, nome, corpo] of modelos(ativo)) {
-        const outro = modelos(candidato).find(m => m[1] === nome)[2].split('\n')
-            .filter(l => !/atendimento AtendimentoConsulta|presencasAtendimento|eventosAtendimento|liquidacaoAtendimento/.test(l)).join('\n');
-        assert.equal(outro.replace(/\s/g,''), corpo.replace(/\s/g,''), nome);
+test('Schema promovido: onze modelos correspondem ao candidato e preservam as colunas das sete tabelas iniciais', () => {
+    assert.equal(modelos(ativo).length, 11); assert.equal(modelos(candidato).length, 11);
+    assert.equal(ativo.replace(/\r\n/g,'\n'),candidato.replace(/\r\n/g,'\n'));
+    const inicial=ler('prisma/migrations/20261110000000_inicial/migration.sql');
+    const tabelas=[...inicial.matchAll(/CREATE TABLE `(\w+)` \(([\s\S]*?)\n\)/g)];
+    assert.equal(tabelas.length,7);
+    for(const [,nome,ddl] of tabelas){
+        const corpo=modelos(ativo).find(m=>m[1]===nome)[2];
+        const campos=corpo.split('\n').map(l=>/^\s*(\w+)\s+(Int|String|Boolean|DateTime|Json|TipoUsuario|StatusTarologo|StatusConsulta|TipoMovimento|EstadoOperacaoIdempotente)\b(\?)?\s*(.*)$/.exec(l)).filter(Boolean);
+        const colunas=[...ddl.matchAll(/^\s*`(\w+)` (\w+)(?:\(([^\n]*?)\))?([^\n]*)/gm)];
+        assert.deepEqual(campos.map(f=>f[1]).sort(),colunas.map(c=>c[1]).sort(),nome);
+        for(const [,campo,tipo,opcional,attrs] of campos){
+            const c=colunas.find(c=>c[1]===campo);
+            assert.equal(c[2],{Int:'INTEGER',Boolean:'BOOLEAN',DateTime:'DATETIME',Json:'JSON',String:attrs.includes('@db.Text')?'TEXT':attrs.includes('@db.Char(')?'CHAR':'VARCHAR'}[tipo]||'ENUM',`${nome}.${campo}`);
+            assert.equal(c[4].includes('NOT NULL'),!opcional,`${nome}.${campo}`);
+        }
     }
     assert.match(candidato, /geracaoProcesso\s+String @db.Char\(36\)/);
 });

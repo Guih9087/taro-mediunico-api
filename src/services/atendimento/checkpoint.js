@@ -43,8 +43,12 @@ function validarCheckpoint(s, c, debito, politica) {
         const presentes = s.presencas.filter(p => p.tipo === tipo);
         if (presentes.length > politica.maximoSessoesPorParticipante ||
             (s.estado === 'EM_ATENDIMENTO' && !presentes.some(p => p.pronto))) falha();
+        // A aba que confirmou o cursor pode ter saído ou retirado sua prontidão.
+        // O testemunho já persistido continua válido; a presença atual governa
+        // somente o próximo avanço. Nunca aceitar cursor sem prova dos dois papéis.
+        const confirmacoes=s.eventos.filter(e=>['PRONTIDAO','PRESENCA_CONFIRMADA'].includes(e.tipo)&&e.papel===tipo&&e.pronto===true);
         if (s.intervaloAberto && s.intervaloAberto.cursor > s.intervaloAberto.inicio &&
-            Math.max(...presentes.filter(p => p.pronto).map(p => p.confirmadoEm)) < s.intervaloAberto.cursor) falha();
+            Math.max(...presentes.filter(p => p.pronto).map(p => p.confirmadoEm),...confirmacoes.map(e=>e.em)) < s.intervaloAberto.cursor) falha();
     }
     const tipos = ['ENTRADA', 'PRONTIDAO', 'PRESENCA_CONFIRMADA', 'PRESENCA_EXPIRADA', 'INICIADO', 'PAUSADO', 'RETOMADO',
         'SAIDA', 'ENCERRADO', 'RECUPERADO_REINICIO', 'LIQUIDACAO_CONCLUIDA'];

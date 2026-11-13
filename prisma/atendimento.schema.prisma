@@ -1,4 +1,4 @@
-// Candidato completo da Etapa B. Inativo: nao e o schema usado pela API ou scripts padrao.
+// Schema completo TEMPO_V1, promovido ao ambiente dev na Etapa E2.
 // Prisma 6.x: CommonJS / Node.js. Valores financeiros armazenados em centavos.
 // CHECKs, ENGINE e collations específicos: migration inicial e ETAPA2_6_3.md.
 generator client {

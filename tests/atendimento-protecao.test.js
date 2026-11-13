@@ -20,6 +20,22 @@ function avancar(f, p, de, ate, passo = 5000) {
     for (let ms = de + passo; ms <= ate; ms += passo) { f.em(ms); p.confirmar(p.c, p.t); }
 }
 
+test('Checkpoint preserva tempo ja confirmado quando sai a aba com confirmacao mais recente',()=>{
+    const f=criarFixtureAtendimento(),p=iniciar(f);
+    f.em(1000);const outra=f.motor.abrirSessao(f.cliente).sessaoId;
+    f.motor.confirmarProntidao(f.cliente,{sessaoId:outra,sequencia:1,pronto:true});
+    f.em(2000);p.confirmar(p.t);
+    const s=f.motor.sair(f.cliente,{sessaoId:outra,sequencia:2});
+    assert.equal(s.tempoFaturavelMs,1000);
+    const novo=criarMotorAtendimento({consulta:{...f.consulta,status:'EM_ANDAMENTO'},debitoOriginalCentavos:3000,
+        checkpoint:s,agora:()=>f.inicio+2500});
+    assert.equal(novo.atualizar().tempoFaturavelMs,1000);
+    const adulterado=structuredClone(s);
+    adulterado.intervaloAberto.cursor+=100;adulterado.tempoFaturavelMs+=100;
+    assert.throws(()=>criarMotorAtendimento({consulta:{...f.consulta,status:'EM_ANDAMENTO'},debitoOriginalCentavos:3000,
+        checkpoint:adulterado,agora:()=>f.inicio+2500}),/inconsistente/);
+});
+
 test('Proteção: contagem exige horário, autorização e prontidão dos dois, sem tempo de espera', () => {
     const f = criarFixtureAtendimento({ deslocamento: -1000 });
     assert.throws(() => f.motor.iniciar(f.tarologo, { revisao: 0 }), /horário/);

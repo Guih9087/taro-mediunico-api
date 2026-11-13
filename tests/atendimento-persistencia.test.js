@@ -44,6 +44,17 @@ test('Persistência preparada: inativa por padrão, sem tocar no client ou no ba
     await assert.rejects(servico.registrarNovaEmTransacao(null, null), /não ativada/);
 });
 
+test('MySQL simulado: revogar aba recente conserva checkpoint bilateral e permite processamento posterior',async()=>{
+    const a=await ambiente();await a.iniciar();a.em(1000);
+    const segunda=(await a.executar('ABRIR',a.cliente)).sessaoId;
+    await a.executar('PRONTO',a.cliente,{sessaoId:segunda,sequencia:1,pronto:true});
+    a.em(2000);await a.executar('PRESENCA',a.tarologo,{sessaoId:a.sessaoTarologo(),sequencia:2});
+    await a.servico.revogarSessao(7,segunda);a.em(2500);
+    const d=(await a.executar('ATUALIZAR')).atendimento;
+    assert.equal(d.estado,'EM_ATENDIMENTO');assert.equal(d.tempoFaturavelMs,1000);
+    assert.equal(a.f.ler().movimentoCarteira.length,1);
+});
+
 test('MySQL simulado: cadastro da política, presença sem JWT e checkpoints sobrevivem à troca do objeto serviço', async () => {
     const a = await ambiente(); await a.iniciar(); await a.atender(10000);
     const novo = a.criar(); a.em(11000);

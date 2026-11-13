@@ -137,6 +137,8 @@ test('Migration contém os sete modelos, restrições manuais e nenhuma gestão 
     assert.match(sql, /utf8mb4_0900_bin/);
     assert.match(sql, /CHAR\(64\) CHARACTER SET ascii COLLATE ascii_bin NOT NULL/);
     assert.match(sql, /UNIQUE INDEX `MovimentoCarteira_idConsulta_tipo_key`/);
-    assert.equal(require('@prisma/client').Prisma.dmmf.datamodel.models.length, 7);
+    const modelos=require('@prisma/client').Prisma.dmmf.datamodel.models.map(m=>m.name);
+    assert.equal(modelos.length,11);
+    for(const [,tabela]of sql.matchAll(/CREATE TABLE `(\w+)`/g))assert.ok(modelos.includes(tabela));
     assert.equal(require('../src/db/client').prisma, null);
 });
