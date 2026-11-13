@@ -26,35 +26,19 @@ test('Integracao segura: recusa escopo generico antes de iniciar limpeza', async
     await assert.rejects(limparProprios(db, ['pessoa@example.test'], 'e27'));
     await assert.rejects(limparProprios(db, ['pessoa@example.test'], 'e27-12345678-1234-1234-1234-123456789abc'));
 });
+const { criarLimpezaFake } = require('./fixtures/limpeza-dev-fake.cjs');
 test('Integracao segura: relacao externa impede qualquer DELETE', async () => {
-    const prefixo = 'e27-12345678-1234-1234-1234-123456789abc';
-    const tx = { usuario: { findMany: async () => [{ id: 1, email: prefixo + '-1@example.test', nome: prefixo }] },
-        consulta: { findMany: async () => [{ id: 5, idCliente: 1, idTarologo: 999 }] } };
-    await assert.rejects(limparProprios({ $transaction: fn => fn(tx) }, [prefixo + '-1@example.test'], prefixo), /RELACAO_EXTERNA/);
+    const f=criarLimpezaFake({novas:false});f.alterar(e=>{e.consulta[0].idTarologo=999;});
+    await assert.rejects(limparProprios(f.db,f.emails,f.prefixo),/RELACAO_EXTERNA/);assert.deepEqual(f.controle.deletes,[]);
 });
-
 test('Integracao segura: registro sem marca da execucao impede qualquer DELETE', async () => {
-    const prefixo = 'e27-12345678-1234-1234-1234-123456789abc';
-    const tx = { usuario: { findMany: async () => [{ id: 1, email: prefixo + '-1@example.test', nome: 'Pessoa preexistente' }] } };
-    await assert.rejects(limparProprios({ $transaction: fn => fn(tx) }, [prefixo + '-1@example.test'], prefixo), /IDENTIDADE_DE_TESTE/);
+    const f=criarLimpezaFake({novas:false});f.alterar(e=>{e.usuario[0].nome='Pessoa preexistente';});
+    await assert.rejects(limparProprios(f.db,f.emails,f.prefixo),/IDENTIDADE_DE_TESTE/);assert.deepEqual(f.controle.deletes,[]);
 });
-
-test('Integracao segura: limpeza segue FKs e restringe cada DELETE aos IDs reconhecidos', async () => {
-    const prefixo = 'e27-12345678-1234-1234-1234-123456789abc', emails = [prefixo + '-1@example.test', prefixo + '-2@example.test'];
-    const chamadas = [];
-    const apagar = modelo => async args => { chamadas.push({ modelo, args }); return { count: modelo === 'usuario' ? 2 : 1 }; };
-    const tx = {
-        usuario: { findMany: async () => emails.map((email, i) => ({ id: i + 1, email, nome: prefixo })), deleteMany: apagar('usuario') },
-        consulta: { findMany: async () => [{ id: 10, idCliente: 1, idTarologo: 2 }], deleteMany: apagar('consulta') },
-        mensagem: { count: async () => 0 }, avaliacao: { count: async () => 0 },
-        movimentoCarteira: { findMany: async () => [{ id: 20, idUsuario: 1, idConsulta: 10, chaveIdempotencia: 'consulta:10:debito' }], deleteMany: apagar('movimento') },
-        operacaoIdempotente: { findMany: async () => [{ id: 30, idUsuario: 1, idConsulta: 10 }], deleteMany: apagar('operacao') },
-        perfilTarologo: { deleteMany: apagar('perfil') }
-    };
-    assert.equal(await limparProprios({ $transaction: fn => fn(tx) }, emails, prefixo), 2);
-    assert.deepEqual(chamadas.map(c => c.modelo), ['operacao','movimento','consulta','perfil','usuario']);
-    assert.deepEqual(chamadas.at(-1).args.where, { id: { in: [1, 2] }, email: { in: emails } });
-    assert.ok(chamadas.every(c => Object.keys(c.args.where).length > 0));
+test('Integracao segura: limpeza segue FKs e preserva registro preexistente nas sete tabelas', async () => {
+    const f=criarLimpezaFake({novas:false});assert.equal(await limparProprios(f.db,f.emails,f.prefixo),2);
+    assert.deepEqual(f.controle.deletes,['operacaoIdempotente','movimentoCarteira','consulta','perfilTarologo','usuario']);
+    assert.equal(f.ler().usuario.length,1);assert.equal(f.ler().usuario[0].id,99);
 });
 
 test('Modo com commit seleciona somente cinco cenarios e tenta limpeza mesmo com falhas', async () => {
@@ -71,20 +55,8 @@ test('Modo com commit seleciona somente cinco cenarios e tenta limpeza mesmo com
 });
 
 test('Falha depois de DELETE propaga para a fronteira transacional, sem commit parcial', async () => {
-    const prefixo = 'e27-12345678-1234-1234-1234-123456789abc';
-    let pendentes = [], confirmados = [], rollback = false;
-    const tx = {
-        usuario: { findMany: async () => [{ id: 1, email: prefixo + '-1@example.test', nome: prefixo }] },
-        consulta: { findMany: async () => [] }, mensagem: { count: async () => 0 }, avaliacao: { count: async () => 0 },
-        movimentoCarteira: { findMany: async () => [], deleteMany: async () => { throw new Error('FALHA_DELETE'); } },
-        operacaoIdempotente: { findMany: async () => [], deleteMany: async () => { pendentes.push('operacoes'); } }
-    };
-    const db = { $transaction: async fn => {
-        try { const r = await fn(tx); confirmados = [...pendentes]; return r; }
-        catch (e) { pendentes = []; rollback = true; throw e; }
-    } };
-    await assert.rejects(limparProprios(db, [prefixo + '-1@example.test'], prefixo), /FALHA_DELETE/);
-    assert.equal(rollback, true); assert.deepEqual(confirmados, []); assert.deepEqual(pendentes, []);
+    const f=criarLimpezaFake({novas:false}),antes=f.ler();f.controle.falharEm='movimentoCarteira';
+    await assert.rejects(limparProprios(f.db,f.emails,f.prefixo),/FALHA_DELETE/);assert.deepEqual(f.ler(),antes);
 });
 
 test('Modo com commit sem autenticacao de limpeza bloqueia os cinco casos sem repetir rollback', async () => {

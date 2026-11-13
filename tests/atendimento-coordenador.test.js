@@ -39,7 +39,7 @@ test('Ativação bloqueada antes de importar client; fixture impossível fora de
     const { spawnSync } = require('node:child_process');
     const r = spawnSync(process.execPath, ['-e', `require.cache[require.resolve('./src/db/client')]={get exports(){throw Error('CLIENT_ACESSADO');}};require('./server');`],
         { cwd: require('node:path').join(__dirname, '..'), env: { ...process.env, ATENDIMENTO_PROTEGIDO: 'true' }, encoding: 'utf8', windowsHide: true });
-    assert.equal(r.status, 1); assert.match(r.stderr, /autorização posterior/); assert.doesNotMatch(r.stderr, /CLIENT_ACESSADO/);
+    assert.equal(r.status, 1); assert.match(r.stderr, /autorização/); assert.doesNotMatch(r.stderr, /CLIENT_ACESSADO/);
 });
 test('Worker simulado encerra ausência aos cinco minutos e confirma estorno integral uma única vez', async () => {
     const a = await ambiente();

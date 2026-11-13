@@ -28,6 +28,7 @@ async function prepararIntegracao({ publicar, geracao = '11111111-1111-4111-8111
     const coordenador = criarCoordenador({ servico, publicar: publicar || eventos.publicarAtendimento,
         publicarConsulta: eventos.publicarEstadoConsulta });
     const restaurar = instalarFixture(coordenador);
+    await coordenador.iniciarWorker();
     return { f, servico, coordenador, criarServico, restaurar,
         em(ms) { tempo = f.inicio + ms; }, emAbsoluto(t) { tempo = t; } };
 }

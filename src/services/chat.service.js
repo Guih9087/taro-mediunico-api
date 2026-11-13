@@ -20,10 +20,11 @@ async function autorizarConsulta(usuario, idConsulta, banco = prisma) {
     return null;
 }
 
-function registrarChat(io) {
+function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime').exigirPronto() } = {}) {
     registrarTransmissor(io);
     io.use(async (socket, next) => {
         try {
+            exigirPronto();
             const token = socket.handshake.auth?.token;
             if (typeof token !== 'string') throw new Error('Token ausente');
             socket.usuario = await verificarToken(token);
@@ -43,6 +44,7 @@ function registrarChat(io) {
         const validarIdentidade = banco => verificarToken(socket.token, banco);
         socket.once('disconnect', () => { obterAtendimento()?.sair(socket.id).catch(() => {}); });
         const comConsulta = async (id, executar, escrita = false) => {
+            exigirPronto();
             const operacao = async banco => {
                 const protegido = obterAtendimento();
                 if (protegido && !usandoMySQL) throw new Error('Adaptador protegido indisponível.');
@@ -91,6 +93,7 @@ function registrarChat(io) {
         for (const [evento, tipo] of [['atendimento_pronto', 'PRONTO'], ['atendimento_presenca', 'PRESENCA']]) {
             socket.on(evento, async (dados, ack) => {
                 try {
+                    exigirPronto();
                     const protegido = obterAtendimento();
                     if (!protegido || !socket.connected || !socket.rooms.has(`consulta_${dados?.idConsulta}`)) throw new Error('Sala indisponível.');
                     const atendimento = await protegido.evento(socket.id, tipo, dados, validarIdentidade);

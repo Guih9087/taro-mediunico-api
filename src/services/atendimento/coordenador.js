@@ -6,9 +6,34 @@ const { erroHttp, idPositivo } = require('../../utils/validacao');
  * Uma instância por processo. A fila ordena sockets locais; não substitui o lock SQL.
  * Não criar em aplicações reais antes da autorização de ativação.
  */
-function criarCoordenador({ servico, publicar = () => {}, publicarConsulta = () => {} }) {
+function criarCoordenador({ servico, publicar = () => {}, publicarConsulta = () => {}, aoFalhar = () => {} }) {
     const entradas = new Map(), filas = new Map();
-    let destruido = false, timer = null, ciclo = null, cursor = 0;
+    let destruido = false, timer = null, ciclo = null, cursor = 0, inicializacao = null;
+    async function processarUm(idConsulta) {
+        return serializar(idConsulta, async () => {
+            await servico.comandar({ idConsulta, tipo: 'ATUALIZAR' });
+            return concluir(idConsulta);
+        });
+    }
+    async function recuperarObrigatoriamente() {
+        let aposId = 0, processados = 0, pendentes = 0;
+        for (;;) {
+            if (destruido) throw new Error('RECUPERACAO_INTERROMPIDA');
+            const lista = await servico.listarTrabalho(aposId, 50);
+            for (const { idConsulta } of lista) {
+                if (!Number.isSafeInteger(idConsulta) || idConsulta <= aposId) throw new Error('CURSOR_RECUPERACAO_INVALIDO');
+                aposId = idConsulta; processados++;
+                try {
+                    const d = await processarUm(idConsulta);
+                    if (d.estadoLiquidacao === 'PENDENTE') pendentes++;
+                } catch { pendentes++; }
+            }
+            if (lista.length < 50) break;
+        }
+        if (pendentes) throw Object.assign(new Error(`RECUPERACAO_BLOQUEADA: ${pendentes} pendencias em ${processados} atendimentos.`),
+            { codigo: 'RECUPERACAO_BLOQUEADA', processados, pendentes });
+        return { processados, pendentes };
+    }
     function serializar(id, fn) {
         if (destruido) return Promise.reject(erroHttp(503, 'Atendimento indisponível.'));
         const p = (filas.get(id) || Promise.resolve()).catch(() => {}).then(fn);
@@ -95,10 +120,7 @@ function criarCoordenador({ servico, publicar = () => {}, publicarConsulta = () 
                 for (const { idConsulta } of lista) {
                     cursor = idConsulta;
                     try {
-                        const atendimento = await serializar(idConsulta, async () => {
-                            await servico.comandar({ idConsulta, tipo: 'ATUALIZAR' });
-                            return concluir(idConsulta);
-                        });
+                        const atendimento = await processarUm(idConsulta);
                         resultados.push({ idConsulta, ok: true, atendimento });
                     } catch { resultados.push({ idConsulta, ok: false, motivo: 'PENDENTE_REVISAO' }); }
                 }
@@ -108,11 +130,18 @@ function criarCoordenador({ servico, publicar = () => {}, publicarConsulta = () 
             return ciclo;
         },
         iniciarWorker() {
-            if (!destruido && !timer) {
-                timer = setInterval(() => this.processar().catch(() => {}), 1000);
-                timer.unref?.();
-                return this.processar();
-            }
+            if (inicializacao) return inicializacao;
+            inicializacao = recuperarObrigatoriamente().then(resumo => {
+                if (destruido) throw new Error('RECUPERACAO_INTERROMPIDA');
+                timer = setInterval(async () => {
+                    try {
+                        const resultados = await this.processar();
+                        if (resultados.some(r => !r.ok || r.atendimento.estadoLiquidacao === 'PENDENTE')) throw new Error('PROCESSAMENTO_BLOQUEADO');
+                    } catch { if (!destruido) { clearInterval(timer); timer = null; destruido = true; aoFalhar(); } }
+                }, 1000);
+                timer.unref?.(); return resumo;
+            });
+            return inicializacao;
         },
         dispose() { destruido = true; clearInterval(timer); timer = null; entradas.clear(); }
     });

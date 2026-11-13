@@ -51,6 +51,7 @@ async function executar(entrada = {}) {
         require.cache[modulo] = { id: modulo, filename: modulo, loaded: true,
             exports: { usandoMySQL: true, prisma: facade, encerrarBanco: async () => {} } };
         servidor = require('../server');
+        await servidor.inicializarAplicacao();
         await new Promise((resolve, reject) => { servidor.server.once('error', reject); servidor.server.listen(0, '127.0.0.1', resolve); });
         const base = `http://127.0.0.1:${servidor.server.address().port}`;
         const api = async (caminho, method = 'GET', body, token, chave) => {
@@ -78,7 +79,7 @@ async function executar(entrada = {}) {
             limites: ['Casos em rollback reutilizam a transacao externa; nao validam commits independentes ou concorrencia.',
                 'Falha de aplicacao e perda de resposta sao injetadas sobre transacoes MySQL reais.', 'Nenhuma conexao ao shadow ou alteracao de schema.'] };
     } finally {
-        if (servidor) await new Promise(resolve => servidor.io.close(resolve));
+        if (servidor) await servidor.encerrarAplicacao();
         await db.$disconnect();
         if (limpeza) await limpeza.$disconnect();
     }

@@ -1,6 +1,6 @@
 'use strict';
-const { validarIntencaoAtivacao, obterAtendimento } = require('./src/services/atendimento/runtime');
-validarIntencaoAtivacao(); // Antes de importar o client: nenhuma ativação implícita por configuração.
+const runtimeAtendimento = require('./src/services/atendimento/runtime');
+const protecaoSolicitada = runtimeAtendimento.configurarInicializacao(); // Antes de importar o client.
 
 const express = require('express');
 const http = require('node:http');
@@ -11,6 +11,13 @@ const { cabecalhosSeguranca } = require('./src/middlewares/seguranca.middleware'
 const manipuladorDeErros = require('./src/middlewares/erro.middleware');
 const { registrarChat } = require('./src/services/chat.service');
 const { usandoMySQL, prisma, encerrarBanco } = require('./src/db/client');
+let aplicacaoPronta = !usandoMySQL;
+function exigirProntoAplicacao() {
+    runtimeAtendimento.exigirPronto();
+    if (!aplicacaoPronta && !runtimeAtendimento.fixtureInstalada()) {
+        throw require('./src/utils/validacao').erroHttp(503, 'Aplicação aguardando inicialização segura.');
+    }
+}
 
 jwtSecret(); // Falha imediatamente se a configuração de segurança não estiver pronta.
 if (demoEnabled() && (process.env.HOST || '127.0.0.1') !== '127.0.0.1' && process.env.HOST !== 'localhost') {
@@ -21,14 +28,57 @@ const app = express();
 app.disable('x-powered-by');
 app.use(cabecalhosSeguranca);
 app.use(express.json({ limit: '16kb' }));
+app.use((req, res, next) => { try { exigirProntoAplicacao(); next(); } catch (e) { next(e); } });
 
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: allowedOrigins(), methods: ['GET', 'POST'] } });
-registrarChat(io);
-const atendimentoProtegido = obterAtendimento();
-if (atendimentoProtegido) {
-    atendimentoProtegido.iniciarWorker()?.catch(() => {});
-    server.once('close', () => atendimentoProtegido.dispose());
+registrarChat(io, { exigirPronto: exigirProntoAplicacao });
+server.once('close', () => {
+    aplicacaoPronta = false;
+    encerrarAplicacao().catch(() => { if (require.main === module) { process.exitCode = 1; console.error('Encerramento incompleto; inspeção manual necessária.'); } });
+});
+let inicializacao = null, fechamento = null, exclusividadeInativa = null;
+function falhaCriticaAtendimento() {
+    runtimeAtendimento.bloquearAplicacao();
+    if (require.main === module) { process.exitCode = 1; console.error('Falha crítica do atendimento; operações bloqueadas e servidor encerrando.'); }
+    encerrarAplicacao().catch(() => { if (require.main === module) { process.exitCode = 1; console.error('Encerramento incompleto; inspeção manual necessária.'); } });
+}
+function encerrarAplicacao() {
+    aplicacaoPronta = false;
+    if (fechamento) return fechamento;
+    fechamento = (async () => {
+        try { await runtimeAtendimento.encerrarAtendimento(); }
+        finally {
+            try { if (exclusividadeInativa) await exclusividadeInativa.encerrar(); }
+            finally { try { await new Promise(resolve => io.close(resolve)); } finally { await encerrarBanco(); } }
+        }
+    })();
+    return fechamento;
+}
+function inicializarAplicacao() {
+    if (inicializacao) return inicializacao;
+    inicializacao = (async () => {
+        if (protecaoSolicitada) {
+            await runtimeAtendimento.iniciarAtendimento({ prisma, Prisma: require('@prisma/client').Prisma,
+                aoFalhar: falhaCriticaAtendimento });
+        } else if (usandoMySQL) {
+            // A aplicação antiga também participa da exclusividade: não pode
+            // continuar escrevendo enquanto outro processo migra/ativa a política.
+            require('./src/db/destinos').validarApi();
+            const { PrismaClient } = require('@prisma/client');
+            exclusividadeInativa = await require('./src/services/atendimento/exclusividade').adquirirExclusividade(
+                new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } }, log: [] }), falhaCriticaAtendimento);
+            await prisma.$connect();
+            await require('./src/services/atendimento/preflight').verificarInativo(prisma);
+        }
+        if (fechamento) throw new Error('Inicialização interrompida.');
+        aplicacaoPronta = true;
+    })().catch(async erro => {
+        await encerrarAplicacao();
+        throw Object.assign(new Error('Inicialização recusada; operações não liberadas.'),
+            erro.codigo === 'RECUPERACAO_BLOQUEADA' ? { codigo: erro.codigo, processados: erro.processados, pendentes: erro.pendentes } : { codigo: 'BOOTSTRAP_RECUSADO' });
+    });
+    return inicializacao;
 }
 
 app.get('/health', (req, res) => res.json({ status: 'ok', persistencia: usandoMySQL ? 'mysql' : 'memory' }));
@@ -58,19 +108,15 @@ if (require.main === module) {
     const porta = Number(process.env.PORT || 3000);
     const host = process.env.HOST || '127.0.0.1';
     (async () => {
-        if (usandoMySQL) {
-            await prisma.$connect();
-            console.log('Banco MySQL conectado via Prisma.');
-        }
+        await inicializarAplicacao();
         server.listen(porta, host, () => console.log(`TaroMediunico em http://${host}:${porta}`));
-    })().catch(erro => { console.error('Falha ao iniciar banco/servidor:', erro.message); process.exitCode = 1; });
-    const encerrar = async () => {
-        io.close();
-        if (server.listening) server.close();
-        await encerrarBanco();
-    };
-    process.once('SIGINT', () => { encerrar().catch(console.error); });
-    process.once('SIGTERM', () => { encerrar().catch(console.error); });
+    })().catch(erro => {
+        console.error(JSON.stringify({ evento: 'INICIALIZACAO_RECUSADA', codigo: erro.codigo === 'RECUPERACAO_BLOQUEADA' ? erro.codigo : 'BOOTSTRAP_RECUSADO',
+            ...(erro.codigo === 'RECUPERACAO_BLOQUEADA' ? { processados: erro.processados, pendentes: erro.pendentes } : {}) }));
+        process.exitCode = 1;
+    });
+    process.once('SIGINT', () => { encerrarAplicacao().catch(() => { process.exitCode = 1; }); });
+    process.once('SIGTERM', () => { encerrarAplicacao().catch(() => { process.exitCode = 1; }); });
 }
 
-module.exports = { app, server, io };
+module.exports = { app, server, io, inicializarAplicacao, encerrarAplicacao };

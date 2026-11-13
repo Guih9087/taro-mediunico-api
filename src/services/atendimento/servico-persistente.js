@@ -11,7 +11,8 @@ const incluir = { presencas: true, intervalos: { orderBy: { ordem: 'asc' } }, ev
 /** Preparação INATIVA. Não importa db/client, não cria PrismaClient nem registra rotas/timers.
  * Só injetar o client obtido pelo guardião, após migration, geração e autorização de ativação.
  */
-function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, geracaoProcesso = randomUUID(), agora = Date.now } = {}) {
+function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, geracaoProcesso = randomUUID(), agora = Date.now,
+    validarExecucao = async () => {} } = {}) {
     function conferir() {
         if (habilitado !== true) throw erroHttp(503, 'Proteção persistente ainda não ativada.');
         if (!prisma?.atendimentoConsulta || !prisma?.presencaAtendimento || !prisma?.intervaloAtendimento || !prisma?.eventoAtendimento ||
@@ -27,6 +28,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
     async function carregar(tx, id) {
         // Ordem única de lock: Consulta -> Atendimento (CAS) -> carteira/movimentos.
         const linhas = await tx.$queryRaw`SELECT id FROM Consulta WHERE id = ${id} FOR UPDATE`;
+        await validarExecucao(tx); // Depois do lock da consulta: uma instância antiga não retoma após nova geração.
         if (linhas.length !== 1) throw erroHttp(404, 'Consulta não encontrada.');
         const c = await tx.consulta.findUnique({ where: { id } });
         const r = await tx.atendimentoConsulta.findUnique({ where: { idConsulta: id }, include: incluir });
@@ -49,6 +51,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
     }
     async function registrarNovaEmTransacao(tx, c) {
         conferir(); const t = instante();
+        await validarExecucao(tx); // A linha nova e o débito pertencem à transação do agendamento.
         if (!(c.criadoEm instanceof Date) || c.criadoEm.getTime() < new Date(inicioPolitica).getTime() ||
             c.criadoEm.getTime() > t || new Date(c.dataHora).getTime() <= t) throw erroHttp(409, 'Registro reservado a novos agendamentos da política.');
         const d = await tx.movimentoCarteira.findUnique({ where: { idConsulta_tipo: { idConsulta: c.id, tipo: 'DEBITO_CONSULTA' } } });
@@ -240,6 +243,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
     }
     async function listarTrabalho(aposId = 0, limite = 50) {
         conferir();
+        await validarExecucao(prisma);
         return prisma.atendimentoConsulta.findMany({ where: { idConsulta: { gt: aposId },
             OR: [{ estado: { not: 'ENCERRADO' } }, { estadoLiquidacao: 'PENDENTE' }] },
             orderBy: { idConsulta: 'asc' }, take: limite, select: { idConsulta: true } });
