@@ -1,4 +1,6 @@
 'use strict';
+const { validarIntencaoAtivacao, obterAtendimento } = require('./src/services/atendimento/runtime');
+validarIntencaoAtivacao(); // Antes de importar o client: nenhuma ativação implícita por configuração.
 
 const express = require('express');
 const http = require('node:http');
@@ -23,6 +25,11 @@ app.use(express.json({ limit: '16kb' }));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: allowedOrigins(), methods: ['GET', 'POST'] } });
 registrarChat(io);
+const atendimentoProtegido = obterAtendimento();
+if (atendimentoProtegido) {
+    atendimentoProtegido.iniciarWorker()?.catch(() => {});
+    server.once('close', () => atendimentoProtegido.dispose());
+}
 
 app.get('/health', (req, res) => res.json({ status: 'ok', persistencia: usandoMySQL ? 'mysql' : 'memory' }));
 app.get('/', (req, res) => res.redirect(302, '/index.html'));

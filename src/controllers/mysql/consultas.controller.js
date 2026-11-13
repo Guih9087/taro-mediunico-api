@@ -6,6 +6,10 @@ const { dadosAgendamento } = require('../../utils/agendamento');
 const { agendar } = require('../../services/agendamento.service');
 const { chaveDaRequisicao } = require('../../services/idempotencia.service');
 const { estornarConsulta } = require('../../services/carteira.service');
+const { obterAtendimento } = require('../../services/atendimento/runtime');
+const { verificarToken } = require('../../middlewares/auth.middlewares');
+const ator = req => ({ id: req.usuario.id, tipo: req.usuario.tipo });
+const validarIdentidade = req => tx => verificarToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''), tx);
 
 function criarAgendamentoController(banco = prisma) {
     return async function agendarConsulta(req, res, next) {
@@ -22,7 +26,8 @@ async function listarMinhasConsultas(req, res, next) {
         const where = req.usuario.tipo === 'CLIENTE' ? { idCliente: req.usuario.id } : { idTarologo: req.usuario.id };
         const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' },
             include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true } } } });
-        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: c.tarologo.nome })));
+        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: c.tarologo.nome,
+            ...(obterAtendimento() ? { protecaoAtendimento: true } : {}) })));
     } catch (e) { next(e); }
 }
 
@@ -30,6 +35,15 @@ async function alterarStatusConsulta(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         const { status } = req.body || {};
+        const protegido = obterAtendimento();
+        if (protegido) {
+            const atendimento = await protegido.alterarStatus(id, status, ator(req), req.body?.revisaoAtendimento, validarIdentidade(req));
+            const consulta = await prisma.consulta.findUnique({ where: { id } });
+            const pendente = atendimento.estadoLiquidacao === 'PENDENTE';
+            return res.status(pendente ? 202 : 200).json({ mensagem: pendente ? 'Atendimento encerrado; liquidação pendente de confirmação.' : 'Atendimento atualizado.',
+                consulta: { ...consultaPublica(consulta), protecaoAtendimento: true }, atendimento,
+                ...(atendimento.estadoLiquidacao === 'CONCLUIDA' ? { valorEstornado: atendimento.estornoCentavos / 100 } : {}) });
+        }
         const atualizada = await transacaoSegura(prisma, async tx => {
             const consulta = await tx.consulta.findUnique({ where: { id } });
             if (!consulta) throw erroHttp(404, 'Consulta não encontrada.');

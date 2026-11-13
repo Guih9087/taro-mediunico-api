@@ -11,4 +11,7 @@ function publicarEstadoConsulta(consulta) {
         if (['FINALIZADO', 'CANCELADO'].includes(consulta.status)) io.in(sala).socketsLeave(sala);
     }
 }
-module.exports = { registrarTransmissor, publicarEstadoConsulta };
+function publicarAtendimento(atendimento) {
+    for (const io of transmissores) io.to(`consulta_${atendimento.idConsulta}`).emit('atendimento_atualizado', atendimento);
+}
+module.exports = { registrarTransmissor, publicarEstadoConsulta, publicarAtendimento };

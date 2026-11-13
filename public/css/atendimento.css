@@ -45,3 +45,18 @@
     .sala-mensagens, .sala-chat-topo, .sala-compor { padding: 18px; }
     .sala-mensagem { max-width: 98%; }
 }
+.sala-tempo {
+  margin: 1rem 0 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid rgba(219, 184, 102, .28);
+  border-radius: 1rem;
+  background: rgba(24, 13, 46, .88);
+}
+.sala-tempo[hidden] { display: none; }
+.sala-presencas, .sala-relogios { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+.sala-presencas { color: var(--muted, #c0b4ce); font-size: .9rem; }
+.sala-relogios p { display: flex; flex-direction: column; margin: 1rem 0; }
+.sala-relogios strong { font-size: clamp(1.6rem, 5vw, 2.2rem); font-variant-numeric: tabular-nums; color: #e4c67e; }
+.sala-relogios span { font-size: .85rem; }
+.sala-financeiro { overflow-wrap: anywhere; color: #e4c67e; }
+.sala-tempo .field-hint { margin-top: .6rem; }

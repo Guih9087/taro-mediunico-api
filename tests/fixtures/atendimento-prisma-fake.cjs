@@ -9,15 +9,18 @@ function criarPrismaAtendimentoFake() {
         usuario: [{ id: 1, tipo: 'CLIENTE', ativo: true, saldoCentavos: 7000 },
             { id: 2, tipo: 'TAROLOGO', ativo: true, perfilTarologo: { status: 'APROVADO' } }],
         movimentoCarteira: [{ id: 1, idUsuario: 1, idConsulta: 7, tipo: 'DEBITO_CONSULTA', valorCentavos: -3000, chaveIdempotencia: 'consulta:7:debito' }],
-        atendimentoConsulta: [], presencaAtendimento: [], intervaloAtendimento: [], eventoAtendimento: [] };
+        atendimentoConsulta: [], presencaAtendimento: [], intervaloAtendimento: [], eventoAtendimento: [], mensagem: [], operacaoIdempotente: [] };
     let fila = Promise.resolve();
-    const controle = { falharEm: null, p2034: 0, respostaPerdida: false, transacoes: 0, locks: 0 };
+    const controle = { falharEm: null, p2034: 0, respostaPerdida: false, transacoes: 0, locks: 0, agora: Date.now };
     const duplicado = () => Object.assign(new Error('Unique simulada'), { code: 'P2002' });
     function combina(row, where = {}) {
         return Object.entries(where).every(([k, v]) => {
+            if (k === 'OR') return v.some(w => combina(row, w));
             if (k === 'idConsulta_tipo') return row.idConsulta === v.idConsulta && row.tipo === v.tipo;
+            if (k === 'idUsuario_escopo_chaveHash') return ['idUsuario', 'escopo', 'chaveHash'].every(c => row[c] === v[c]);
             if (v && typeof v === 'object' && !(v instanceof Date)) {
-                return (v.gte === undefined || row[k] >= v.gte) && (v.lte === undefined || row[k] <= v.lte) && (v.gt === undefined || row[k] > v.gt);
+                return (v.gte === undefined || row[k] >= v.gte) && (v.lte === undefined || row[k] <= v.lte) && (v.gt === undefined || row[k] > v.gt) &&
+                    (v.lt === undefined || row[k] < v.lt) && (v.in === undefined || v.in.includes(row[k])) && (v.not === undefined || row[k] !== v.not);
             }
             return row[k] === v;
         });
@@ -37,16 +40,25 @@ function criarPrismaAtendimentoFake() {
                     r.intervalos = structuredClone(obter().intervaloAtendimento.filter(p => p.idConsulta === row.idConsulta).sort((a,b) => a.ordem - b.ordem));
                     r.eventos = structuredClone(obter().eventoAtendimento.filter(p => p.idConsulta === row.idConsulta).sort((a,b) => Number(a.sequencia - b.sequencia)));
                 }
+                if (tabela === 'consulta' && incluir) {
+                    r.cliente = structuredClone(obter().usuario.find(u => u.id === r.idCliente));
+                    r.tarologo = structuredClone(obter().usuario.find(u => u.id === r.idTarologo));
+                }
+                if (tabela === 'mensagem' && incluir) r.emissor = structuredClone(obter().usuario.find(u => u.id === r.idEmissor));
                 return r;
             }
             function atualizar(row, data) {
-                for (const [k, v] of Object.entries(data)) row[k] = v && typeof v === 'object' && 'increment' in v ? row[k] + v.increment : structuredClone(v);
+                for (const [k, v] of Object.entries(data)) row[k] = v && typeof v === 'object' && 'increment' in v ? row[k] + v.increment :
+                    v && typeof v === 'object' && 'decrement' in v ? row[k] - v.decrement : structuredClone(v);
             }
             tx[tabela] = {
                 async findUnique({ where, include }) { return retorno(rows().find(row => combina(row, where)), include); },
-                async findMany({ where, take, select }) {
-                    return rows().filter(row => combina(row, where)).slice(0, take).map(row => select ?
-                        Object.fromEntries(Object.keys(select).map(k => [k, row[k]])) : structuredClone(row));
+                async findFirst({ where, include }) { return retorno(rows().find(row => combina(row, where)), include); },
+                async findMany({ where, take, select, include, orderBy } = {}) {
+                    const lista = rows().filter(row => combina(row, where));
+                    if (orderBy) { const [k, dir] = Object.entries(orderBy)[0]; lista.sort((a,b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (dir === 'desc' ? -1 : 1)); }
+                    return lista.slice(0, take).map(row => select ?
+                        Object.fromEntries(Object.keys(select).map(k => [k, row[k]])) : retorno(row, include));
                 },
                 async create({ data }) {
                     const r = structuredClone(data);
@@ -56,8 +68,10 @@ function criarPrismaAtendimentoFake() {
                         (tabela === 'eventoAtendimento' && ((a.idConsulta === r.idConsulta && a.sequencia === r.sequencia) || a.chaveEvento === r.chaveEvento)) ||
                         (tabela === 'movimentoCarteira' && ((a.idConsulta === r.idConsulta && a.tipo === r.tipo) || a.chaveIdempotencia === r.chaveIdempotencia)))) throw duplicado();
                     if (r.id === undefined && tabela !== 'atendimentoConsulta') r.id = rows().length + 1;
+                    if (['consulta', 'mensagem'].includes(tabela) && !r.criadoEm) r.criadoEm = new Date(controle.agora());
                     if (tabela === 'atendimentoConsulta') Object.assign(r, { liquidadoEm: null, idMovimentoEstorno: null });
                     if (tabela === 'eventoAtendimento') r.publicadoEm = null;
+                    if (tabela === 'operacaoIdempotente') r.estado ??= 'PROCESSANDO';
                     rows().push(r); falhar('create'); return structuredClone(r);
                 },
                 async updateMany({ where, data }) {

@@ -12,6 +12,54 @@ class SocketFake extends EventEmitter {
     disconnect(){this.descartes++;this.connected=false;this.receber('disconnect','io client disconnect');}
 }
 const mensagem=(id,extra={})=>({id,idConsulta:7,idEmissor:1,tipoEmissor:'CLIENTE',emissor:'Cliente',mensagem:'Olá',horario:'2026-11-12T20:00:00.000Z',...extra});
+const estadoProtegido = extra => ({ idConsulta: 7, estado: 'EM_ATENDIMENTO', revisao: 10, servidorEm: '2026-11-13T12:00:05Z',
+    tempoFaturavelMs: 5000, tempoRestanteMs: 595000, estadoLiquidacao: 'AGUARDANDO', podeEnviar: true,
+    presencas: [{ tipo: 'CLIENTE', presente: true, pronto: true }, { tipo: 'TAROLOGO', presente: true, pronto: true }], ...extra });
+test('Cronômetro visual não extrapola tempo; estado atrasado ou reabertura após liquidação são recusados', async () => {
+    const { aceitarEstado, tempoConfirmado } = await import('../public/js/celestial/atendimento-tempo.mjs');
+    const d = estadoProtegido({});
+    assert.equal(tempoConfirmado(59999), '00:59'); assert.equal(tempoConfirmado(600000), '10:00');
+    assert.equal(aceitarEstado(null, d, 7), true);
+    for (const alteracao of [{ idConsulta: 8 }, { revisao: 9 }, { tempoFaturavelMs: -1 }, { servidorEm: 'inválido' },
+        { servidorEm: '2026-11-13T12:00:04Z' }, { presencas: [] }]) assert.equal(aceitarEstado(d, { ...d, ...alteracao }, 7), false);
+    const fim = { ...d, estado: 'ENCERRADO', estadoLiquidacao: 'CONCLUIDA' };
+    assert.equal(aceitarEstado(fim, { ...fim, estadoLiquidacao: 'PENDENTE' }, 7), false);
+    assert.equal(aceitarEstado(fim, d, 7), false);
+});
+test('Sala protegida: prontidão explícita, heartbeat único com geração/sequência, pausa e liberação de timers/listeners', async t => {
+    const { criarConexaoSala } = await import('../public/js/celestial/atendimento-conexao.mjs');
+    t.mock.timers.enable({ apis: ['setInterval'] });
+    const socket = new SocketFake(), dtos = [], estados = [];
+    const c = criarConexaoSala({ socket, idConsulta: 7, verificar: async () => ({ status: 'AGENDADO' }), aoEstado: e => estados.push(e), aoConsulta() {}, aoMensagens() {}, aoAtendimento: d => dtos.push(d) });
+    c.conectar(); await turno();
+    socket.saidas[0].ack(null, { ok: true, idConsulta: 7, protecaoAtendimento: true, geracaoSala: 'geracao-fixture', atendimento: estadoProtegido({ podeEnviar: false }) });
+    assert.equal((await c.enviar('Antes da prontidão')).ok, false);
+    assert.equal(socket.saidas.filter(s => s.nome === 'atendimento_pronto').length, 0);
+    assert.equal(estados.at(-1).minhaProntidao, false); // presença agregada de outra aba não confirma esta conexão.
+    const pronto = c.confirmarProntidao(true), evento = socket.saidas.at(-1);
+    assert.deepEqual(evento.dados, { idConsulta: 7, geracaoSala: 'geracao-fixture', sequencia: 1, pronto: true });
+    evento.ack(null, { ok: true, atendimento: estadoProtegido({}) }); assert.equal((await pronto).ok, true);
+    assert.equal(estados.at(-1).minhaProntidao, true);
+    t.mock.timers.tick(2000); const hb = socket.saidas.at(-1); assert.equal(hb.nome, 'atendimento_presenca'); assert.equal(hb.dados.sequencia, 2);
+    t.mock.timers.tick(4000); assert.equal(socket.saidas.at(-1), hb); // não empilha confirmações em trânsito.
+    hb.ack(null, { ok: true, atendimento: estadoProtegido({ estado: 'PAUSADO', podeEnviar: false }) });
+    assert.equal((await c.enviar('Durante pausa')).ok, false);
+    c.dispose(); const n = socket.saidas.length; t.mock.timers.tick(10000);
+    assert.equal(socket.saidas.length, n); assert.equal(socket.eventNames().length, 0); assert.equal(dtos.length, 3);
+});
+test('Sala protegida: perda de ACK de presença exige reentrada, nova geração e nova prontidão', async t => {
+    const { criarConexaoSala } = await import('../public/js/celestial/atendimento-conexao.mjs');
+    t.mock.timers.enable({ apis: ['setInterval'] });
+    const socket = new SocketFake(), estados = [];
+    const c = criarConexaoSala({ socket, idConsulta: 7, verificar: async () => ({ status: 'AGENDADO' }), aoEstado: d => estados.push(d), aoConsulta() {}, aoMensagens() {} });
+    c.conectar(); await turno(); socket.saidas[0].ack(null, { ok: true, idConsulta: 7, protecaoAtendimento: true, geracaoSala: 'anterior', atendimento: estadoProtegido({}) });
+    t.mock.timers.tick(2000); socket.saidas.at(-1).ack(new Error('ACK perdido'));
+    assert.equal(estados.at(-1).pronta, false); const n = socket.saidas.length; t.mock.timers.tick(6000); assert.equal(socket.saidas.length, n);
+    await c.reconectar(); socket.saidas.at(-1).ack(null, { ok: true, idConsulta: 7, protecaoAtendimento: true, geracaoSala: 'nova', atendimento: estadoProtegido({ podeEnviar: false }) });
+    const p = c.confirmarProntidao(true); assert.equal(socket.saidas.at(-1).dados.geracaoSala, 'nova'); assert.equal(socket.saidas.at(-1).dados.sequencia, 1);
+    socket.saidas.at(-1).ack(null, { ok: true, atendimento: estadoProtegido({}) }); await p;
+    c.dispose();
+});
 test('Sala visual: histórico, evento e ACK do mesmo ID são deduplicados sem confundir papéis de IDs iguais',async()=>{
     const {criarMensagens,mensagemPropria}=await import('../public/js/celestial/atendimento-mensagens.mjs');
     const m=criarMensagens(7),a=mensagem(1),b=mensagem(2,{tipoEmissor:'TAROLOGO',emissor:'Profissional'});

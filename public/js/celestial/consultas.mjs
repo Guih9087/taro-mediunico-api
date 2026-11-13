@@ -36,9 +36,11 @@ export function consultas(signal) {
                                 (cancelar ? 'Se autorizado, o valor será devolvido à carteira do cliente.' :
                                     acao.status === 'EM_ANDAMENTO' ? 'O estado passará para Em atendimento.' : 'O atendimento será registrado como finalizado.'), signal)) return;
                             mensagem.replaceChildren(aviso('Atualizando sua consulta…'));
-                            const r = await requisitar(`/consultas/${c.id}/status`, { method: 'PATCH', auth: true, body: { status: acao.status }, signal });
+                            const protegido = c.protecaoAtendimento ? await requisitar(`/consultas/${c.id}/atendimento`, { auth: true, signal }) : null;
+                            const r = await requisitar(`/consultas/${c.id}/status`, { method: 'PATCH', auth: true,
+                                body: { status: acao.status, ...(protegido ? { revisaoAtendimento: protegido.atendimento?.revisao } : {}) }, signal });
                             if (signal.aborted) return;
-                            mensagem.replaceChildren(aviso(cancelar ?
+                            mensagem.replaceChildren(aviso(r.atendimento?.estadoLiquidacao === 'PENDENTE' ? r.mensagem : cancelar ?
                                 (Number.isFinite(r.valorEstornado) ? `Consulta cancelada. Estorno de ${dinheiro(r.valorEstornado)} confirmado na carteira do cliente.` : 'Consulta cancelada. Confira o saldo atualizado na carteira.') : r.mensagem, 'sucesso'));
                             globalThis.dispatchEvent(new Event('consultas-alteradas'));
                         } catch (e) {

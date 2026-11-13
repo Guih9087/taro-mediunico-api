@@ -5,6 +5,7 @@ const { idPositivo } = require('../utils/validacao');
 const jwt = require('jsonwebtoken');
 const { transacaoSegura } = require('../db/helpers');
 const { registrarTransmissor } = require('./consulta-eventos.service');
+const { obterAtendimento } = require('./atendimento/runtime');
 const historicosMemory = new Map();
 let proximaMensagem = 1;
 
@@ -37,17 +38,33 @@ function registrarChat(io) {
         socket.once('disconnect', () => { if (prazo !== null) clearTimeout(prazo); });
         const ultimoEnvio = { quando: 0 };
         let enviando = false;
-        const comConsulta = async (id, executar) => {
+        let entrando = false;
+        const identidade = () => ({ id: socket.usuario.id, tipo: socket.usuario.tipo });
+        const validarIdentidade = banco => verificarToken(socket.token, banco);
+        socket.once('disconnect', () => { obterAtendimento()?.sair(socket.id).catch(() => {}); });
+        const comConsulta = async (id, executar, escrita = false) => {
             const operacao = async banco => {
+                const protegido = obterAtendimento();
+                if (protegido && !usandoMySQL) throw new Error('Adaptador protegido indisponível.');
+                const protegida = protegido ? await protegido.autorizarSalaEmTransacao(banco, id, identidade(), escrita) : null;
                 const usuario = await verificarToken(socket.token, banco);
-                const consulta = await autorizarConsulta(usuario, id, banco);
+                const consulta = protegida || await autorizarConsulta(usuario, id, banco);
                 if (!consulta || !socket.connected) throw new Error('Acesso negado à consulta.');
                 return executar({ banco, usuario, consulta });
             };
             return usandoMySQL ? transacaoSegura(prisma, operacao) : operacao(null);
         };
         socket.on('entrar_sala', async (idConsulta, ack) => {
+            if (entrando) { if (typeof ack === 'function') ack({ ok: false, mensagem: 'Entrada em processamento.' }); return; }
+            entrando = true;
             try {
+                let protecao = null;
+                const protegido = obterAtendimento();
+                if (protegido) {
+                    if (!usandoMySQL) throw new Error('Adaptador protegido indisponível.');
+                    await validarIdentidade();
+                    protecao = await protegido.entrar(socket.id, idConsulta, identidade(), validarIdentidade);
+                }
                 const resultado = await comConsulta(idConsulta, async ({ banco, consulta }) => {
                     const historico = usandoMySQL ? await banco.mensagem.findMany({ where: { idConsulta: consulta.id },
                         orderBy: { id: 'desc' }, take: 100, include: { emissor: { select: { nome: true, tipo: true } } } })
@@ -63,12 +80,27 @@ function registrarChat(io) {
                 });
                 if (!socket.connected || !socket.rooms.has(`consulta_${resultado.id}`)) throw new Error('Sala encerrada.');
                 socket.emit('historico_mensagens', resultado.historico);
-                if (typeof ack === 'function') ack({ ok: true, idConsulta: resultado.id, historicoDisponivel: true, limiteHistorico: 100 });
+                if (protegido) protecao.atendimento = await protegido.consultar(resultado.id, identidade(), validarIdentidade);
+                if (typeof ack === 'function') ack({ ok: true, idConsulta: resultado.id, historicoDisponivel: true, limiteHistorico: 100, ...protecao });
             } catch {
                 socket.leave(`consulta_${idConsulta}`);
+                await obterAtendimento()?.sair(socket.id).catch(() => {});
                 if (typeof ack === 'function') ack({ ok: false, mensagem: 'Acesso negado à consulta.' });
-            }
+            } finally { entrando = false; }
         });
+        for (const [evento, tipo] of [['atendimento_pronto', 'PRONTO'], ['atendimento_presenca', 'PRESENCA']]) {
+            socket.on(evento, async (dados, ack) => {
+                try {
+                    const protegido = obterAtendimento();
+                    if (!protegido || !socket.connected || !socket.rooms.has(`consulta_${dados?.idConsulta}`)) throw new Error('Sala indisponível.');
+                    const atendimento = await protegido.evento(socket.id, tipo, dados, validarIdentidade);
+                    if (typeof ack === 'function') ack({ ok: true, atendimento });
+                } catch {
+                    await obterAtendimento()?.sair(socket.id).catch(() => {});
+                    if (typeof ack === 'function') ack({ ok: false, mensagem: 'Presença não confirmada. Entre novamente na sala.' });
+                }
+            });
+        }
         socket.on('enviar_mensagem', async (dados, ack) => {
             if (enviando) { if (typeof ack === 'function') ack({ ok: false, mensagem: 'Aguarde a confirmação da mensagem anterior.' }); return; }
             enviando = true;
@@ -94,7 +126,7 @@ function registrarChat(io) {
                         historicosMemory.set(consulta.id, [...historico, mensagemPublica].slice(-100));
                     }
                     return mensagemPublica;
-                });
+                }, true);
                 io.to(`consulta_${payload.idConsulta}`).emit('receber_mensagem', payload);
                 if (typeof ack === 'function') ack({ ok: true, mensagem: payload });
             } catch (erro) {

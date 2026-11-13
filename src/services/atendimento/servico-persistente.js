@@ -4,6 +4,7 @@ const { transacaoSegura, excecaoBanco } = require('../../db/helpers');
 const { INT_MAX, DATA_MIN, DATA_MAX } = require('../../utils/limites');
 const { idPositivo, erroHttp } = require('../../utils/validacao');
 const { criarMotorAtendimento } = require('./motor');
+const { POLITICA } = require('./motor');
 const { hash, validarContrato, paraCheckpoint, salvar, gravarEvento, publico } = require('./persistencia');
 
 const incluir = { presencas: true, intervalos: { orderBy: { ordem: 'asc' } }, eventos: { orderBy: { sequencia: 'asc' } } };
@@ -58,7 +59,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
         await salvar(tx, c, null, motor.snapshot(), geracaoProcesso);
         return publico(await tx.atendimentoConsulta.findUnique({ where: { idConsulta: c.id } }));
     }
-    async function comandar({ idConsulta, tipo, ator, comando = {}, confirmacoes }) {
+    async function comandar({ idConsulta, tipo, ator, comando = {}, confirmacoes, validarIdentidade }) {
         conferir(); const id = idPositivo(idConsulta), t = instante();
         const metodos = { ABRIR: 'abrirSessao', PRONTO: 'confirmarProntidao', PRESENCA: 'confirmarPresenca', SAIR: 'sair',
             INICIAR: 'iniciar', FINALIZAR: 'finalizar', CANCELAR: 'cancelar', ATUALIZAR: 'atualizar', CHECKPOINT_PRESENCAS: 'confirmarPresencas' };
@@ -71,6 +72,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
         const sessaoId = hash(randomUUID()); // estável durante retries desta chamada; nunca JWT
         return transacaoSegura(prisma, async tx => {
             const { c, r, checkpoint } = await carregar(tx, id);
+            if (validarIdentidade) await validarIdentidade(tx);
             if (ator) await autorizar(tx, c, ator);
             if (tipo === 'CHECKPOINT_PRESENCAS') for (const item of confirmacoes) await autorizar(tx, c, item.ator);
             if (r.estadoLiquidacao === 'CONCLUIDA') {
@@ -83,13 +85,28 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
             }
             const motor = criarMotorAtendimento({ consulta: c, debitoOriginalCentavos: c.valorCentavos, checkpoint,
                 reinicio: r.geracaoProcesso !== geracaoProcesso, agora: () => t, criarSessao: () => sessaoId });
+            const aplicar = (metodo, ...args) => {
+                try { return motor[metodo](...args); }
+                catch (e) { throw erroHttp(409, e.message); } // Somente erros síncronos do motor puro, sem IO/dados privados.
+            };
             let retorno;
-            if (tipo === 'ATUALIZAR') retorno = motor.atualizar();
-            else if (tipo === 'CHECKPOINT_PRESENCAS') retorno = motor.confirmarPresencas(confirmacoes);
+            if (tipo === 'ATUALIZAR') {
+                aplicar('atualizar');
+                // Revalidação também sem tráfego: contas bloqueadas não mantêm presença faturável.
+                if (r.geracaoProcesso === geracaoProcesso) for (const p of r.presencas.filter(p => !p.revogadaEm)) {
+                    try { await autorizar(tx, c, { id: p.idUsuario, tipo: p.papel }); }
+                    catch (e) {
+                        if (e.status !== 403) throw e;
+                        if (motor.snapshot().presencas.some(s => s.id === p.id)) aplicar('sair', { id: p.idUsuario, tipo: p.papel }, { sessaoId: p.id, sequencia: Number(p.sequencia) + 1 });
+                    }
+                }
+                retorno = aplicar('atualizar');
+            }
+            else if (tipo === 'CHECKPOINT_PRESENCAS') retorno = aplicar('confirmarPresencas', confirmacoes);
             else if (tipo === 'ABRIR') {
                 if (Object.keys(comando).length) throw erroHttp(400, 'Entrada não aceita payload.');
-                retorno = motor.abrirSessao(ator);
-            } else retorno = motor[metodos[tipo]](ator, comando);
+                retorno = aplicar('abrirSessao', ator);
+            } else retorno = aplicar(metodos[tipo], ator, comando);
             const s = motor.snapshot();
             await salvar(tx, c, r, s, geracaoProcesso, ator);
             if (s.iniciadoEm !== null && c.status === 'AGENDADO') {
@@ -167,6 +184,67 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
         }
         return resultados;
     }
-    return Object.freeze({ registrarNovaEmTransacao, comandar, liquidar, recuperarPendentes });
+    function detalhes(c, r, t) {
+        const presencas = ['CLIENTE', 'TAROLOGO'].map(tipo => {
+            const lista = (r.presencas || []).filter(p => p.papel === tipo && !p.revogadaEm &&
+                t < p.confirmadoEm.getTime() + POLITICA.validadePresencaMs && r.geracaoProcesso === geracaoProcesso);
+            return { tipo, presente: lista.length > 0, pronto: lista.some(p => p.pronto) };
+        });
+        const encerrado = r.estado === 'ENCERRADO';
+        return { ...publico(r), servidorEm: new Date(t).toISOString(), fimPrevisto: c.fimPrevisto,
+            duracaoContratadaMs: c.duracaoMinutos * 60000,
+            tempoRestanteMs: encerrado ? 0 : Math.max(0, Math.min(c.duracaoMinutos * 60000 - r.tempoFaturavelMs, c.fimPrevisto.getTime() - t)),
+            presencas, podeIniciar: !encerrado && !r.iniciadoEm && t >= c.dataHora.getTime() &&
+                t < Math.min(c.fimPrevisto.getTime(), c.dataHora.getTime() + POLITICA.ausenciaMs) && presencas.every(p => p.pronto),
+            podeFinalizar: !encerrado && !!r.iniciadoEm, podeCancelar: !encerrado && !r.iniciadoEm,
+            podeEnviar: !encerrado && r.estado === 'EM_ATENDIMENTO' && t < c.fimPrevisto.getTime() && presencas.every(p => p.pronto),
+            // Resultado calculado não é um estorno confirmado. Só publicar valores liquidados.
+            cobradoCentavos: r.estadoLiquidacao === 'CONCLUIDA' ? r.cobradoCentavos : null,
+            estornoCentavos: r.estadoLiquidacao === 'CONCLUIDA' ? r.estornoCentavos : null };
+    }
+    async function consultar(idConsulta, ator, validarIdentidade) {
+        conferir(); const id = idPositivo(idConsulta), t = instante();
+        return transacaoSegura(prisma, async tx => {
+            const { c, r } = await carregar(tx, id);
+            if (validarIdentidade) await validarIdentidade(tx);
+            if (ator) await autorizar(tx, c, ator);
+            if (r.estadoLiquidacao === 'CONCLUIDA') await conferirLiquidada(tx, c, r);
+            return detalhes(c, r, t);
+        });
+    }
+    async function autorizarSalaEmTransacao(tx, idConsulta, ator, escrita = false) {
+        conferir(); const { c, r } = await carregar(tx, idPositivo(idConsulta));
+        await autorizar(tx, c, ator);
+        const d = detalhes(c, r, instante());
+        if (r.estado === 'ENCERRADO' || escrita && !d.podeEnviar) throw erroHttp(409, 'Atendimento aguardando, pausado ou encerrado.');
+        return c;
+    }
+    // Interno: permite retirar a presença mesmo depois de bloqueio/expiração do JWT.
+    // Não abre sessão, não altera prontidão nem aceita identidade enviada pelo navegador.
+    async function revogarSessao(idConsulta, sessaoId) {
+        conferir(); const t = instante(), id = idPositivo(idConsulta);
+        return transacaoSegura(prisma, async tx => {
+            const { c, r, checkpoint } = await carregar(tx, id);
+            if (r.estado === 'ENCERRADO') return;
+            const p = r.presencas.find(p => p.id === sessaoId && !p.revogadaEm);
+            if (!p) return;
+            const motor = criarMotorAtendimento({ consulta: c, debitoOriginalCentavos: c.valorCentavos, checkpoint,
+                reinicio: r.geracaoProcesso !== geracaoProcesso, agora: () => t });
+            // Na recuperação a geração anterior já foi invalidada pelo motor.
+            motor.atualizar();
+            if (r.geracaoProcesso === geracaoProcesso && motor.snapshot().presencas.some(s => s.id === sessaoId)) {
+                motor.sair({ id: p.idUsuario, tipo: p.papel }, { sessaoId, sequencia: Number(p.sequencia) + 1 });
+            }
+            await salvar(tx, c, r, motor.snapshot(), geracaoProcesso);
+        });
+    }
+    async function listarTrabalho(aposId = 0, limite = 50) {
+        conferir();
+        return prisma.atendimentoConsulta.findMany({ where: { idConsulta: { gt: aposId },
+            OR: [{ estado: { not: 'ENCERRADO' } }, { estadoLiquidacao: 'PENDENTE' }] },
+            orderBy: { idConsulta: 'asc' }, take: limite, select: { idConsulta: true } });
+    }
+    return Object.freeze({ registrarNovaEmTransacao, comandar, liquidar, recuperarPendentes, consultar,
+        autorizarSalaEmTransacao, revogarSessao, listarTrabalho });
 }
 module.exports = { criarServicoPersistente };

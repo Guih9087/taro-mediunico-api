@@ -4,12 +4,13 @@ import { el, link, data, dinheiro, selo, aviso, carregar, campo, confirmarAcao }
 import { acoesConsulta } from './consultas.mjs';
 import { criarMensagens, mensagemPropria, permiteMensagens } from './atendimento-mensagens.mjs';
 import { criarConexaoSala } from './atendimento-conexao.mjs';
+import { criarPainelTempo } from './atendimento-tempo.mjs';
 
 export function atendimento(id, signal) {
     const sessaoInicial = sessao.ler(), usuario = sessaoInicial?.usuario;
     if (!usuario || !['CLIENTE', 'TAROLOGO'].includes(usuario.tipo)) return aviso('Entre com uma conta participante para acessar a sala.', 'erro');
     const raiz = el('section', { class: 'sala shell section', 'aria-label': 'Sala de atendimento' });
-    let conexao, intervalo, consulta, encerrada = false, valida = false, verificacao;
+    let conexao, intervalo, intervaloTempo, consulta, encerrada = false, valida = false, verificacao;
     let aplicar = () => {}, mostrarAviso = () => {}, controlar = () => {};
     async function verificar() {
         if (verificacao) return verificacao;
@@ -28,7 +29,7 @@ export function atendimento(id, signal) {
         }).finally(() => { verificacao = null; });
         return verificacao;
     }
-    signal.addEventListener('abort', () => { clearInterval(intervalo); conexao?.dispose(); }, { once: true });
+    signal.addEventListener('abort', () => { clearInterval(intervalo); clearInterval(intervaloTempo); conexao?.dispose(); }, { once: true });
     carregar(raiz, signal, verificar, inicial => {
         consulta = inicial;
         const mensagens = criarMensagens(id), nos = new Map();
@@ -47,11 +48,35 @@ export function atendimento(id, signal) {
         form.append(contagem, enviar);
         const reconectar = el('button', { type: 'button', class: 'button button-outline button-small', onClick: () => conexao ? conexao.reconectar() : iniciar() }, 'Atualizar conexão');
         let ultimoEstado = { pronta: false, enviando: false }, alterando = false, iniciando = false;
+        const painelTempo = criarPainelTempo({ id, tipo: usuario.tipo, aoPronto: pronto => conexao?.confirmarProntidao(pronto) });
+        function receberTempo(d) {
+            if (signal.aborted || !painelTempo.atualizar(d)) return;
+            controlar(); renderizarAcoes();
+            if (d.estadoLiquidacao === 'CONCLUIDA') {
+                clearInterval(intervaloTempo);
+                globalThis.dispatchEvent(new Event('consultas-alteradas'));
+            }
+        }
+        let lendoTempo = false;
+        async function conferirTempo() {
+            if (lendoTempo || signal.aborted) return;
+            lendoTempo = true;
+            try {
+                const r = await requisitar(`/consultas/${id}/atendimento`, { auth: true, signal });
+                if (signal.aborted) return;
+                if (r.ativo) receberTempo(r.atendimento);
+                else clearInterval(intervaloTempo);
+            } catch (e) {
+                if (!signal.aborted && consulta.protecaoAtendimento) mostrarAviso(e.message);
+                if ([401, 403, 404].includes(e.status)) { clearInterval(intervaloTempo); conexao?.dispose(); }
+            } finally { lendoTempo = false; }
+        }
         controlar = () => {
-            texto.disabled = !valida || encerrada || !ultimoEstado.pronta;
+            texto.disabled = !valida || encerrada || !ultimoEstado.pronta || consulta.protecaoAtendimento && !painelTempo.ler()?.podeEnviar;
             enviar.disabled = texto.disabled || !texto.value.trim();
             enviar.textContent = ultimoEstado.enviando ? 'Enviando…' : 'Enviar mensagem';
             reconectar.disabled = encerrada || ultimoEstado.enviando || iniciando;
+            painelTempo.conectar(ultimoEstado.pronta, ultimoEstado.minhaProntidao);
         };
         mostrarAviso = mensagem => alertas.replaceChildren(aviso(mensagem, 'erro'));
         function renderizarMensagens(lista) {
@@ -77,16 +102,18 @@ export function atendimento(id, signal) {
         }
         function renderizarAcoes() {
             acoes.replaceChildren();
-            for (const acao of acoesConsulta(consulta, usuario.tipo)) acoes.append(el('button', { type: 'button',
-                class: 'button button-outline button-small', disabled: acao.desabilitada || alterando, 'aria-label': `${acao.texto} #${id}`,
+            const protegido = painelTempo.ler(), capacidades = { EM_ANDAMENTO: 'podeIniciar', FINALIZADO: 'podeFinalizar', CANCELADO: 'podeCancelar' };
+            for (const acao of acoesConsulta(consulta, usuario.tipo, protegido ? Date.parse(protegido.servidorEm) : Date.now())) acoes.append(el('button', { type: 'button',
+                class: 'button button-outline button-small', disabled: (consulta.protecaoAtendimento ? !protegido?.[capacidades[acao.status]] : acao.desabilitada) || alterando, 'aria-label': `${acao.texto} #${id}`,
                 title: acao.desabilitada ? 'Aguarde o horário agendado e atualize a conexão.' : undefined, onClick: async () => {
                     if (alterando || signal.aborted) return;
                     alterando = true; renderizarAcoes();
                     try {
                         if (!await confirmarAcao(acao.texto + '?', acao.status === 'CANCELADO' ? 'O cancelamento autorizado devolve o valor à carteira do cliente.' :
                             acao.status === 'FINALIZADO' ? 'A finalização encerra o envio de novas mensagens nesta consulta.' : 'O atendimento passará para Em atendimento.', signal)) return;
-                        const r = await requisitar(`/consultas/${id}/status`, { method: 'PATCH', auth: true, body: { status: acao.status }, signal });
-                        if (!signal.aborted) { aplicar(r.consulta); globalThis.dispatchEvent(new Event('consultas-alteradas')); }
+                        const r = await requisitar(`/consultas/${id}/status`, { method: 'PATCH', auth: true,
+                            body: { status: acao.status, ...(consulta.protecaoAtendimento ? { revisaoAtendimento: painelTempo.ler()?.revisao } : {}) }, signal });
+                        if (!signal.aborted) { if (r.atendimento) receberTempo(r.atendimento); aplicar(r.consulta); globalThis.dispatchEvent(new Event('consultas-alteradas')); }
                     } catch (e) { if (!signal.aborted) { mostrarAviso(e.message); verificar().catch(() => {}); } }
                     finally { alterando = false; if (!signal.aborted) renderizarAcoes(); }
                 } }, acao.texto));
@@ -116,7 +143,7 @@ export function atendimento(id, signal) {
                 const socket = io({ autoConnect: false, forceNew: true, multiplex: false, auth: { token: sessaoInicial.token },
                     reconnectionAttempts: 5, reconnectionDelay: 1000, reconnectionDelayMax: 5000 });
                 conexao = criarConexaoSala({ socket, idConsulta: id, verificar, aoConsulta: aplicar, aoMensagens: renderizarMensagens,
-                    aoAviso: mostrarAviso, aoEstado: estado => {
+                    aoAviso: mostrarAviso, aoAtendimento: receberTempo, aoEstado: estado => {
                         ultimoEstado = estado; estadoConexao.textContent = estado.texto; controlar();
                         log.setAttribute('aria-busy', String(estado.texto === 'Sincronizando sala…'));
                     } });
@@ -136,12 +163,15 @@ export function atendimento(id, signal) {
         aplicar(inicial);
         const layout = el('div', {}, el('div', { class: 'sala-topo' }, informacoes, estadoConsulta),
             el('div', { class: 'actions sala-voltar' }, link('Voltar ao meu painel', '#' + destinoPerfil(usuario.tipo), 'text-link'), acoes),
+            painelTempo.raiz,
             el('div', { class: 'sala-layout' }, el('section', { class: 'sala-mesa', 'aria-label': 'Espaço de leitura compartilhada' },
                 el('p', { class: 'eyebrow' }, 'CONEXÃO · ESCUTA · PRESENÇA'), el('h2', {}, 'Sua leitura, seu momento.'),
                 el('div', { class: 'mesa-host', 'data-mesa-host': true }, el('span', { 'aria-hidden': 'true', class: 'mesa-simbolo' }, '✧'),
                     el('p', {}, 'Este espaço receberá a mesa compartilhada em uma próxima etapa.'))),
                 el('section', { class: 'sala-chat', 'aria-label': 'Conversa do atendimento' }, el('div', { class: 'sala-chat-topo' },
                     el('h2', {}, 'Entre nós'), estadoConexao, reconectar), log, novas, form)), alertas);
+        conferirTempo();
+        if (consulta.protecaoAtendimento) intervaloTempo = setInterval(() => { if (!document.hidden) conferirTempo(); }, 5000);
         if (!encerrada) {
             iniciar(); intervalo = setInterval(() => { if (!document.hidden) verificar().catch(() => {}); }, 15000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden && !encerrada) verificar().catch(() => {}); }, { signal });
