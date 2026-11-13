@@ -195,3 +195,12 @@ auditoria integral do conteúdo das tabelas de usuários.
 Validação de preparação: oito testes de guardas locais aprovados e sintaxe
 JS/PowerShell aprovada; não representam execução MySQL. O relatório posterior
 deve registrar o preflight e resultados reais ou o bloqueio de autenticação.
+
+Correção local posterior: o Windows forneceu TEMP em formato longo e abreviado
+(`GUILHE~1`). A validação do relatório agora compara diretórios canônicos, ainda
+restritos ao TEMP real, com teste de regressão. O console recebeu título único,
+campos numerados e diagnóstico sanitizado da etapa local. Nove testes de guardas
+passaram; um teste de transporte com console/worker sintéticos também passou,
+sem importar driver ou conectar ao MySQL. As primeiras entradas não geraram
+relatório nem chegaram ao preflight/autenticação; não demonstram senha incorreta.
+A execução real continua dependente da entrada administrativa na janela protegida.

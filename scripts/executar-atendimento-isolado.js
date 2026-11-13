@@ -11,7 +11,8 @@ function validarPedido(e){
     if(!e||Object.keys(e).sort().join(',')!=='administrador,confirmacao,endpoint,relatorio,senhaAdministrador'||
         e.confirmacao!==CONFIRMACAO||e.endpoint!==ENDPOINT||typeof e.administrador!=='string'||
         !/^[A-Za-z0-9_]{1,32}$/.test(e.administrador)||typeof e.senhaAdministrador!=='string'||!e.senhaAdministrador)throw new Error('PEDIDO_RECUSADO');
-    if(typeof e.relatorio!=='string'||!path.isAbsolute(e.relatorio)||path.dirname(e.relatorio)!==path.resolve(os.tmpdir())||
+    if(typeof e.relatorio!=='string'||!path.isAbsolute(e.relatorio)||
+        fs.realpathSync(path.dirname(e.relatorio))!==fs.realpathSync(os.tmpdir())||
         !/^taro-atendimento-execucao-[a-f0-9-]{36}\.json$/.test(path.basename(e.relatorio))||fs.existsSync(e.relatorio))throw new Error('RELATORIO_RECUSADO');
     const url=criarUrl(e.administrador,'information_schema',e.senhaAdministrador);
     destino(url,e.administrador,'information_schema');return url;

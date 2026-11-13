@@ -26,3 +26,10 @@ test('Entrada protegida rejeita alteração do endpoint e argumentos extras sem 
     assert.throws(()=>validarPedido({endpoint:ENDPOINT,senhaAdministrador:'ficticia'}));
     assert.throws(()=>validarPedido({endpoint:'127.0.0.1:3307/taromediunico_dev',administrador:'root',senhaAdministrador:'ficticia',confirmacao:CONFIRMACAO,relatorio:'x'}));
 });
+test('Entrada protegida aceita o caminho TEMP canônico do Windows e preserva a restrição de diretório',()=>{
+    const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+    const e={administrador:'root',senhaAdministrador:'FICTICIA',endpoint:ENDPOINT,confirmacao:CONFIRMACAO,
+        relatorio:path.join(fs.realpathSync(os.tmpdir()),'taro-atendimento-execucao-11111111-1111-4111-8111-111111111111.json')};
+    assert.doesNotThrow(()=>validarPedido(e));
+    assert.throws(()=>validarPedido({...e,relatorio:path.join(process.cwd(),path.basename(e.relatorio))}),/RELATORIO/);
+});
