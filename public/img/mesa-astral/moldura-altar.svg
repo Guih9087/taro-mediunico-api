@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="#c7a96b" stroke-width=".7">
+  <path d="M28 5h40M5 28v40m23 23h40m23-63v40"/>
+  <g id="canto">
+    <path d="M5 28V12q0-7 7-7h16M9 28V14q0-5 5-5h14m-7 2q-12 6-8 12 4 4 7-1 2-5-5-8m8 2 5 4-5 4-5-4Z"/>
+    <path d="m5 25 4 3-4 3M25 5l3 4 3-4"/>
+  </g>
+  <use href="#canto" transform="rotate(90 48 48)"/><use href="#canto" transform="rotate(180 48 48)"/><use href="#canto" transform="rotate(270 48 48)"/>
+</svg>
