@@ -28,6 +28,15 @@ async function executar(e){
     async function pronto(s,valor){assert.equal((await s.emitir('atendimento_pronto',{idConsulta:id,geracaoSala:s.geracao,sequencia:++s.seq,pronto:valor})).ok,true);}
     const comando=(acao,extra={})=>({idConsulta:id,instancia:mesa.instancia,revisao:mesa.revisao,operacaoId:randomUUID(),acao,...extra});
     async function agir(acao,extra){await pausa(140);const a=await st.emitir('mesa_comando',comando(acao,extra));assert.equal(a.ok,true);mesa=a.mesa;return a;}
+    async function recuperarEmProcessoNovo(){
+        const filho=require('node:child_process').fork(path.join(__dirname,'mesa-dev-recuperar.cjs'),[],{env:o.ambiente(),windowsHide:true,stdio:['ignore','ignore','ignore','ipc']});
+        let timer;try{return await new Promise((resolve,reject)=>{
+            let recebido;timer=setTimeout(()=>{filho.kill();reject(Error('RECUPERACAO_TIMEOUT'));},15000);
+            filho.once('message',r=>{recebido=r;});filho.once('error',()=>reject(Error('RECUPERACAO_PROCESSO')));
+            filho.once('exit',codigo=>{if(codigo===0&&recebido?.ok)resolve(recebido.mesa);else reject(Error('RECUPERACAO_PROCESSO'));});
+            filho.send({prefixo,idConsulta:id,token:token(c),jwtSecret:process.env.JWT_SECRET});
+        });}finally{clearTimeout(timer);}
+    }
     const seguro=m=>assert.ok(m.cartas.every(p=>p.revelada?!!p.carta:!Object.hasOwn(p,'carta')));
     try{
         await o.identidade(db,'taro_dev');await o.identidade(limpeza,'taro_migrate');
@@ -73,22 +82,29 @@ async function executar(e){
         await outbox.processar();
         const saldoAntes=(await db.usuario.findUnique({where:{id:c.id}})).saldoCentavos;
         const tempoAntes=(await db.atendimentoConsulta.findUnique({where:{idConsulta:id}})).tempoFaturavelMs;
-        for(const [metodo,n]of [['carta-unica',1],['linha-tres',3],['linha-cinco',5],['quadro-nove',9]])await caso(`${metodo}: persistência, sincronização, repetição, concorrência e reconexão`,async()=>{
+        for(const [sistema,metodo,n,total]of [
+            ['petit-lenormand','carta-unica',1,36],['petit-lenormand','linha-tres',3,36],['petit-lenormand','linha-cinco',5,36],['petit-lenormand','quadro-nove',9,36],
+            ['tarot-marselha','marselha-carta-unica',1,78],['tarot-marselha','marselha-linha-tres',3,78],['tarot-marselha','marselha-linha-cinco',5,78]])await caso(`${metodo}: persistência, sincronização, repetição, concorrência e reconexão`,async()=>{
             const inicial=await st.emitir('mesa_obter',{idConsulta:id});mesa=inicial.mesa;
             assert.equal(inicial.sistemasDisponiveis[0].metodos.length,4);
-            await agir('selecionar',{sistema:'petit-lenormand',metodo});await agir('embaralhar');await agir('distribuir');
+            assert.equal(inicial.sistemasDisponiveis.find(s=>s.id==='tarot-marselha').metodos.length,3);
+            await agir('selecionar',{sistema,metodo});await agir('embaralhar');await agir('distribuir');
             assert.equal(mesa.cartas.length,n);seguro(mesa);
+            const ordem=await observador.cartaTiragemAstral.findMany({where:{idTiragem:mesa.tiragemId}});assert.equal(ordem.length,total);assert.equal(new Set(ordem.map(p=>p.cartaId)).size,total);
             const pos=await observador.posicaoMesaAstral.findMany({where:{idTiragem:mesa.tiragemId}});assert.equal(new Set(pos.map(p=>p.cartaId)).size,n);
             await pausa(140);const cmd=comando('revelar',{posicao:0});const x=await st.emitir('mesa_comando',cmd);assert.equal(x.ok,true);mesa=x.mesa;
             await pausa(140);assert.equal((await st.emitir('mesa_comando',cmd)).alterou,false);
             await outbox.processar();const publico=await sc.esperar('mesa_atualizada',d=>d.eventoId===mesa.eventoId);assert.deepEqual(publico,mesa);seguro(publico);
             sc.fechar();sc=await entrar(c);const recuperado=await sc.emitir('mesa_obter',{idConsulta:id});assert.deepEqual(recuperado.mesa,mesa);
             assert.deepEqual((await criarMesa().obter(ctx,id)).mesa,mesa);
+            if(sistema==='tarot-marselha'){
+                assert.deepEqual(await recuperarEmProcessoNovo(),mesa);assert.deepEqual(await recuperarEmProcessoNovo(),mesa);
+            }
             const outro=await entrar(t);await pausa(140);
             const acao=n===1?'encerrar':'revelar';const comandos=[comando(acao,n===1?{}:{posicao:1}),comando(acao,n===1?{}:{posicao:n-1})];
             const disputas=await Promise.all([st.emitir('mesa_comando',comandos[0]),outro.emitir('mesa_comando',comandos[1])]);
             assert.equal(disputas.filter(r=>r.ok).length,1);mesa=disputas.find(r=>r.ok).mesa;outro.fechar();
-            assert.equal((await sc.emitir('mesa_comando',comando('selecionar',{sistema:'petit-lenormand',metodo}))).ok,false);
+            assert.equal((await sc.emitir('mesa_comando',comando('selecionar',{sistema,metodo}))).ok,false);
             if(mesa.fase!=='ENCERRADA')await agir('encerrar');await outbox.processar();
             const hist=await servico.historico({token:token(c)},id);const tiragemHistorica=hist.tiragens.find(t=>t.id===mesa.tiragemId);assert.equal(tiragemHistorica.cartas.length,n);assert.equal(tiragemHistorica.metodoDetalhes.versao,1);seguro(tiragemHistorica);
         });
@@ -103,7 +119,7 @@ async function executar(e){
             const fim=await api(`/consultas/${id}/status`,t,{status:'FINALIZADO',revisaoAtendimento:a.body.atendimento.revisao},null,'PATCH');assert.equal(fim.status,200);
             assert.equal(fim.body.atendimento.estadoLiquidacao,'CONCLUIDA');assert.equal(await db.movimentoCarteira.count({where:{idConsulta:id,tipo:'ESTORNO_CONSULTA'}}),1);
             const s=await conectarSocket(http.base,token(t));sockets.push(s);assert.equal((await s.emitir('mesa_comando',comando('selecionar',{sistema:'petit-lenormand',metodo:'carta-unica'}))).ok,false);
-            const h=await api(`/consultas/${id}/mesa/historico`,c);assert.equal(h.status,200);assert.equal(h.body.tiragens.length,5);assert.ok(h.body.tiragens.every(t=>t.somenteLeitura));
+            const h=await api(`/consultas/${id}/mesa/historico`,c);assert.equal(h.status,200);assert.equal(h.body.tiragens.length,8);assert.ok(h.body.tiragens.every(t=>t.somenteLeitura));
         });
         r.resultado='APROVADO';
     }catch(err){r.resultado='FALHOU';r.codigo=err.code||(/^[A-Z_]+$/.test(err.message||'')?err.message:'FALHA_PRIVADA_SUPRIMIDA');}

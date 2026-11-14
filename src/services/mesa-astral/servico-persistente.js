@@ -43,9 +43,16 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
                     acao: m.acao, fase: m.fase, criadoEm: agora(), atualizadoEm: agora() } });
                 s = await p.carregar(tx, idConsulta);
             }
-            let disponiveis;
-            try { disponiveis = [p.catalogoPublico(validarCatalogo(catalogoAtual('petit-lenormand')))]; }
-            catch (e) { if (!s?.row.catalogo) throw e; disponiveis = []; } // Recuperação histórica não depende do catálogo corrente.
+            const disponiveis = [];
+            let falhaCatalogo;
+            for (const { id } of require('./biblioteca').sistemas) {
+                try {
+                    const atual = validarCatalogo(catalogoAtual(id));
+                    if (atual.id === id) disponiveis.push(p.catalogoPublico(atual));
+                } catch (e) { falhaCatalogo = e; }
+            }
+            // Recuperação histórica não depende de edições ainda oferecidas.
+            if (!disponiveis.length && !s?.row.catalogo && falhaCatalogo) throw falhaCatalogo;
             return { mesa: s ? p.publico(s.motor, s.row.catalogo, c.status, bloqueada) : null,
                 sistemas: s?.row.catalogo ? [p.catalogoPublico(s.row.catalogo)] : disponiveis,
                 sistemasDisponiveis: disponiveis };

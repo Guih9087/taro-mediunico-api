@@ -28,6 +28,7 @@
 .mesa-cartas:focus-visible { outline: 2px solid #e6c885; outline-offset: 2px; border-radius: .5rem; }
 .mesa-linha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.6vw, 1.6rem); max-width: 840px; margin: auto; }
 .mesa-linha.mesa-linha-1 { grid-template-columns: minmax(0, 280px); justify-content: center; max-width: 280px; min-width: 0; }
+.mesa-linha.mesa-linha-marselha.mesa-linha-3 { grid-template-columns: repeat(3, minmax(160px, 1fr)); min-width: 504px; }
 .mesa-linha.mesa-linha-5 { grid-template-columns: repeat(5, minmax(160px, 1fr)); gap: 12px; min-width: 848px; max-width: 1240px; }
 .mesa-linha.mesa-linha-9 { grid-template-columns: repeat(3, minmax(160px, 1fr)); min-width: 504px; }
 .mesa-posicao { text-align: center; min-width: 0; }

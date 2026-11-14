@@ -19,7 +19,7 @@ try{
         Add-Type -AssemblyName System.Windows.Forms
         Add-Type -AssemblyName System.Drawing
         Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Mesa333Window{[DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}'
-        $mesaForm=New-Object Windows.Forms.Form;$mesaForm.Text='TaroMediunico - testes duraveis Mesa 3.3.3-A';$mesaForm.Size=New-Object Drawing.Size(620,280);$mesaForm.TopMost=$true;$mesaForm.StartPosition='CenterScreen'
+        $mesaForm=New-Object Windows.Forms.Form;$mesaForm.Text='TaroMediunico - testes duraveis Mesa 3.3.3-B';$mesaForm.Size=New-Object Drawing.Size(620,280);$mesaForm.TopMost=$true;$mesaForm.StartPosition='CenterScreen'
         $mesaLabel=New-Object Windows.Forms.Label;$mesaLabel.Location=New-Object Drawing.Point(18,18);$mesaLabel.Size=New-Object Drawing.Size(565,85)
         $mesaLabel.Text='Somente testes sinteticos no MySQL dev e limpeza por manifesto. Sem migrations ou alteracao de contas. Senha existente de taro_migrate, mantida temporariamente em DPAPI privado e removida ao concluir os testes.'
         $mesaPass=New-Object Windows.Forms.TextBox;$mesaPass.Location=New-Object Drawing.Point(18,115);$mesaPass.Width=560;$mesaPass.UseSystemPasswordChar=$true

@@ -34,7 +34,7 @@ function congelar(obj) {
     Object.values(obj).forEach(v => { if (v && typeof v === 'object') congelar(v); });
     return Object.freeze(obj);
 }
-const sistemas = congelar([lenormand]);
+const sistemas = congelar([lenormand, require('./tarot-marselha')]);
 function obterSistema(id) { return sistemas.find(s => s.id === id); }
 function descreverMetodo(m) {
     if (!m) return undefined;

@@ -41,7 +41,9 @@ function restaurar(row, tiragem = null, ordem = [], posicoes = []) {
         cartas: posicoes.map(p => ({ revelada: p.revelada, ...(row.fase !== 'ENCERRADA' || p.revelada ? { id: p.cartaId } : {}) })),
         operacoes: new Map(), expiraEm: null };
 }
-const camposCarta = c => ({ id: c.id, numero: c.numero, nome: c.nome, imagem: c.imagem, alternativa: c.alternativa });
+const camposCarta = c => ({ id: c.id, numero: c.numero, nome: c.nome, imagem: c.imagem, alternativa: c.alternativa,
+    ...(c.categoria === undefined ? {} : { categoria: c.categoria, naipe: c.naipe, numeracao: c.numeracao,
+        referenciaVisual: structuredClone(c.referenciaVisual) }) });
 function publico(m, catalogo, statusConsulta, bloqueada = false) {
     const d = projetar(m, catalogo || undefined);
     return { idConsulta: d.idConsulta, instancia: d.instancia, revisao: d.revisao, eventoId: d.eventoId,
@@ -54,7 +56,8 @@ function publico(m, catalogo, statusConsulta, bloqueada = false) {
 }
 function catalogoPublico(c) {
     return { id: c.id, nome: c.nome, versao: c.versao, edicao: c.edicao, versaoArtes: c.versaoArtes,
-        quantidade: c.quantidade, verso: c.verso, metodos: c.metodos.map(descreverMetodo) };
+        quantidade: c.quantidade, verso: c.verso, metodos: c.metodos.map(descreverMetodo),
+        ...(c.arteTemporaria === undefined ? {} : { arteTemporaria: c.arteTemporaria }) };
 }
 async function carregar(tx, idConsulta) {
     const row = await tx.mesaAstral.findUnique({ where: { idConsulta } });

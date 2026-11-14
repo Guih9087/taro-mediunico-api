@@ -1,6 +1,11 @@
 import { el } from './ui.mjs';
 import { requisitar } from './api.mjs';
 
+export function tituloCarta(carta) {
+    const numero = carta.numeracao === undefined ? carta.numero : carta.numeracao;
+    return `${numero == null ? '' : numero + ' · '}${carta.nome}`;
+}
+
 export function aceitarMesa(anterior, proxima, idConsulta, snapshot = false) {
     if (!proxima || proxima.idConsulta !== idConsulta || typeof proxima.instancia !== 'string' ||
         !Number.isSafeInteger(proxima.revisao) || proxima.revisao < 0 || typeof proxima.eventoId !== 'string' ||
@@ -76,7 +81,8 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         fechar();
         dialog = el('dialog', { class: 'mesa-ampliada', 'aria-label': carta.nome },
             el('img', { src: carta.imagem, alt: carta.alternativa }),
-            el('h3', {}, `${carta.numero} · ${carta.nome}`),
+            el('h3', {}, tituloCarta(carta)),
+            carta.referenciaVisual?.temporaria ? el('p', { class: 'mesa-legenda' }, 'Representação temporária · Tarot de Marselha') : null,
             el('button', { type: 'button', class: 'button button-outline', onClick: fechar }, 'Fechar carta'));
         dialog.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
         document.body.append(dialog); dialog.showModal(); dialog.querySelector('button').focus();
@@ -135,7 +141,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         const sistema = sistemas.find(corresponde) || disponiveis.find(corresponde) || sistemas.find(s => s.id === mesa.sistema);
         const metodo = mesa.metodoDetalhes || sistema?.metodos.find(m => m.id === mesa.metodo);
         const quantidade = metodo?.quantidade || mesa.cartas.length || 3;
-        const topo = el('div', { class: 'mesa-cabecalho' }, el('p', {}, sistema?.nome || 'Escolha do baralho'),
+        const topo = el('div', { class: 'mesa-cabecalho' }, el('p', {}, (sistema?.nome || 'Escolha do baralho') + (sistema?.arteTemporaria ? ' · arte temporária' : '')),
             el('span', { class: 'mesa-fase' }, ({ PREPARADA: 'Preparação', EMBARALHADA: 'Baralho embaralhado', DISTRIBUIDA: 'Leitura em curso', ENCERRADA: 'Tiragem encerrada' })[mesa.fase]));
         const controles = el('div', { class: 'mesa-controles' });
         if (profissional && !mesa.somenteLeitura) {
@@ -158,13 +164,14 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                 botao('Encerrar tiragem', 'encerrar', ['EMBARALHADA', 'DISTRIBUIDA'].includes(mesa.fase))));
         }
         const verso = sistema?.verso || '/img/mesa-astral/verso.svg';
-        const baralho = el('div', { class: 'mesa-baralho' + (animar && mesa.acao === 'embaralhar' ? ' mesa-embaralhando' : ''), 'aria-label': 'Baralho de 36 cartas' },
+        const tamanhoBaralho = sistema?.quantidade || disponiveis[0]?.quantidade || 36;
+        const baralho = el('div', { class: 'mesa-baralho' + (animar && mesa.acao === 'embaralhar' ? ' mesa-embaralhando' : ''), 'aria-label': `Baralho de ${tamanhoBaralho} cartas` },
             el('div', { class: 'mesa-maco' },
                 el('img', { class: 'mesa-maco-topo', src: verso, alt: 'Verso do baralho', width: 94, height: 146 }),
                 ...['meio', 'base'].map(camada => el('img', { class: 'mesa-maco-' + camada, src: verso, alt: '', 'aria-hidden': 'true', width: 94, height: 146 }))),
-            el('span', {}, '36 cartas'));
+            el('span', {}, `${tamanhoBaralho} cartas`));
         const colunas = metodo?.disposicao === 'grade-3x3' ? 3 : quantidade;
-        const linha = el('div', { class: `mesa-linha mesa-linha-${quantidade}` + (animar && mesa.acao === 'distribuir' ? ' mesa-distribuindo' : ''),
+        const linha = el('div', { class: `mesa-linha mesa-linha-${quantidade}` + (mesa.sistema === 'tarot-marselha' ? ' mesa-linha-marselha' : '') + (animar && mesa.acao === 'distribuir' ? ' mesa-distribuindo' : ''),
             'aria-label': metodo?.nome || 'Linha de três cartas', 'data-colunas': colunas });
         for (let i = 0; i < quantidade; i++) {
             const posicao = mesa.cartas[i], revelada = posicao?.revelada, carta = posicao?.carta;

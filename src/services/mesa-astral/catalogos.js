@@ -2,24 +2,34 @@
 const { obterSistema } = require('./biblioteca');
 // Arte é uma edição visual; as identidades das cartas pertencem ao sistema.
 // Novas artes devem usar URLs versionadas, sem sobrescrever arquivos históricos.
-function selecionarCatalogo(sistema, edicao = 'svg-inicial') {
+function selecionarCatalogo(sistema, edicao) {
     const s = obterSistema(sistema);
-    if (!s || edicao !== 'svg-inicial') throw Object.assign(new Error('Sistema ou edição indisponível.'), { codigo: 'SISTEMA_INVALIDO' });
-    return structuredClone({ ...s, edicao: 'svg-inicial', versaoArtes: '1' });
+    const atual = s?.edicao || 'svg-inicial';
+    if (!s || edicao !== undefined && edicao !== atual) throw Object.assign(new Error('Sistema ou edição indisponível.'), { codigo: 'SISTEMA_INVALIDO' });
+    return structuredClone({ ...s, edicao: atual, versaoArtes: s.versaoArtes || '1' });
+}
+function metadadosCartaValidos(x, sistema) {
+    if (sistema !== 'tarot-marselha') return Number.isInteger(x.numero);
+    return (Number.isInteger(x.numero) && x.numero >= 1 && x.numero <= 21 || x.numero === null) &&
+        (typeof x.numeracao === 'string' || x.numeracao === null) &&
+        (x.categoria === 'arcano-maior' && x.naipe === null || x.categoria === 'arcano-menor' && ['paus','copas','espadas','ouros'].includes(x.naipe)) &&
+        x.referenciaVisual && typeof x.referenciaVisual.edicao === 'string' && typeof x.referenciaVisual.versao === 'string' && typeof x.referenciaVisual.temporaria === 'boolean';
 }
 function validarCatalogo(c) {
     const local = p => typeof p === 'string' && /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(p);
     if (!c || typeof c.id !== 'string' || !Number.isInteger(c.versao) || c.versao < 1 || typeof c.edicao !== 'string' ||
         typeof c.versaoArtes !== 'string' || !local(c.verso) || !Array.isArray(c.cartas) || c.cartas.length !== c.quantidade ||
         new Set(c.cartas.map(x => x.id)).size !== c.quantidade || !Array.isArray(c.metodos) ||
-        c.cartas.some(x => !x.id || typeof x.nome !== 'string' || !Number.isInteger(x.numero) || !local(x.imagem) || typeof x.alternativa !== 'string') ||
+        c.cartas.some(x => !x.id || typeof x.nome !== 'string' || !metadadosCartaValidos(x,c.id) || !local(x.imagem) || typeof x.alternativa !== 'string') ||
         new Set(c.metodos.map(m => m.id)).size !== c.metodos.length ||
-        c.metodos.some(m => !metodoValido(m,c.quantidade) || c.versao >= 2 && (m.versao === undefined || m.regras === undefined))) {
+        (c.id === 'tarot-marselha' && (c.quantidade !== 78 || c.cartas.some(x => !x.id.startsWith('marselha-') || x.referenciaVisual.edicao !== c.edicao || x.referenciaVisual.versao !== c.versaoArtes) ||
+            c.cartas.filter(x => x.categoria === 'arcano-maior').length !== 22 || c.cartas.filter(x => x.categoria === 'arcano-menor').length !== 56)) ||
+        c.metodos.some(m => !metodoValido(m,c.quantidade,c.id) || (c.versao >= 2 || c.id === 'tarot-marselha') && (m.versao === undefined || m.regras === undefined))) {
         throw Object.assign(new Error('Catálogo persistido inconsistente.'), { codigo: 'ESTADO_INVALIDO' });
     }
     return c;
 }
-function metodoValido(m, limite = 36) {
+function metodoValido(m, limite = 36, sistema = 'petit-lenormand') {
     return !!m && typeof m.id === 'string' && !!m.id && typeof m.nome === 'string' &&
         Number.isInteger(m.quantidade) && m.quantidade >= 1 && m.quantidade <= limite &&
         ['unica','linha','grade-3x3'].includes(m.disposicao) &&
@@ -28,6 +38,6 @@ function metodoValido(m, limite = 36) {
         (m.versao === undefined || Number.isInteger(m.versao) && m.versao > 0) &&
         (m.regras === undefined || m.regras && m.regras.repeticaoNaTiragem === false && m.regras.invertidas === false &&
             m.regras.revelacao === 'individual' && m.regras.ordem === ({linha:'esquerda-para-direita',unica:'posicao-unica','grade-3x3':'linha-a-linha'})[m.disposicao] &&
-            m.regras.interpretacao === 'contextual-pelo-tarologo');
+            m.regras.interpretacao === (sistema === 'tarot-marselha' ? 'contextual-marselha' : 'contextual-pelo-tarologo'));
 }
-module.exports = { selecionarCatalogo, validarCatalogo, metodoValido };
+module.exports = { selecionarCatalogo, validarCatalogo, metodoValido, metadadosCartaValidos };

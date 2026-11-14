@@ -178,10 +178,17 @@ async function main() {
     passos.push('320/390/480/768/1024/1920px sem overflow; mesa prioritária, cartas legíveis e movimento reduzido em todas as animações');
     await prof.clicar('encerrar');
     await prof.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
-    for (const [metodo, quantidade] of [['carta-unica',1],['linha-cinco',5],['quadro-nove',9]]) {
+    for (const [sistema, metodo, quantidade] of [
+        ['petit-lenormand','carta-unica',1],['petit-lenormand','linha-cinco',5],['petit-lenormand','quadro-nove',9],
+        ['tarot-marselha','marselha-carta-unica',1],['tarot-marselha','marselha-linha-tres',3],['tarot-marselha','marselha-linha-cinco',5]]) {
+        await prof.avaliar(`document.querySelector('#mesa-sistema').value=${JSON.stringify(sistema)};document.querySelector('#mesa-sistema').dispatchEvent(new Event('change'))`);
         await prof.avaliar(`document.querySelector('#mesa-metodo').value=${JSON.stringify(metodo)}`);
         await prof.clicar('selecionar');
         for(const p of[cliente,prof])await p.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}`);
+        for(const p of[cliente,prof]){
+            assert.equal(await p.avaliar('document.querySelector(".mesa-baralho span").textContent'),sistema==='tarot-marselha'?'78 cartas':'36 cartas');
+            if(sistema==='tarot-marselha')assert.equal(await p.avaliar('document.querySelector(".mesa-cabecalho").textContent.includes("arte temporária")'),true);
+        }
         await prof.clicar('embaralhar');await pausa(1200);await prof.clicar('distribuir');
         for(const p of[cliente,prof]){
             await p.esperar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).length===${quantidade}`);
@@ -192,6 +199,11 @@ async function main() {
         for(const p of[cliente,prof])await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
         assert.equal(await cliente.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),1);
         const revelada=await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt');
+        if(sistema==='tarot-marselha'){
+            assert.match(revelada,/representação temporária/);
+            assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").getAttribute("src").startsWith("/img/mesa-astral/tarot-marselha/temporaria-v1/")'),true);
+            for(const p of[cliente,prof])assert.equal(await p.avaliar('window.__animacoesMesa.some(a=>a.id.startsWith("mesa-virar-"))'),true);
+        }
         assert.equal(await prof.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
         await cliente.avaliar('document.querySelector(".mesa-revelada").click()');await cliente.esperar('!!document.querySelector(".mesa-ampliada[open]")');await cliente.avaliar('document.querySelector(".mesa-ampliada button").click()');
         for(const largura of[320,390,768,1440])for(const p of[cliente,prof]){

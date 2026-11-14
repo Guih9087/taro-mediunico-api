@@ -23,7 +23,7 @@ test('Catálogo 2 declara quatro métodos versionados; linha de três conserva p
     const anterior=catalogoLegado();for(const [k,v]of Object.entries(anterior.metodos[0]))assert.deepEqual(c.metodos[0][k],v);
     assert.deepEqual(c.cartas,anterior.cartas);assert.equal(c.verso,anterior.verso);
     for(const m of c.metodos){assert.equal(m.posicoes.length,m.quantidade);assert.equal(new Set(m.posicoes).size,m.quantidade);assert.equal(m.regras.repeticaoNaTiragem,false);}
-    assert.equal(sistemas.length,1);assert.equal(sistemas[0].id,'petit-lenormand');validarCatalogo(anterior);validarCatalogo(c);
+    assert.equal(sistemas.length,2);assert.equal(sistemas[0].id,'petit-lenormand');validarCatalogo(anterior);validarCatalogo(c);
 });
 for(const [id,n]of [['carta-unica',1],['linha-tres',3],['linha-cinco',5],['quadro-nove',9]])test(`${id}: distribuição, privacidade, recuperação, idempotência, concorrência e encerramento`,async()=>{
     const a=ambiente();await a.obter();await a.agir('selecionar',{sistema:'petit-lenormand',metodo:id});await a.agir('embaralhar');await a.agir('distribuir');

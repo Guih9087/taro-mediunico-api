@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-async function verificarBrowser({base,cliente,tarologo,idConsulta,historico=false,iniciar=false}){
+async function verificarBrowser({base,cliente,tarologo,idConsulta,historico=false,iniciar=false,sistema='petit-lenormand',metodo='linha-tres',finalizar=false}){
     const pasta=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'taro-e2-browser-')),perfil=path.join(pasta,'perfil');
     const edge=spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',['--headless=new','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+perfil,'about:blank'],{windowsHide:true,stdio:'ignore'});
     const paginas=[],erros=[];let porta;
@@ -31,12 +31,14 @@ async function verificarBrowser({base,cliente,tarologo,idConsulta,historico=fals
             await t.avaliar('document.querySelector(".sala-acoes button[aria-label^=Iniciar]").click()');await t.esperar('!!document.querySelector("dialog[open] .button:not(.button-outline)")');
             await t.avaliar('document.querySelector("dialog[open] .button:not(.button-outline)").click()');
             await t.esperar('!!document.querySelector("[data-mesa-acao=selecionar]:not([disabled])")');
+            await t.avaliar(`document.querySelector('#mesa-sistema').value=${JSON.stringify(sistema)};document.querySelector('#mesa-sistema').dispatchEvent(new Event('change'));document.querySelector('#mesa-metodo').value=${JSON.stringify(metodo)}`);
             for(const acao of ['selecionar','embaralhar','distribuir']){
                 await t.esperar('!!document.querySelector("[data-mesa-acao='+acao+']:not([disabled])")');
                 await t.avaliar('document.querySelector("[data-mesa-acao='+acao+']").click()');await pausa(400);
             }
             await t.esperar('!!document.querySelector(".mesa-carta:not([disabled])")');await t.avaliar('document.querySelector(".mesa-carta:not([disabled])").click()');
             for(const p of[c,t])await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
+            for(const p of[c,t])assert.equal(await p.avaliar('document.querySelector(".mesa-baralho span").textContent'),sistema==='tarot-marselha'?'78 cartas':'36 cartas');
         }
         const valores=[];
         for(const p of[c,t]){
@@ -50,8 +52,20 @@ async function verificarBrowser({base,cliente,tarologo,idConsulta,historico=fals
         assert.equal(await c.avaliar('document.documentElement.scrollWidth<=innerWidth'),true);
         assert.equal(await c.avaliar('parseFloat(getComputedStyle(document.querySelector(".mesa-tapete"),"::before").opacity)'),.08);
         const mobile=await c.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(pasta,'mobile.png'),Buffer.from(mobile.data,'base64'));
+        if(finalizar&&!historico){
+            // Presença pode avançar a revisão durante a confirmação. Repetir
+            // pelo mesmo botão recupera o estado, sem contornar o backend.
+            for(let tentativa=0;tentativa<3;tentativa++){
+                if(await t.avaliar('document.querySelector(".sala-conexao").textContent==="Consulta encerrada"'))break;
+                await t.esperar('!!document.querySelector("button[aria-label^=Finalizar]:not([disabled])")');
+                await t.avaliar('document.querySelector("button[aria-label^=Finalizar]").click()');await t.esperar('!!document.querySelector("dialog[open] .button:not(.button-outline)")');
+                await t.avaliar('document.querySelector("dialog[open] .button:not(.button-outline)").click()');
+                for(let i=0;i<20;i++){if(await t.avaliar('document.querySelector(".sala-conexao").textContent==="Consulta encerrada"'))break;await pausa(100);}
+            }
+            for(const p of[c,t])await p.esperar('document.querySelector(".sala-conexao").textContent==="Consulta encerrada"');
+        }
         assert.deepEqual(erros,[]);
-        return {resultado:'APROVADO',relogios:valores,mobileSemOverflow:true,errosJavaScriptCSP:erros,persistencia:'MYSQL_DEV_REAL',historico,capturas:pasta};
+        return {resultado:'APROVADO',relogios:valores,mobileSemOverflow:true,errosJavaScriptCSP:erros,persistencia:'MYSQL_DEV_REAL',historico,sistema,metodo,finalizada:finalizar,capturas:pasta};
     }finally{if(paginas.length)await Promise.race([paginas[0].call('Browser.close').catch(()=>{}),pausa(2000)]);for(const p of paginas)p.ws.close();if(!edge.killed)edge.kill();}
 }
 module.exports={verificarBrowser};

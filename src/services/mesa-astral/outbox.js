@@ -12,11 +12,11 @@ function sanearSnapshot(d) {
         exigir(c.posicao === i && typeof c.revelada === 'boolean' && typeof c.rotulo === 'string');
         if (!c.revelada) { exigir(c.carta === undefined); return { posicao: i, rotulo: c.rotulo, revelada: false }; }
         exigir(c.carta && typeof c.carta.id === 'string' && typeof c.carta.nome === 'string' &&
-            typeof c.carta.alternativa === 'string' && Number.isInteger(c.carta.numero) &&
+            typeof c.carta.alternativa === 'string' && require('./catalogos').metadadosCartaValidos(c.carta,d.sistema) &&
             /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(c.carta.imagem));
         return { posicao: i, rotulo: c.rotulo, revelada: true, carta: cartaPublica(c.carta) };
     });
-    if (d.metodoDetalhes !== undefined) exigir(require('./catalogos').metodoValido(d.metodoDetalhes) && d.metodoDetalhes.id === d.metodo &&
+    if (d.metodoDetalhes !== undefined) exigir(require('./catalogos').metodoValido(d.metodoDetalhes,d.sistema === 'tarot-marselha' ? 78 : 36,d.sistema) && d.metodoDetalhes.id === d.metodo &&
         (!cartas.length || cartas.length === d.metodoDetalhes.quantidade && cartas.every((c,i) => c.rotulo === d.metodoDetalhes.posicoes[i])));
     return { idConsulta: d.idConsulta, instancia: d.instancia, revisao: d.revisao, eventoId: d.eventoId,
         ...(d.metodoDetalhes ? { metodoDetalhes: require('./biblioteca').descreverMetodo(d.metodoDetalhes) } : {}),

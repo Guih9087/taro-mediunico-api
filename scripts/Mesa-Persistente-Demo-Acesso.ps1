@@ -34,8 +34,11 @@ Email: $($mesaData.tarologo.email)
 Senha: $($mesaData.tarologo.senha)
 
 Ambos devem entrar na sala e clicar em Estou pronto.
-O tarologo inicia no horario agendado, prepara Petit Lenormand / Linha de tres,
-embaralha, distribui e revela. Somente ele controla a mesa.
+O tarologo inicia no horario agendado e escolhe o sistema e o metodo:
+Petit Lenormand: carta unica, linha de tres, linha de cinco ou quadro de nove.
+Tarot de Marselha: carta unica, linha de tres ou linha de cinco (arte temporaria).
+Preparar tiragem, embaralhar, distribuir e revelar. Somente ele controla a mesa.
+Encerrar tiragem antes de escolher outro metodo ou baralho.
 Refresh recupera a tiragem. Reiniciar o servidor preserva a tiragem MySQL;
 apos reconectar, ambos precisam confirmar prontidao novamente.
 O atendimento protegido continua usando suas regras normais sobre dados sinteticos.
