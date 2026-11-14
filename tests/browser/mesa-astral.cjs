@@ -3,7 +3,7 @@
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
 const { spawn } = require('node:child_process'), assert = require('node:assert/strict');
 const pausa = ms => new Promise(r => setTimeout(r, ms));
-const paginas = [], erros = [], passos = [];
+const paginas = [], erros = [], passos = [], medidas = [];
 let edge, app;
 async function main() {
     app = require('../../scripts/executar-mesa-astral-isolada').prepararMesaLocal();
@@ -67,7 +67,7 @@ async function main() {
         }
         for (const method of ['Runtime.enable', 'Log.enable', 'Page.enable', 'Network.enable']) await call(method);
         await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-        await call('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__sockets=[];const Original=WebSocket;window.WebSocket=class extends Original{constructor(...args){super(...args);window.__sockets.push(this);}};' });
+        await call('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__sockets=[];const Original=WebSocket;window.WebSocket=class extends Original{constructor(...args){super(...args);window.__sockets.push(this);}};window.__animacoesMesa=[];const animar=Element.prototype.animate;Element.prototype.animate=function(...args){const a=animar.apply(this,args);window.__animacoesMesa.push(a);return a;};' });
         const p = { ws, call, avaliar, esperar, entrar, clicar, foto }; paginas.push(p); return p;
     }
     const cliente = await abrir(), prof = await abrir();
@@ -75,6 +75,12 @@ async function main() {
     assert.equal(await cliente.avaliar('document.querySelectorAll("[data-mesa-acao]").length'), 0);
     assert.equal(await cliente.avaliar('[...document.querySelectorAll(".mesa-carta")].every(c=>c.disabled)'), true);
     assert.equal(await prof.avaliar('document.querySelector("#mesa-sistema").value'), 'petit-lenormand');
+    for (const p of [cliente, prof]) {
+        const medida = await p.avaliar(`(()=>{const mesa=document.querySelector('.mesa-astral').getBoundingClientRect(), chat=document.querySelector('.sala-chat').getBoundingClientRect();return {largura:innerWidth,mesa:mesa.width,chat:chat.width,intervalo:chat.left-mesa.right,carta:document.querySelector('.mesa-carta').getBoundingClientRect().width};})()`);
+        assert.ok(medida.mesa > medida.chat * 2.5, 'Mesa deve dominar o desktop');
+        assert.ok(medida.intervalo <= 20); assert.ok(medida.carta >= 240);
+        medidas.push(medida);
+    }
     passos.push('Login real dos dois perfis; seletores do tarólogo e cartas ocultas sem ampliação para o cliente');
     await prof.avaliar("document.querySelector('#sala-mensagem-texto').value='Mensagem junto da leitura';document.querySelector('#sala-mensagem-texto').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#sala-mensagem').requestSubmit()");
     await cliente.esperar('document.querySelectorAll(".sala-mensagem").length===1');
@@ -82,13 +88,40 @@ async function main() {
     await prof.clicar('embaralhar');
     await cliente.esperar('!!document.querySelector(".mesa-embaralhando")');
     assert.equal(await cliente.avaliar('getComputedStyle(document.querySelector(".mesa-baralho img")).animationName'), 'mesa-embaralhar');
-    await pausa(150); await prof.clicar('distribuir');
+    for (const p of [cliente, prof]) {
+        assert.equal(await p.avaliar(`document.querySelectorAll('.mesa-maco img').length`), 3);
+        assert.equal(await p.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).length`), 3);
+    }
+    await cliente.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=350;})`);
+    await cliente.avaliar(`document.querySelector('.mesa-astral').scrollIntoView()`);
+    await cliente.foto('embaralhamento.png');
+    await cliente.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).forEach(a=>a.play())`);
+    await pausa(1200); await prof.clicar('distribuir');
     for (const p of [cliente, prof]) await p.esperar('document.querySelector(".mesa-fase").textContent==="Leitura em curso"');
     assert.equal(await cliente.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.getAttribute("src").endsWith("verso.svg"))'), true);
-    await pausa(150); await prof.avaliar('document.querySelectorAll(".mesa-carta")[1].click()');
+    for (const p of [cliente, prof]) {
+        await p.esperar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).length===3`);
+        assert.equal(await p.avaliar(`(()=>{const origem=document.querySelector('.mesa-maco-topo').getBoundingClientRect();return document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).every((a,i)=>{const q=a.effect.getKeyframes(), inicio=new DOMMatrix(q[0].transform),fim=new DOMMatrix(q[q.length-1].transform),destino=document.querySelectorAll('.mesa-carta')[Number(a.id.at(-1))].getBoundingClientRect();return Math.abs(inicio.m41-origem.left)<1&&Math.abs(inicio.m42-origem.top)<1&&Math.abs(fim.m41-destino.left)<1&&Math.abs(fim.m42-destino.top)<1;});})()`), true, 'Distribuição deve partir do maço real e chegar às três posições');
+    }
+    await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).forEach(a=>{a.pause();a.currentTime=330;})`);
+    await cliente.foto('distribuicao.png');
+    await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).forEach(a=>a.play())`);
+    await pausa(1000); await prof.avaliar('document.querySelectorAll(".mesa-carta")[1].click()');
     for (const p of [cliente, prof]) await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
-    const nome = await cliente.avaliar('document.querySelector(".mesa-revelada img").alt');
-    assert.equal(await prof.avaliar('document.querySelector(".mesa-revelada img").alt'), nome);
+    for (const p of [cliente, prof]) {
+        await p.esperar(`document.getAnimations().some(a=>a.id==='mesa-virar-1')`);
+        assert.equal(await p.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-virar-')).length`), 1);
+        assert.deepEqual(await p.avaliar(`document.getAnimations().find(a=>a.id==='mesa-virar-1').effect.getKeyframes().map(q=>q.transform)`), ['rotateY(0deg)', 'rotateY(180deg)']);
+        assert.equal(await p.avaliar(`getComputedStyle(document.querySelector('.mesa-carta-frente')).backfaceVisibility`), 'hidden');
+        assert.equal(await p.avaliar(`document.querySelectorAll('.mesa-carta-frente').length`), 1, 'Só a face autorizada deve existir no DOM');
+    }
+    await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).forEach(a=>{a.pause();a.currentTime=410;})`);
+    await cliente.foto('revelacao.png');
+    await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).forEach(a=>a.play())`);
+    await pausa(900);
+    assert.equal(await prof.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).length`), 0, 'ACK não deve reiniciar animações');
+    const nome = await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt');
+    assert.equal(await prof.avaliar('document.querySelector(".mesa-carta-frente img").alt'), nome);
     await cliente.avaliar('document.querySelector(".mesa-revelada").click()');
     await cliente.esperar('!!document.querySelector(".mesa-ampliada[open]")');
     assert.equal(await cliente.avaliar('document.querySelector(".mesa-ampliada img").alt'), nome);
@@ -100,25 +133,44 @@ async function main() {
     await cliente.call('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
     await cliente.esperar('document.querySelector(".sala-conexao").textContent.includes("Conectado")');
     await cliente.esperar('document.querySelectorAll(".mesa-revelada").length===1');
-    assert.equal(await cliente.avaliar('document.querySelector(".mesa-revelada img").alt'), nome);
+    assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt'), nome);
+    assert.equal(await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).length`), 0, 'Reconexão não deve repetir animações');
     passos.push('Reconexão real preserva a carta revelada e as duas identidades ocultas');
     await prof.avaliar('document.querySelector(".mesa-astral").scrollIntoView()'); await pausa(300); await prof.foto('desktop.png');
-    for (const largura of [320, 390, 768]) {
+    for (const largura of [320, 390, 480, 768, 1024, 1920]) {
         for (const p of [cliente, prof]) {
             await p.call('Emulation.setDeviceMetricsOverride', { width: largura, height: 844, deviceScaleFactor: 1, mobile: true });
             await p.avaliar('document.querySelector(".mesa-astral").scrollIntoView()');
             assert.equal(await p.avaliar('document.documentElement.scrollWidth<=innerWidth'), true, `Overflow ${largura}px`);
-            assert.equal(await p.avaliar('[...document.querySelectorAll(".mesa-carta")].every(c=>c.getBoundingClientRect().width>40)'), true);
+            const medida = await p.avaliar(`(()=>{const mesa=document.querySelector('.mesa-astral').getBoundingClientRect(),chat=document.querySelector('.sala-chat').getBoundingClientRect(),carta=document.querySelector('.mesa-carta').getBoundingClientRect();return {largura:innerWidth,mesa:mesa.width,chat:chat.width,carta:carta.width,mesaAntesDoChat:mesa.top<chat.top,legenda:parseFloat(getComputedStyle(document.querySelector('.mesa-posicao p')).fontSize)};})()`);
+            assert.ok(medida.carta >= 120, 'Cartas devem manter escala legível');
+            assert.ok(medida.legenda >= 13.5);
+            if (largura <= 1000) assert.equal(medida.mesaAntesDoChat, true, 'Mesa deve aparecer antes da conversa');
+            if (largura < 430) {
+                assert.equal(await p.avaliar(`(()=>{const r=document.querySelector('.mesa-cartas');r.scrollLeft=r.scrollWidth;const c=document.querySelectorAll('.mesa-carta')[2].getBoundingClientRect();return c.right<=r.getBoundingClientRect().right;})()`), true, 'Terceira carta deve estar acessível pela rolagem');
+            }
+            medidas.push(medida);
+            if (largura === 768 && p === prof) await p.foto('tablet.png');
         }
     }
-    await prof.foto('tablet.png');
     await cliente.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await cliente.foto('mobile.png');
+    const deslocamento = await cliente.avaliar(`(()=>{const r=document.querySelector('.mesa-cartas');r.scrollLeft=r.scrollWidth;return r.scrollLeft;})()`);
+    await prof.avaliar('document.querySelectorAll(".mesa-carta")[2].click()');
+    await cliente.esperar('document.querySelectorAll(".mesa-carta-frente").length===2');
+    assert.equal(await cliente.avaliar('document.querySelector(".mesa-cartas").scrollLeft'), deslocamento, 'Revelação deve conservar a posição de leitura no celular');
+    assert.equal(await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-virar-')).every(a=>a.id==='mesa-virar-2')`), true, 'Carta anteriormente revelada não deve virar novamente');
+    await pausa(900);
     await prof.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await prof.clicar('encerrar'); await prof.clicar('selecionar'); await pausa(150); await prof.clicar('embaralhar');
     await prof.esperar('!!document.querySelector(".mesa-embaralhando")');
     assert.equal(await prof.avaliar('getComputedStyle(document.querySelector(".mesa-baralho img")).animationName'), 'none');
-    passos.push('320/390/768px nos dois perfis sem overflow, cartas acessíveis e movimento reduzido respeitado');
+    await prof.clicar('distribuir');
+    await prof.esperar('document.querySelector(".mesa-fase").textContent==="Leitura em curso"');
+    await pausa(150); await prof.avaliar('document.querySelectorAll(".mesa-carta")[0].click()');
+    await prof.esperar('document.querySelectorAll(".mesa-revelada").length===1');
+    assert.equal(await prof.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).length`), 0, 'Movimento reduzido também desativa distribuição e flip');
+    passos.push('320/390/480/768/1024/1920px sem overflow; mesa prioritária, cartas legíveis e movimento reduzido em todas as animações');
     await prof.clicar('encerrar');
     await prof.esperar('!!document.querySelector(\'button[aria-label="Finalizar consulta #7"]:not([disabled])\')');
     await prof.avaliar('document.querySelector(\'button[aria-label="Finalizar consulta #7"]\').click()');
@@ -129,8 +181,9 @@ async function main() {
     passos.push('Finalização pelo fluxo existente encerra os dois participantes e bloqueia controles da mesa');
     assert.deepEqual(erros, []);
     console.log(JSON.stringify({ resultado: 'OK', grupos: passos.length, passos, errosJavaScriptCSPConsole: erros,
-        persistencia: 'Somente memória; nenhuma operação MySQL', capturas: pasta }, null, 2));
+        persistencia: 'Somente memória; nenhuma operação MySQL', medidas, capturas: pasta }, null, 2));
     await prof.call('Browser.close');
 }
-main().catch(e => { console.error(JSON.stringify({ resultado: 'FALHA', cenario: passos.length, motivo: e.message, erros })); process.exitCode = 1; })
+main().catch(async e => { console.error(JSON.stringify({ resultado: 'FALHA', cenario: passos.length, motivo: e.message, erros,
+    animacoes: await Promise.all(paginas.map(p => p.avaliar(`window.__animacoesMesa?.map(a=>({id:a.id,estado:a.playState,tempo:a.currentTime}))`).catch(() => null))) })); process.exitCode = 1; })
     .finally(async () => { for (const p of paginas) p.ws.close(); if (edge && !edge.killed) edge.kill(); if (app) await app.encerrarAplicacao(); });

@@ -18,6 +18,54 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
     raiz.append(el('p', { class: 'eyebrow' }, 'CONEXÃO · ESCUTA · PRESENÇA'), titulo, aviso, conteudo);
     let socket, habilitada = false, conectada = false, emAndamento = false, ocupada = false;
     let mesa = null, sistemas = [], versao = 0, dialog = null, buscando = false, recuperada = false;
+    let eventoRenderizado = null, ajustarControles = () => {};
+    const animacoes = new Set(), voos = new Set();
+    const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+    function pararAnimacoes() {
+        for (const animacao of animacoes) animacao.cancel();
+        animacoes.clear();
+        for (const voo of voos) voo.remove();
+        voos.clear();
+    }
+    function animarNo(no, quadros, opcoes, id, concluir = () => {}) {
+        const animacao = no.animate(quadros, opcoes); animacao.id = id;
+        animacoes.add(animacao);
+        animacao.finished.then(concluir, () => {}).finally(() => animacoes.delete(animacao));
+    }
+    function animarTiragem(anterior, baralho, linha) {
+        if (movimentoReduzido.matches || !raiz.isConnected) return;
+        if (mesa.acao === 'distribuir') {
+            const origem = baralho.querySelector('.mesa-maco-topo').getBoundingClientRect();
+            linha.querySelectorAll('.mesa-carta').forEach((c, i) => {
+                const destino = c.getBoundingClientRect();
+                const voo = el('img', { class: 'mesa-carta-voadora', src: baralho.querySelector('img').src,
+                    alt: '', 'aria-hidden': 'true', 'data-mesa-voo': i });
+                document.body.append(voo); voos.add(voo);
+                const transformar = (x, y, escala, angulo) => `translate(${x}px, ${y}px) rotate(${angulo}deg) scale(${escala})`;
+                const tempo = { duration: 680, delay: i * 130, easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'backwards' };
+                animarNo(voo, [
+                    { transform: transformar(origem.left, origem.top, origem.width / 160, -4) },
+                    { transform: transformar((origem.left + destino.left) / 2, (origem.top + destino.top) / 2 - 20,
+                        (origem.width + destino.width) / 320, (i - 1) * 7), offset: .5 },
+                    { transform: transformar(destino.left, destino.top, destino.width / 160, 0) }
+                ], tempo, `mesa-distribuir-${i}`, () => { voo.remove(); voos.delete(voo); });
+                animarNo(c, [{ opacity: 0 }, { opacity: 0, offset: .98 }, { opacity: 1 }], tempo, `mesa-aguardar-${i}`);
+            });
+        } else if (mesa.acao === 'revelar') {
+            mesa.cartas.forEach((c, i) => {
+                if (!c.revelada || anterior?.cartas[i]?.revelada) return;
+                const no = linha.querySelectorAll('.mesa-carta')[i];
+                animarNo(no.querySelector('.mesa-carta-corpo'), [
+                    { transform: 'translateY(-14px) rotate(-2deg) scale(1.035)' },
+                    { transform: 'translateY(2px) rotate(0deg) scale(1)', offset: .24 },
+                    { transform: 'none' }
+                ], { duration: 850, easing: 'ease-out' }, `mesa-pousar-${i}`);
+                animarNo(no.querySelector('.mesa-carta-giro'), [
+                    { transform: 'rotateY(0deg)' }, { transform: 'rotateY(180deg)' }
+                ], { duration: 650, delay: 180, fill: 'backwards', easing: 'cubic-bezier(.35,.05,.2,1)' }, `mesa-virar-${i}`);
+            });
+        }
+    }
     const ativa = () => habilitada && conectada && emAndamento && !ocupada && !buscando && recuperada && !!mesa && !signal.aborted;
     const fechar = () => { if (dialog) { dialog.close(); dialog.remove(); dialog = null; } };
     function ampliar(carta) {
@@ -33,7 +81,8 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         if (signal.aborted || !conectada || !aceitarMesa(mesa, d, idConsulta, snapshot)) return;
         const animar = !snapshot;
         if (mesa?.instancia !== d.instancia || mesa?.tiragemId !== d.tiragemId) fechar();
-        mesa = d; renderizar(animar);
+        const anterior = mesa;
+        mesa = d; renderizar(animar, anterior);
     }
     async function recuperar() {
         if (!habilitada || !conectada || buscando || signal.aborted) return;
@@ -55,7 +104,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
             instancia: mesa.instancia, revisao: mesa.revisao, acao, ...extra }, (erro, r) => {
             if (signal.aborted || geracao !== versao) return;
             ocupada = false;
-            if (!erro && r?.ok) { receber(r.mesa); renderizar(true); }
+            if (!erro && r?.ok) { receber(r.mesa); renderizar(); }
             else {
                 renderizar(); aviso.textContent = erro ? 'Operação sem confirmação. Recuperando a mesa antes de continuar.' : r?.mensagem || 'Operação recusada.';
                 recuperar();
@@ -66,11 +115,16 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         return el('button', { type: 'button', class: 'button button-outline button-small', disabled: !ativa() || !permitido,
             'data-mesa-acao': acao, onClick: () => comandar(acao, extra) }, texto);
     }
-    function renderizar(animar = false) {
+    function renderizar(animar = false, anterior = null) {
         if (!mesa || !habilitada || signal.aborted) return;
         conteudo.hidden = false;
         aviso.textContent = !conectada ? 'Mesa desconectada. Aguardando recuperação.' : !emAndamento ? 'A mesa aguarda o início do atendimento.' :
             ocupada ? 'Confirmando operação…' : profissional ? 'Você conduz a tiragem. Toque nas cartas para revelar ou ampliar.' : 'Acompanhe a tiragem. Toque em uma carta revelada para ampliar.';
+        // ACK, prontidão e avisos não remontam o tabuleiro nem reiniciam animações.
+        if (eventoRenderizado === mesa.eventoId) { ajustarControles(); return; }
+        const deslocamento = anterior?.instancia === mesa.instancia && anterior?.tiragemId === mesa.tiragemId && anterior?.fase === 'DISTRIBUIDA'
+            ? conteudo.querySelector('.mesa-cartas')?.scrollLeft || 0 : 0;
+        pararAnimacoes(); eventoRenderizado = mesa.eventoId;
         const sistema = sistemas.find(s => s.id === mesa.sistema);
         const topo = el('div', { class: 'mesa-cabecalho' }, el('p', {}, sistema?.nome || 'Escolha do baralho'),
             el('span', { class: 'mesa-fase' }, ({ PREPARADA: 'Preparação', EMBARALHADA: 'Baralho embaralhado', DISTRIBUIDA: 'Leitura em curso', ENCERRADA: 'Tiragem encerrada' })[mesa.fase]));
@@ -89,29 +143,51 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                 disabled: !ativa() || !['PREPARADA', 'ENCERRADA'].includes(mesa.fase),
                 onClick: () => comandar('selecionar', { sistema: seletorSistema.value, metodo: seletorMetodo.value }) }, 'Preparar tiragem');
             controles.append(el('label', { for: 'mesa-sistema' }, 'Sistema oracular', seletorSistema),
-                el('label', { for: 'mesa-metodo' }, 'Método de tiragem', seletorMetodo), preparar,
+                el('label', { for: 'mesa-metodo' }, 'Método de tiragem', seletorMetodo), el('div', { class: 'mesa-acoes' }, preparar,
                 botao('Embaralhar', 'embaralhar', !!sistema && mesa.fase === 'PREPARADA'),
                 botao('Distribuir', 'distribuir', mesa.fase === 'EMBARALHADA'),
-                botao('Encerrar tiragem', 'encerrar', ['EMBARALHADA', 'DISTRIBUIDA'].includes(mesa.fase)));
+                botao('Encerrar tiragem', 'encerrar', ['EMBARALHADA', 'DISTRIBUIDA'].includes(mesa.fase))));
         }
+        const verso = sistema?.verso || '/img/mesa-astral/verso.svg';
         const baralho = el('div', { class: 'mesa-baralho' + (animar && mesa.acao === 'embaralhar' ? ' mesa-embaralhando' : ''), 'aria-label': 'Baralho de 36 cartas' },
-            el('img', { src: sistema?.verso || '/img/mesa-astral/verso.svg', alt: 'Verso do baralho', width: 84, height: 130 }),
+            el('div', { class: 'mesa-maco' },
+                el('img', { class: 'mesa-maco-topo', src: verso, alt: 'Verso do baralho', width: 94, height: 146 }),
+                ...['meio', 'base'].map(camada => el('img', { class: 'mesa-maco-' + camada, src: verso, alt: '', 'aria-hidden': 'true', width: 94, height: 146 }))),
             el('span', {}, '36 cartas'));
         const linha = el('div', { class: 'mesa-linha' + (animar && mesa.acao === 'distribuir' ? ' mesa-distribuindo' : ''), 'aria-label': 'Linha de três cartas' });
         for (let i = 0; i < 3; i++) {
             const posicao = mesa.cartas[i], revelada = posicao?.revelada, carta = posicao?.carta;
-            const controle = el('button', { type: 'button', class: 'mesa-carta' + (revelada ? ' mesa-revelada' : '') + (revelada && animar && mesa.acao === 'revelar' ? ' mesa-revelando' : ''),
+            const controle = el('button', { type: 'button', class: 'mesa-carta' + (revelada ? ' mesa-revelada' : ''),
                 disabled: !revelada && (!profissional || !ativa() || mesa.fase !== 'DISTRIBUIDA' || !posicao),
                 'aria-label': revelada ? `Ampliar ${carta.nome}` : `${i + 1} · Carta oculta`,
                 onClick: () => revelada ? ampliar(carta) : comandar('revelar', { posicao: i }) },
-            el('img', { src: carta?.imagem || sistema?.verso || '/img/mesa-astral/verso.svg', alt: carta?.alternativa || 'Carta oculta', width: 160, height: 248 }));
+            el('span', { class: 'mesa-carta-corpo' }, el('span', { class: 'mesa-carta-giro' },
+                el('span', { class: 'mesa-carta-face mesa-carta-verso', 'aria-hidden': revelada ? 'true' : undefined }, el('img', { src: verso, alt: revelada ? '' : 'Carta oculta', width: 160, height: 248 })),
+                revelada ? el('span', { class: 'mesa-carta-face mesa-carta-frente' }, el('img', { src: carta.imagem, alt: carta.alternativa, width: 160, height: 248 })) : null)));
             linha.append(el('div', { class: 'mesa-posicao' }, controle, el('p', {}, revelada ? carta.nome : posicao?.rotulo || `Posição ${i + 1}`)));
         }
-        conteudo.replaceChildren(topo, controles, el('div', { class: 'mesa-tapete' }, baralho, linha),
+        const rolagem = el('div', { class: 'mesa-cartas', role: 'region', tabindex: 0, 'aria-label': 'Cartas da tiragem; deslize nas telas estreitas', 'aria-describedby': 'mesa-deslizar' }, linha);
+        conteudo.replaceChildren(topo, controles, el('div', { class: 'mesa-tapete' }, baralho, rolagem,
+            el('p', { class: 'mesa-deslizar', id: 'mesa-deslizar' }, 'Deslize para ver as três cartas. Toque nas reveladas para ampliar.')),
             el('p', { class: 'mesa-legenda' }, sistema?.metodos.find(m => m.id === mesa.metodo)?.descricao || 'Uma leitura compartilhada, conduzida pelo tarólogo.'));
+        rolagem.scrollLeft = deslocamento;
+        ajustarControles = () => {
+            const fases = { selecionar: ['PREPARADA', 'ENCERRADA'], embaralhar: ['PREPARADA'], distribuir: ['EMBARALHADA'], encerrar: ['EMBARALHADA', 'DISTRIBUIDA'] };
+            controles.querySelectorAll('select').forEach(s => { s.disabled = !ativa() || !fases.selecionar.includes(mesa.fase); });
+            controles.querySelectorAll('[data-mesa-acao]').forEach(b => {
+                b.disabled = !ativa() || !fases[b.dataset.mesaAcao].includes(mesa.fase) || b.dataset.mesaAcao === 'embaralhar' && !sistema;
+            });
+            linha.querySelectorAll('.mesa-carta').forEach((c, i) => {
+                c.disabled = !mesa.cartas[i]?.revelada && (!profissional || !ativa() || mesa.fase !== 'DISTRIBUIDA' || !mesa.cartas[i]);
+            });
+        };
+        if (animar) animarTiragem(anterior, baralho, linha);
     }
     const atualizar = d => receber(d);
-    signal.addEventListener('abort', () => { versao++; fechar(); socket?.off('mesa_atualizada', atualizar); }, { once: true });
+    signal.addEventListener('abort', () => { versao++; pararAnimacoes(); fechar(); socket?.off('mesa_atualizada', atualizar); }, { once: true });
+    movimentoReduzido.addEventListener('change', pararAnimacoes, { signal });
+    window.addEventListener('resize', pararAnimacoes, { signal, passive: true });
+    document.addEventListener('scroll', () => { if (voos.size) pararAnimacoes(); }, { signal, passive: true, capture: true });
     return {
         raiz,
         vincular(s) { socket = s; s.on('mesa_atualizada', atualizar); },
