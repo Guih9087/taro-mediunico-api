@@ -113,6 +113,10 @@ notepad "$env:LOCALAPPDATA\TaroMediunico\mesa-persistente-demo\acesso-local.txt"
 
 O comando imprime somente URL, horário e caminho do arquivo privado, sem senhas. A rota confirmada segue `http://127.0.0.1:3000/#/atendimento/ID`, com **ID real indicado no arquivo**, sem fixar consulta inexistente. Se a anterior terminou, o preparador agenda outra pelas regras normais. Ele reaproveita contas próprias; não troca suas senhas ou modifica contas anteriores.
 
+Na renovação foi observada recusa temporal do guardião financeiro: em três inserções sintéticas revertidas, `criadoEm` fornecido pelo driver ficou 3–5 ms adiante de Date.now. A transação recusada reverteu consulta/débito. Nenhuma tolerância foi acrescentada à API ou regra financeira. Para preparar **somente a fixture identificada**, o script chama o mesmo serviço de agendamento, fixa `criadoEm` no relógio JS atual e registra a política protegida na mesma transação do débito e idempotência, conferindo o dono atual do advisory lock. Essa composição é privada ao preparador e limitada aos dois IDs do manifesto; a interface e as ações subsequentes usam o servidor principal normal. A diferença de precisão permanece como limitação do agendamento HTTP normal, que pode recusar e exigir nova tentativa.
+
+Essa composição sintética foi exercitada com MySQL real: repetir o preparador retornou a mesma consulta; política TEMPO_V1 e um único débito foram conferidos. O percurso de início, tiragem, revelação e refresh passou novamente no Edge desktop/mobile, sem erros JS/CSP/console; relatório sanitizado em `%TEMP%\mesa-d-demo-fixture-visual.json`. As inserções diagnósticas foram revertidas e a consulta usada no ensaio foi encerrada pelo atendimento protegido antes de disponibilizar outra agendada.
+
 1. Abrir a URL do arquivo no navegador normal e entrar com **Cliente**.
 2. Abrir a mesma URL em janela anônima/outro navegador e entrar com **Tarólogo**.
 3. Ambos clicam em **Estou pronto para a consulta**. Aguardar o horário agendado; o tarólogo escolhe **Iniciar consulta** e confirma.
