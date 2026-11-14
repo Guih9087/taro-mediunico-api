@@ -16,7 +16,10 @@ function sanearSnapshot(d) {
             /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(c.carta.imagem));
         return { posicao: i, rotulo: c.rotulo, revelada: true, carta: cartaPublica(c.carta) };
     });
+    if (d.metodoDetalhes !== undefined) exigir(require('./catalogos').metodoValido(d.metodoDetalhes) && d.metodoDetalhes.id === d.metodo &&
+        (!cartas.length || cartas.length === d.metodoDetalhes.quantidade && cartas.every((c,i) => c.rotulo === d.metodoDetalhes.posicoes[i])));
     return { idConsulta: d.idConsulta, instancia: d.instancia, revisao: d.revisao, eventoId: d.eventoId,
+        ...(d.metodoDetalhes ? { metodoDetalhes: require('./biblioteca').descreverMetodo(d.metodoDetalhes) } : {}),
         acao: d.acao, fase: d.fase, sistema: d.sistema, metodo: d.metodo, tiragemId: d.tiragemId,
         expiraEm: null, edicao: d.edicao, versaoCatalogo: d.versaoCatalogo, versaoArtes: d.versaoArtes,
         statusConsulta: d.statusConsulta, somenteLeitura: d.somenteLeitura, cartas };

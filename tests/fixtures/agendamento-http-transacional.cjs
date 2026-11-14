@@ -18,7 +18,7 @@ async function abrirHTTP({ prisma, protegido, mesa }) {
     app.use(require('../../src/middlewares/erro.middleware'));
     const server = require('node:http').createServer(app);
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
-    return { base: 'http://127.0.0.1:' + server.address().port,
+    return { server, base: 'http://127.0.0.1:' + server.address().port,
         async encerrar() {
             await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
             runtime.obterAtendimento = obter; runtimeMesa.obterMesa = obterMesa;

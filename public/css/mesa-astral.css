@@ -27,6 +27,9 @@
 .mesa-cartas { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: #a28a62 #211b2c; scrollbar-width: thin; padding: 14px 6px 10px; }
 .mesa-cartas:focus-visible { outline: 2px solid #e6c885; outline-offset: 2px; border-radius: .5rem; }
 .mesa-linha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.6vw, 1.6rem); max-width: 840px; margin: auto; }
+.mesa-linha.mesa-linha-1 { grid-template-columns: minmax(0, 280px); justify-content: center; max-width: 280px; min-width: 0; }
+.mesa-linha.mesa-linha-5 { grid-template-columns: repeat(5, minmax(160px, 1fr)); gap: 12px; min-width: 848px; max-width: 1240px; }
+.mesa-linha.mesa-linha-9 { grid-template-columns: repeat(3, minmax(160px, 1fr)); min-width: 504px; }
 .mesa-posicao { text-align: center; min-width: 0; }
 .mesa-posicao p { font-size: clamp(.85rem, 1.2vw, 1rem); line-height: 1.4; color: #ead8b5; margin: .85rem 0 0; overflow-wrap: anywhere; }
 .mesa-carta { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; perspective: 1100px; transition: transform .25s; }
@@ -80,6 +83,7 @@
     .mesa-tapete::after { inset: 4px; border-image-width: 18px; opacity: .5; }
     .mesa-baralho::before { inset-inline: -18px; }
     .mesa-linha { min-width: 402px; gap: 12px; }
+    .mesa-linha.mesa-linha-5 { grid-template-columns: repeat(5, 160px); min-width: 848px; }
     .mesa-posicao p { font-size: .9rem; }
     .mesa-deslizar { display: block; }
 }

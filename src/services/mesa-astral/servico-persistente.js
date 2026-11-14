@@ -43,8 +43,12 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
                     acao: m.acao, fase: m.fase, criadoEm: agora(), atualizadoEm: agora() } });
                 s = await p.carregar(tx, idConsulta);
             }
+            let disponiveis;
+            try { disponiveis = [p.catalogoPublico(validarCatalogo(catalogoAtual('petit-lenormand')))]; }
+            catch (e) { if (!s?.row.catalogo) throw e; disponiveis = []; } // Recuperação histórica não depende do catálogo corrente.
             return { mesa: s ? p.publico(s.motor, s.row.catalogo, c.status, bloqueada) : null,
-                sistemas: s?.row.catalogo ? [p.catalogoPublico(s.row.catalogo)] : [p.catalogoPublico(catalogoAtual('petit-lenormand'))] };
+                sistemas: s?.row.catalogo ? [p.catalogoPublico(s.row.catalogo)] : disponiveis,
+                sistemasDisponiveis: disponiveis };
         });
     }
     async function comandar(ctx, comando) {
@@ -95,6 +99,7 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
                 p.validarTiragem(t, ordem, posicoes);
                 tiragens.push({ id: t.id, sistema: t.sistemaId, edicao: t.edicaoId, versaoCatalogo: t.catalogoVersao,
                     versaoArtes: t.artesVersao, metodo: t.metodoId, fase: t.fase, statusConsulta: c.status, somenteLeitura: true,
+                    metodoDetalhes: require('./biblioteca').descreverMetodo(t.catalogo.metodos.find(m => m.id === t.metodoId)),
                     criadaEm: t.criadaEm.toISOString(), encerradaEm: t.encerradaEm?.toISOString() || null,
                     cartas: posicoes.map(k => ({ posicao: k.posicao, rotulo: k.rotulo, revelada: k.revelada,
                         ...(k.revelada ? { carta: p.cartaPublica(t.catalogo.cartas.find(c => c.id === k.cartaId)) } : {}) })) });

@@ -1,6 +1,6 @@
 'use strict';
 const { randomInt, randomUUID } = require('node:crypto');
-const { obterSistema } = require('./biblioteca');
+const { obterSistema, descreverMetodo } = require('./biblioteca');
 
 function recusar(codigo, mensagem) { throw Object.assign(new Error(mensagem), { codigo }); }
 function concluirTiragem(m) {
@@ -32,6 +32,7 @@ function projetar(m, sistema = obterSistema(m.sistema)) {
     const metodo = sistema?.metodos.find(x => x.id === m.metodo);
     return { idConsulta: m.idConsulta, instancia: m.instancia, revisao: m.revisao, eventoId: m.eventoId,
         acao: m.acao, fase: m.fase, sistema: m.sistema, metodo: m.metodo, tiragemId: m.tiragemId,
+        ...(metodo ? { metodoDetalhes: descreverMetodo(metodo) } : {}),
         expiraEm: m.expiraEm === null ? null : new Date(m.expiraEm).toISOString(),
         cartas: m.cartas.map((c, posicao) => ({ posicao, rotulo: metodo.posicoes[posicao], revelada: c.revelada,
             ...(c.revelada ? { carta: sistema.cartas.find(x => x.id === c.id) } : {}) })) };

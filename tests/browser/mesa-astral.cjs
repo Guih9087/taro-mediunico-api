@@ -67,7 +67,8 @@ async function main() {
         }
         for (const method of ['Runtime.enable', 'Log.enable', 'Page.enable', 'Network.enable']) await call(method);
         await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-        await call('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__sockets=[];const Original=WebSocket;window.WebSocket=class extends Original{constructor(...args){super(...args);window.__sockets.push(this);}};window.__animacoesMesa=[];const animar=Element.prototype.animate;Element.prototype.animate=function(...args){const a=animar.apply(this,args);window.__animacoesMesa.push(a);return a;};' });
+        await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+        await call('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__sockets=[];const Original=WebSocket;window.WebSocket=class extends Original{constructor(...args){super(...args);window.__sockets.push(this);}};window.__embaralhamentos=[];window.__congelarEmbaralho=true;new MutationObserver(()=>{if(!window.__congelarEmbaralho)return;const n=document.querySelector(".mesa-embaralhando .mesa-maco");if(n&&n!==window.__macoCapturado){const a=n.getAnimations({subtree:true});if(a.length===3){window.__macoCapturado=n;window.__embaralhamentos=a;a.forEach(a=>a.pause());}}}).observe(document,{childList:true,subtree:true});window.__animacoesMesa=[];const animar=Element.prototype.animate;Element.prototype.animate=function(...args){const a=animar.apply(this,args);window.__animacoesMesa.push(a);return a;};' });
         const p = { ws, call, avaliar, esperar, entrar, clicar, foto }; paginas.push(p); return p;
     }
     const cliente = await abrir(), prof = await abrir();
@@ -93,12 +94,13 @@ async function main() {
     assert.equal(await cliente.avaliar('getComputedStyle(document.querySelector(".mesa-baralho img")).animationName'), 'mesa-embaralhar');
     for (const p of [cliente, prof]) {
         assert.equal(await p.avaliar(`document.querySelectorAll('.mesa-maco img').length`), 3);
-        assert.equal(await p.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).length`), 3);
+        await p.esperar('window.__embaralhamentos.length===3');
+        assert.equal(await p.avaliar('new Set(window.__embaralhamentos.map(a=>a.animationName)).size'),3);
     }
-    await cliente.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=350;})`);
+    await cliente.avaliar(`window.__embaralhamentos.forEach(a=>{a.pause();a.currentTime=350;})`);
     await cliente.avaliar(`document.querySelector('.mesa-astral').scrollIntoView()`);
     await cliente.foto('embaralhamento.png');
-    await cliente.avaliar(`document.querySelector('.mesa-maco').getAnimations({subtree:true}).forEach(a=>a.play())`);
+    for(const p of[cliente,prof])await p.avaliar(`window.__congelarEmbaralho=false;window.__embaralhamentos.forEach(a=>a.play())`);
     await pausa(1200); await prof.clicar('distribuir');
     for (const p of [cliente, prof]) await p.esperar('document.querySelector(".mesa-fase").textContent==="Leitura em curso"');
     assert.equal(await cliente.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.getAttribute("src").endsWith("verso.svg"))'), true);
@@ -175,6 +177,42 @@ async function main() {
     assert.equal(await prof.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).length`), 0, 'Movimento reduzido também desativa distribuição e flip');
     passos.push('320/390/480/768/1024/1920px sem overflow; mesa prioritária, cartas legíveis e movimento reduzido em todas as animações');
     await prof.clicar('encerrar');
+    await prof.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    for (const [metodo, quantidade] of [['carta-unica',1],['linha-cinco',5],['quadro-nove',9]]) {
+        await prof.avaliar(`document.querySelector('#mesa-metodo').value=${JSON.stringify(metodo)}`);
+        await prof.clicar('selecionar');
+        for(const p of[cliente,prof])await p.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}`);
+        await prof.clicar('embaralhar');await pausa(1200);await prof.clicar('distribuir');
+        for(const p of[cliente,prof]){
+            await p.esperar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).length===${quantidade}`);
+            assert.equal(await p.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),0);
+        }
+        await pausa(1800);const centro=Math.floor(quantidade/2);
+        await prof.avaliar(`document.querySelectorAll('.mesa-carta')[${centro}].click()`);
+        for(const p of[cliente,prof])await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
+        assert.equal(await cliente.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),1);
+        const revelada=await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt');
+        assert.equal(await prof.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
+        await cliente.avaliar('document.querySelector(".mesa-revelada").click()');await cliente.esperar('!!document.querySelector(".mesa-ampliada[open]")');await cliente.avaliar('document.querySelector(".mesa-ampliada button").click()');
+        for(const largura of[320,390,768,1440])for(const p of[cliente,prof]){
+            await p.call('Emulation.setDeviceMetricsOverride',{width:largura,height:1000,deviceScaleFactor:1,mobile:largura<1000});
+            await p.avaliar('document.querySelector(".mesa-tapete").scrollIntoView()');
+            assert.equal(await p.avaliar('document.documentElement.scrollWidth<=innerWidth'),true,`${metodo}: overflow ${largura}`);
+            const carta=await p.avaliar('document.querySelector(".mesa-carta").getBoundingClientRect().width');
+            assert.ok(carta>=(quantidade===1?200:160),`${metodo}: carta pequena ${carta}`);
+            if(quantidade===9)assert.equal(await p.avaliar('(()=>{const p=[...document.querySelectorAll(".mesa-posicao")].map(p=>p.getBoundingClientRect());return p[0].top===p[2].top&&p[3].top>p[0].top&&p[6].top>p[3].top&&p[0].left===p[3].left;})()'),true);
+            if(quantidade>1)assert.equal(await p.avaliar(`(()=>{const r=document.querySelector('.mesa-cartas');r.scrollLeft=r.scrollWidth;return document.querySelectorAll('.mesa-carta')[${quantidade-1}].getBoundingClientRect().right<=r.getBoundingClientRect().right;})()`),true);
+            medidas.push({metodo,largura,carta});
+            if(p===cliente&&[390,1440].includes(largura)){
+                await p.avaliar('document.querySelector(".mesa-cartas").scrollLeft=0');await pausa(120);
+                assert.equal(await p.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.complete&&i.naturalWidth>0)'),true);
+                await p.foto(`${metodo}-${largura}.png`);
+            }
+        }
+        await cliente.call('Page.reload');await cliente.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}&&document.querySelectorAll('.mesa-revelada').length===1`);
+        assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
+        await prof.clicar('encerrar');passos.push(`${metodo}: layout, animações, ambos os perfis, ampliação, responsividade e refresh`);
+    }
     await prof.esperar('!!document.querySelector(\'button[aria-label="Finalizar consulta #7"]:not([disabled])\')');
     await prof.avaliar('document.querySelector(\'button[aria-label="Finalizar consulta #7"]\').click()');
     await prof.esperar('!!document.querySelector("dialog[open]")');

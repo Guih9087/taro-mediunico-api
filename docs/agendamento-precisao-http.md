@@ -1,5 +1,7 @@
 # Correção pontual — precisão temporal no agendamento HTTP
 
+Complemento posterior: a [Etapa 3.3.3-A](mesa-astral-333A.md) acrescenta ensaio HTTP com commit durável, leitura independente e limpeza segura no dev. O relato abaixo conserva a validação por rollback feita na correção pontual.
+
 Execução em 14/11/2026. Base Git limpa: `cbe996b`, após ativação da Mesa Astral no dev. Inspeção limitada a POST /consultas, validação/serialização temporal, geração de Consulta e registro da política protegida, incluindo o preparador que contornava a pendência anterior.
 
 ## Causa confirmada

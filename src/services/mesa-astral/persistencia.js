@@ -2,6 +2,7 @@
 const { projetar } = require('./motor');
 const { validarCatalogo } = require('./catalogos');
 const { isDeepStrictEqual } = require('node:util');
+const { descreverMetodo } = require('./biblioteca');
 const uuid = x => typeof x === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(x);
 function exigir(ok, mensagem = 'Estado persistido da mesa inconsistente.') {
     if (!ok) throw Object.assign(new Error(mensagem), { codigo: 'ESTADO_INVALIDO' });
@@ -45,6 +46,7 @@ function publico(m, catalogo, statusConsulta, bloqueada = false) {
     const d = projetar(m, catalogo || undefined);
     return { idConsulta: d.idConsulta, instancia: d.instancia, revisao: d.revisao, eventoId: d.eventoId,
         acao: d.acao, fase: d.fase, sistema: d.sistema, metodo: d.metodo, tiragemId: d.tiragemId, expiraEm: null,
+        ...(d.metodoDetalhes ? { metodoDetalhes: d.metodoDetalhes } : {}),
         edicao: catalogo?.edicao || null, versaoCatalogo: catalogo?.versao || null, versaoArtes: catalogo?.versaoArtes || null,
         statusConsulta, somenteLeitura: bloqueada || statusConsulta !== 'EM_ANDAMENTO',
         cartas: d.cartas.map(c => ({ posicao: c.posicao, rotulo: c.rotulo, revelada: c.revelada,
@@ -52,8 +54,7 @@ function publico(m, catalogo, statusConsulta, bloqueada = false) {
 }
 function catalogoPublico(c) {
     return { id: c.id, nome: c.nome, versao: c.versao, edicao: c.edicao, versaoArtes: c.versaoArtes,
-        quantidade: c.quantidade, verso: c.verso, metodos: c.metodos.map(m => ({ id: m.id, nome: m.nome,
-            quantidade: m.quantidade, disposicao: m.disposicao, posicoes: [...m.posicoes], descricao: m.descricao })) };
+        quantidade: c.quantidade, verso: c.verso, metodos: c.metodos.map(descreverMetodo) };
 }
 async function carregar(tx, idConsulta) {
     const row = await tx.mesaAstral.findUnique({ where: { idConsulta } });
