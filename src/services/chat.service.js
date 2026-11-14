@@ -22,6 +22,7 @@ async function autorizarConsulta(usuario, idConsulta, banco = prisma) {
 
 function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime').exigirPronto() } = {}) {
     registrarTransmissor(io);
+    const registrarMesa = require('./mesa-astral/socket').criarMesaSocket(io);
     io.use(async (socket, next) => {
         try {
             exigirPronto();
@@ -56,6 +57,7 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
             };
             return usandoMySQL ? transacaoSegura(prisma, operacao) : operacao(null);
         };
+        registrarMesa?.(socket, comConsulta);
         socket.on('entrar_sala', async (idConsulta, ack) => {
             if (entrando) { if (typeof ack === 'function') ack({ ok: false, mensagem: 'Entrada em processamento.' }); return; }
             entrando = true;
@@ -83,7 +85,7 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
                 if (!socket.connected || !socket.rooms.has(`consulta_${resultado.id}`)) throw new Error('Sala encerrada.');
                 socket.emit('historico_mensagens', resultado.historico);
                 if (protegido) protecao.atendimento = await protegido.consultar(resultado.id, identidade(), validarIdentidade);
-                if (typeof ack === 'function') ack({ ok: true, idConsulta: resultado.id, historicoDisponivel: true, limiteHistorico: 100, ...protecao });
+                if (typeof ack === 'function') ack({ ok: true, idConsulta: resultado.id, historicoDisponivel: true, limiteHistorico: 100, mesaAstral: !!registrarMesa, ...protecao });
             } catch {
                 socket.leave(`consulta_${idConsulta}`);
                 await obterAtendimento()?.sair(socket.id).catch(() => {});

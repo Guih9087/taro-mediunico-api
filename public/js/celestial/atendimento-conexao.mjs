@@ -1,7 +1,7 @@
 import { permiteMensagens } from './atendimento-mensagens.mjs';
 
 // Um socket exclusivo por sala montada; listeners instalados somente uma vez.
-export function criarConexaoSala({ socket, idConsulta, verificar, aoEstado, aoMensagens, aoConsulta, aoAviso = () => {}, aoAtendimento = () => {} }) {
+export function criarConexaoSala({ socket, idConsulta, verificar, aoEstado, aoMensagens, aoConsulta, aoAviso = () => {}, aoAtendimento = () => {}, aoMesa = () => {} }) {
     let destruida = false, encerrada = false, entrou = false, enviando = false, geracao = 0, texto = 'Conectando…';
     const eventos = [], pendencias = new Set();
     let protecao = null, heartbeat = null, sequencia = 0, confirmando = false, ultimoAtendimento = null, minhaProntidao = false;
@@ -33,7 +33,8 @@ export function criarConexaoSala({ socket, idConsulta, verificar, aoEstado, aoMe
     const ouvir = (alvo, nome, fn) => { alvo.on(nome, fn); eventos.push(() => alvo.off(nome, fn)); };
     function estado(mensagem = texto) {
         texto = mensagem;
-        if (!destruida) aoEstado({ texto, pronta: !encerrada && entrou && socket.connected && !enviando, enviando, encerrada, minhaProntidao });
+        if (!destruida) aoEstado({ texto, pronta: !encerrada && entrou && socket.connected && !enviando,
+            salaAutorizada: !encerrada && entrou && socket.connected, enviando, encerrada, minhaProntidao });
     }
     function encerrar() {
         if (destruida || encerrada) return;
@@ -60,6 +61,7 @@ export function criarConexaoSala({ socket, idConsulta, verificar, aoEstado, aoMe
                     conferir().catch(() => {}); return;
                 }
                 entrou = true; estado('Conectado à consulta');
+                aoMesa(r.mesaAstral === true);
                 if (r.protecaoAtendimento && typeof r.geracaoSala === 'string') {
                     protecao = r.geracaoSala; receberAtendimento(r.atendimento);
                     if (protecao) heartbeat = setInterval(() => confirmar('atendimento_presenca'), 2000);

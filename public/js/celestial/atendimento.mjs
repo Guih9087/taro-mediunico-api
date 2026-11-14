@@ -5,6 +5,7 @@ import { acoesConsulta } from './consultas.mjs';
 import { criarMensagens, mensagemPropria, permiteMensagens } from './atendimento-mensagens.mjs';
 import { criarConexaoSala } from './atendimento-conexao.mjs';
 import { criarPainelTempo } from './atendimento-tempo.mjs';
+import { criarMesaAstral } from './mesa-astral.mjs';
 
 export function atendimento(id, signal) {
     const sessaoInicial = sessao.ler(), usuario = sessaoInicial?.usuario;
@@ -49,6 +50,7 @@ export function atendimento(id, signal) {
         const reconectar = el('button', { type: 'button', class: 'button button-outline button-small', onClick: () => conexao ? conexao.reconectar() : iniciar() }, 'Atualizar conexão');
         let ultimoEstado = { pronta: false, enviando: false }, alterando = false, iniciando = false;
         const painelTempo = criarPainelTempo({ id, tipo: usuario.tipo, aoPronto: pronto => conexao?.confirmarProntidao(pronto) });
+        const mesa = criarMesaAstral({ idConsulta: id, tipo: usuario.tipo, signal });
         function receberTempo(d) {
             if (signal.aborted || !painelTempo.atualizar(d)) return;
             controlar(); renderizarAcoes();
@@ -77,6 +79,7 @@ export function atendimento(id, signal) {
             enviar.textContent = ultimoEstado.enviando ? 'Enviando…' : 'Enviar mensagem';
             reconectar.disabled = encerrada || ultimoEstado.enviando || iniciando;
             painelTempo.conectar(ultimoEstado.pronta, ultimoEstado.minhaProntidao);
+            mesa.situacao(ultimoEstado.salaAutorizada && valida && !encerrada, consulta.status);
         };
         mostrarAviso = mensagem => alertas.replaceChildren(aviso(mensagem, 'erro'));
         function renderizarMensagens(lista) {
@@ -142,7 +145,9 @@ export function atendimento(id, signal) {
                 if (signal.aborted || encerrada) return;
                 const socket = io({ autoConnect: false, forceNew: true, multiplex: false, auth: { token: sessaoInicial.token },
                     reconnectionAttempts: 5, reconnectionDelay: 1000, reconnectionDelayMax: 5000 });
+                mesa.vincular(socket);
                 conexao = criarConexaoSala({ socket, idConsulta: id, verificar, aoConsulta: aplicar, aoMensagens: renderizarMensagens,
+                    aoMesa: habilitada => mesa.permitir(habilitada),
                     aoAviso: mostrarAviso, aoAtendimento: receberTempo, aoEstado: estado => {
                         ultimoEstado = estado; estadoConexao.textContent = estado.texto; controlar();
                         log.setAttribute('aria-busy', String(estado.texto === 'Sincronizando sala…'));
@@ -164,10 +169,7 @@ export function atendimento(id, signal) {
         const layout = el('div', {}, el('div', { class: 'sala-topo' }, informacoes, estadoConsulta),
             el('div', { class: 'actions sala-voltar' }, link('Voltar ao meu painel', '#' + destinoPerfil(usuario.tipo), 'text-link'), acoes),
             painelTempo.raiz,
-            el('div', { class: 'sala-layout' }, el('section', { class: 'sala-mesa', 'aria-label': 'Espaço de leitura compartilhada' },
-                el('p', { class: 'eyebrow' }, 'CONEXÃO · ESCUTA · PRESENÇA'), el('h2', {}, 'Sua leitura, seu momento.'),
-                el('div', { class: 'mesa-host', 'data-mesa-host': true }, el('span', { 'aria-hidden': 'true', class: 'mesa-simbolo' }, '✧'),
-                    el('p', {}, 'Este espaço receberá a mesa compartilhada em uma próxima etapa.'))),
+            el('div', { class: 'sala-layout' }, mesa.raiz,
                 el('section', { class: 'sala-chat', 'aria-label': 'Conversa do atendimento' }, el('div', { class: 'sala-chat-topo' },
                     el('h2', {}, 'Entre nós'), estadoConexao, reconectar), log, novas, form)), alertas);
         conferirTempo();

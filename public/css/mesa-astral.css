@@ -1,0 +1,35 @@
+.mesa-astral { min-width: 0; }
+.mesa-astral h2 { margin-bottom: .4rem; }
+.mesa-aviso, .mesa-legenda { color: var(--muted, #c4bacc); font-size: .86rem; line-height: 1.6; }
+.mesa-cabecalho { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.mesa-cabecalho p { margin: 0; }
+.mesa-fase { font-size: .75rem; color: #dfc99b; border: 1px solid #aa8c574d; border-radius: 2rem; padding: .3rem .7rem; }
+.mesa-controles { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; margin-bottom: 1.4rem; }
+.mesa-controles label { display: grid; gap: .35rem; font-size: .75rem; flex: 1 1 150px; min-width: 0; }
+.mesa-controles select { width: 100%; min-width: 0; color: #eee3d2; background: #211a30; border: 1px solid #8c745b77; border-radius: .5rem; padding: .6rem; }
+.mesa-tapete { padding: 1.5rem 1rem; border: 1px solid #bb9d663d; border-radius: 1.3rem; background: radial-gradient(ellipse at center, #362c4590, #171420); box-shadow: inset 0 0 50px #08061055; }
+.mesa-baralho { width: 84px; margin: 0 auto 1.5rem; position: relative; color: #c7b592; text-align: center; font-size: .7rem; }
+.mesa-baralho img { position: relative; z-index: 1; width: 100%; height: auto; border-radius: 7px; box-shadow: 4px 3px 0 #796855, 8px 6px 0 #3e3443, 0 12px 24px #0006; }
+.mesa-baralho span { display: block; margin-top: .7rem; }
+.mesa-linha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.4rem, 2vw, 1.5rem); max-width: 570px; margin: auto; }
+.mesa-posicao { text-align: center; min-width: 0; }
+.mesa-posicao p { font-size: clamp(.65rem, 1.4vw, .85rem); color: #dcccae; margin: .65rem 0 0; overflow-wrap: anywhere; }
+.mesa-carta { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; background: transparent; box-shadow: 0 8px 20px #0005; transition: transform .3s, box-shadow .3s; }
+.mesa-carta img { display: block; width: 100%; height: auto; border-radius: inherit; }
+.mesa-carta:disabled { opacity: 1; cursor: default; }
+.mesa-carta:not(:disabled) { cursor: pointer; }
+.mesa-carta:not(:disabled):hover { transform: translateY(-5px); box-shadow: 0 12px 25px #0008; }
+.mesa-carta:focus-visible { outline: 3px solid #e6c885; outline-offset: 4px; }
+.mesa-ampliada { background: #201a2d; color: #eee3d2; border: 1px solid #a98a55; border-radius: 1.2rem; text-align: center; max-width: min(90vw, 390px); padding: 1.2rem; }
+.mesa-ampliada::backdrop { background: #080611cf; }
+.mesa-ampliada img { display: block; max-width: 100%; max-height: 63vh; margin: auto; border-radius: .7rem; }
+.mesa-embaralhando img { animation: mesa-embaralhar 1s ease-in-out; }
+.mesa-distribuindo .mesa-posicao { animation: mesa-distribuir .65s ease-out both; }
+.mesa-distribuindo .mesa-posicao:nth-child(2) { animation-delay: .12s; }
+.mesa-distribuindo .mesa-posicao:nth-child(3) { animation-delay: .24s; }
+.mesa-revelando { animation: mesa-revelar .45s ease-out; }
+@keyframes mesa-embaralhar { 0%, 100% { transform: rotate(0); } 25% { transform: translateX(-14px) rotate(-10deg); } 50% { transform: translateX(14px) rotate(9deg); } 75% { transform: translateX(-8px) rotate(-6deg); } }
+@keyframes mesa-distribuir { from { opacity: .2; transform: translateY(-45px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes mesa-revelar { from { opacity: .4; transform: scale(.93); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) { .mesa-tapete { padding: 1rem .6rem; } .mesa-controles .button { flex: 1 1 42%; } .mesa-baralho { width: 65px; } }
+@media (prefers-reduced-motion: reduce) { .mesa-astral *, .mesa-ampliada { animation: none !important; transition: none !important; } }
