@@ -21,8 +21,8 @@ function sanearSnapshot(d) {
         expiraEm: null, edicao: d.edicao, versaoCatalogo: d.versaoCatalogo, versaoArtes: d.versaoArtes,
         statusConsulta: d.statusConsulta, somenteLeitura: d.somenteLeitura, cartas };
 }
-function criarOutbox({ prisma, publicar, agora = () => new Date() }) {
-    if (!prisma?.operacaoMesaAstral || typeof publicar !== 'function') throw new Error('Outbox candidata requer client e publicador explícitos.');
+function criarOutbox({ prisma, publicar, agora = () => new Date(), validarExecucao = async () => {} }) {
+    if (!prisma?.operacaoMesaAstral || typeof publicar !== 'function') throw new Error('Outbox requer client e publicador explícitos.');
     async function processar({ limite = 50 } = {}) {
         exigir(Number.isInteger(limite) && limite > 0 && limite <= 1000);
         let publicados = 0;
@@ -32,6 +32,7 @@ function criarOutbox({ prisma, publicar, agora = () => new Date() }) {
             const enviou = await prisma.$transaction(async tx => {
                 // Mesma fronteira de serialização dos comandos e do atendimento.
                 await tx.$queryRaw`SELECT id FROM Consulta WHERE id = ${proximo.idConsulta} FOR UPDATE`;
+                await validarExecucao(tx);
                 const e = await tx.operacaoMesaAstral.findFirst({ where: { idConsulta: proximo.idConsulta, publicadoEm: null }, orderBy: { revisao: 'asc' } });
                 if (!e) return false;
                 const c = await tx.consulta.findUnique({ where: { id: e.idConsulta } });

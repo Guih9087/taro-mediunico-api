@@ -131,6 +131,7 @@ export function atendimento(id, signal) {
                 el('p', { class: 'muted' }, `${data(consulta.dataHora)} · ${consulta.duracaoMinutos} minutos · ${dinheiro(consulta.valorTotal)}`));
             estadoConsulta.replaceChildren(selo(consulta.status)); renderizarAcoes();
             if (!permiteMensagens(consulta.status)) {
+                if (consulta.mesaPersistente && !encerrada) mesa.mostrarHistorico();
                 encerrada = true; clearInterval(intervalo); conexao?.encerrar(); estadoConexao.textContent = 'Consulta encerrada';
                 if (!mensagens.listar().length) vazio.textContent = 'Nenhuma mensagem carregada nesta sessão. O atendimento está encerrado.';
                 alertas.replaceChildren(aviso(consulta.status === 'FINALIZADO' ? 'Atendimento finalizado. Novas mensagens estão encerradas.' : 'Consulta cancelada. Novas mensagens estão encerradas.'));

@@ -8,6 +8,7 @@ function prepararMesaLocal({ statusInicial = 'EM_ANDAMENTO', aoCredenciais } = {
         JWT_SECRET: require('node:crypto').randomBytes(48).toString('hex'),
         DEMO_ADMIN_EMAIL: '', DEMO_ADMIN_PASSWORD: '' });
     for (const chave of ['DATABASE_URL', 'SHADOW_DATABASE_URL', 'ATENDIMENTO_CONFIRMACAO', 'ATENDIMENTO_INICIO_POLITICA',
+        'MESA_ASTRAL_PERSISTENTE', 'MESA_ASTRAL_CONFIRMACAO',
         'DEBUG', 'NODE_DEBUG', 'RUST_LOG', 'PRISMA_LOG_LEVEL', 'DOTENV_CONFIG_DEBUG']) delete process.env[chave];
     const app = require('../server');
     if (aoCredenciais) {

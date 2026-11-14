@@ -81,7 +81,7 @@ async function main() {
         assert.ok(medida.intervalo <= 20); assert.ok(medida.carta >= 240);
         medidas.push(medida);
         assert.equal(await p.avaliar(`getComputedStyle(document.querySelector('.mesa-tapete'),'::before').pointerEvents`), 'none');
-        assert.ok(await p.avaliar(`parseFloat(getComputedStyle(document.querySelector('.mesa-tapete'),'::before').opacity)<=.1`));
+        assert.ok(await p.avaliar(`parseFloat(getComputedStyle(document.querySelector('.mesa-tapete'),'::before').opacity)>=.12 && parseFloat(getComputedStyle(document.querySelector('.mesa-tapete'),'::before').opacity)<=.16`));
         assert.equal(await p.avaliar(`getComputedStyle(document.querySelector('.mesa-tapete'),'::after').borderImageSource.includes('moldura-altar.svg')`), true);
     }
     passos.push('Login real dos dois perfis; seletores do tarólogo e cartas ocultas sem ampliação para o cliente');

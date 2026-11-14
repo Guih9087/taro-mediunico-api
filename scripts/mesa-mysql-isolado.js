@@ -18,7 +18,9 @@ function manifesto() {
     const arquivos = ['prisma/schema.prisma', 'prisma/atendimento.schema.prisma', 'prisma/candidatos/mesa-astral-v1/schema.prisma',
         ...NOMES.map(n => path.relative(raiz, arquivoMigration(n)))];
     execFileSync('git', ['ls-files', '--error-unmatch', '--', ...arquivos], { cwd: raiz, stdio: 'pipe', windowsHide: true });
-    if (execFileSync('git', ['diff', 'HEAD', '--', ...arquivos], { cwd: raiz, encoding: 'utf8', windowsHide: true }).trim()) throw new Error('ARTEFATOS_ALTERADOS');
+    if (execFileSync('git', ['diff', 'HEAD', '--', ...arquivos.slice(1)], { cwd: raiz, encoding: 'utf8', windowsHide: true }).trim()) throw new Error('ARTEFATOS_ALTERADOS');
+    const ativo = fs.readFileSync(path.join(raiz, arquivos[0]), 'utf8').replace(/\r/g, '');
+    if (![arquivos[1],arquivos[2]].some(p => fs.readFileSync(path.join(raiz,p),'utf8').replace(/\r/g,'') === ativo)) throw new Error('SCHEMA_ATIVO_NAO_APROVADO');
     return { schemaAtivo: sha(fs.readFileSync(path.join(raiz, arquivos[0]))),
         clientAtivo: sha(fs.readFileSync(path.join(raiz, 'node_modules/.prisma/client/index.js'))),
         schemaCandidato: sha(fs.readFileSync(path.join(raiz, arquivos[2]))),

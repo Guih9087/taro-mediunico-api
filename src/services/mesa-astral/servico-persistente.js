@@ -1,13 +1,13 @@
 'use strict';
-// Adaptador CANDIDATO. Não importado pelo runtime nem pelo servidor ativos.
+// Adaptador durável, composto pelo bootstrap local após preflight de 16 modelos.
 const { createHash, randomUUID } = require('node:crypto');
 const { criarEstado, executar, concluirTiragem } = require('./motor');
 const { selecionarCatalogo, validarCatalogo } = require('./catalogos');
 const p = require('./persistencia');
 function falhar(codigo, mensagem) { throw Object.assign(new Error(mensagem), { codigo }); }
-function criarServicoPersistente({ prisma, autenticar, catalogoAtual = selecionarCatalogo, agora = () => new Date() }) {
+function criarServicoPersistente({ prisma, autenticar, catalogoAtual = selecionarCatalogo, agora = () => new Date(), validarExecucao = async () => {} }) {
     if (!prisma?.mesaAstral || !prisma?.operacaoMesaAstral || typeof autenticar !== 'function')
-        throw new Error('Client candidato e autenticação transacional são obrigatórios. Runtime ativo preservado.');
+        throw new Error('Client de 16 modelos e autenticação transacional são obrigatórios.');
     async function transacionar(fn) {
         for (let tentativa = 0; ; tentativa++) {
             try { return await prisma.$transaction(fn, { isolationLevel: 'Serializable', maxWait: 5000, timeout: 10000 }); }
@@ -17,6 +17,7 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
     async function autorizar(tx, ctx, idConsulta, escrita = false) {
         if (!Number.isSafeInteger(idConsulta) || idConsulta < 1) falhar('COMANDO_INVALIDO', 'Consulta inválida.');
         const locks = await tx.$queryRaw`SELECT id FROM Consulta WHERE id = ${idConsulta} FOR UPDATE`;
+        await validarExecucao(tx);
         if (locks.length !== 1) falhar('ACESSO_NEGADO', 'Consulta indisponível.');
         const identidade = await autenticar(ctx?.token, tx);
         const u = await tx.usuario.findUnique({ where: { id: identidade.id }, include: { perfilTarologo: true } });
@@ -101,10 +102,11 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
             return { tiragens, proximoCursor: lista.length > limite ? tiragens.at(-1).id : null };
         });
     }
-    // Hook interno: futura integração na MESMA transação do encerramento protegido.
+    // Hook interno, executado na MESMA transação do encerramento protegido.
     // Não recebe ator/estado do navegador e não escreve nas onze tabelas existentes.
     async function registrarEncerramentoEmTransacao(tx, idConsulta) {
         await tx.$queryRaw`SELECT id FROM Consulta WHERE id = ${idConsulta} FOR UPDATE`;
+        await validarExecucao(tx);
         const c = await tx.consulta.findUnique({ where: { id: idConsulta } });
         const a = await tx.atendimentoConsulta.findUnique({ where: { idConsulta } });
         if (!c || !['FINALIZADO', 'CANCELADO'].includes(c.status) && a?.estado !== 'ENCERRADO')

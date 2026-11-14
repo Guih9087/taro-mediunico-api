@@ -55,12 +55,12 @@ function tokensSQL(texto){
     }
     return out;
 }
-function validarDump(sql){
+function validarDump(sql, nomesPermitidos=tabelas){
     const tokens=tokensSQL(sql),comandos=[];let atual=[];
     for(const t of tokens){if(t.v===';'&&t.tipo==='simbolo'){if(atual.length)comandos.push(atual);atual=[];}else atual.push(t);}
     if(atual.length)throw Error('SQL_SEM_TERMINADOR');
     const criadas=[];let inserts=0;
-    const nomes=new Set(tabelas.map(t=>t.toLowerCase()));
+    const nomes=new Set(nomesPermitidos.map(t=>t.toLowerCase()));
     const vars=new Set(['names','@old_character_set_client','@old_character_set_results','@old_collation_connection','@old_time_zone',
         '@old_unique_checks','@old_foreign_key_checks','@old_sql_mode','@old_sql_notes','@saved_cs_client','character_set_client',
         'character_set_results','collation_connection','time_zone','unique_checks','foreign_key_checks','sql_mode','sql_notes']);

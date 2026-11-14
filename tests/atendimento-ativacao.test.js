@@ -40,7 +40,7 @@ for(const [nome,alterar]of [
 ])test('Preflight simulado recusa '+nome,async()=>{const f=criarPreflightFake();alterar(f);await assert.rejects(verificarBanco(f.db,{inicioPolitica:env().ATENDIMENTO_INICIO_POLITICA}));});
 test('Modo inativo: sete tabelas conservam fluxo; políticas persistidas impedem voltar ao financeiro antigo',async()=>{
     for(const n of [0,1]){
-        let chamada=0;const db={$queryRaw:async()=>[{quantidade:++chamada===1?1:n}]};
+        let chamada=0;const db={$queryRaw:async s=>s.join('').includes("TABLE_NAME='MesaAstral'")?[{quantidade:0}]:[{quantidade:++chamada===1?1:n}]};
         if(n)await assert.rejects(verificarInativo(db),/DESLIGADA/);else await verificarInativo(db);
     }
 });

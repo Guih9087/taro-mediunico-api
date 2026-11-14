@@ -1,4 +1,5 @@
 import { el } from './ui.mjs';
+import { requisitar } from './api.mjs';
 
 export function aceitarMesa(anterior, proxima, idConsulta, snapshot = false) {
     if (!proxima || proxima.idConsulta !== idConsulta || typeof proxima.instancia !== 'string' ||
@@ -6,6 +7,8 @@ export function aceitarMesa(anterior, proxima, idConsulta, snapshot = false) {
         !['PREPARADA', 'EMBARALHADA', 'DISTRIBUIDA', 'ENCERRADA'].includes(proxima.fase) || !Array.isArray(proxima.cartas)) return false;
     if (!anterior) return snapshot;
     if (anterior.instancia !== proxima.instancia) return snapshot;
+    if (snapshot && proxima.revisao === anterior.revisao && proxima.eventoId === anterior.eventoId &&
+        (proxima.statusConsulta !== anterior.statusConsulta || proxima.somenteLeitura !== anterior.somenteLeitura)) return true;
     return proxima.revisao > anterior.revisao;
 }
 
@@ -15,7 +18,8 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
     const titulo = el('h2', {}, 'Mesa Astral');
     const aviso = el('p', { class: 'mesa-aviso', role: 'status' }, 'Mesa em preparação para este ambiente.');
     const conteudo = el('div', { hidden: true });
-    raiz.append(el('p', { class: 'eyebrow' }, 'CONEXÃO · ESCUTA · PRESENÇA'), titulo, aviso, conteudo);
+    const historico = el('div', { class: 'mesa-historico', hidden: true });
+    raiz.append(el('p', { class: 'eyebrow' }, 'CONEXÃO · ESCUTA · PRESENÇA'), titulo, aviso, conteudo, historico);
     let socket, habilitada = false, conectada = false, emAndamento = false, ocupada = false;
     let mesa = null, sistemas = [], versao = 0, dialog = null, buscando = false, recuperada = false;
     let eventoRenderizado = null, ajustarControles = () => {};
@@ -66,7 +70,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
             });
         }
     }
-    const ativa = () => habilitada && conectada && emAndamento && !ocupada && !buscando && recuperada && !!mesa && !signal.aborted;
+    const ativa = () => habilitada && conectada && emAndamento && !mesa?.somenteLeitura && !ocupada && !buscando && recuperada && !!mesa && !signal.aborted;
     const fechar = () => { if (dialog) { dialog.close(); dialog.remove(); dialog = null; } };
     function ampliar(carta) {
         fechar();
@@ -82,6 +86,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         const animar = !snapshot;
         if (mesa?.instancia !== d.instancia || mesa?.tiragemId !== d.tiragemId) fechar();
         const anterior = mesa;
+        if (anterior?.somenteLeitura !== d.somenteLeitura || anterior?.statusConsulta !== d.statusConsulta) eventoRenderizado = null;
         mesa = d; renderizar(animar, anterior);
     }
     async function recuperar() {
@@ -118,7 +123,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
     function renderizar(animar = false, anterior = null) {
         if (!mesa || !habilitada || signal.aborted) return;
         conteudo.hidden = false;
-        aviso.textContent = !conectada ? 'Mesa desconectada. Aguardando recuperação.' : !emAndamento ? 'A mesa aguarda o início do atendimento.' :
+        aviso.textContent = mesa.somenteLeitura ? 'Histórico da consulta · somente leitura. Cartas ocultas permanecem protegidas.' : !conectada ? 'Mesa desconectada. Aguardando recuperação.' : !emAndamento ? 'A mesa aguarda o início do atendimento.' :
             ocupada ? 'Confirmando operação…' : profissional ? 'Você conduz a tiragem. Toque nas cartas para revelar ou ampliar.' : 'Acompanhe a tiragem. Toque em uma carta revelada para ampliar.';
         // ACK, prontidão e avisos não remontam o tabuleiro nem reiniciam animações.
         if (eventoRenderizado === mesa.eventoId) { ajustarControles(); return; }
@@ -129,7 +134,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         const topo = el('div', { class: 'mesa-cabecalho' }, el('p', {}, sistema?.nome || 'Escolha do baralho'),
             el('span', { class: 'mesa-fase' }, ({ PREPARADA: 'Preparação', EMBARALHADA: 'Baralho embaralhado', DISTRIBUIDA: 'Leitura em curso', ENCERRADA: 'Tiragem encerrada' })[mesa.fase]));
         const controles = el('div', { class: 'mesa-controles' });
-        if (profissional) {
+        if (profissional && !mesa.somenteLeitura) {
             const seletorSistema = el('select', { id: 'mesa-sistema', disabled: !ativa() || !['PREPARADA', 'ENCERRADA'].includes(mesa.fase) });
             sistemas.forEach(s => seletorSistema.append(el('option', { value: s.id }, s.nome)));
             seletorSistema.value = mesa.sistema || sistemas[0]?.id || '';
@@ -190,6 +195,29 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
     document.addEventListener('scroll', () => { if (voos.size) pararAnimacoes(); }, { signal, passive: true, capture: true });
     return {
         raiz,
+        async mostrarHistorico(cursor) {
+            try {
+                habilitada = true;
+                const [atual, pagina] = await Promise.all([
+                    requisitar(`/consultas/${idConsulta}/mesa`, { auth: true, signal }),
+                    requisitar(`/consultas/${idConsulta}/mesa/historico${cursor ? '?cursor=' + encodeURIComponent(cursor) : ''}`, { auth: true, signal })]);
+                if (signal.aborted) return;
+                sistemas = atual.sistemas || []; mesa = atual.mesa; eventoRenderizado = null;
+                if (mesa) renderizar();
+                historico.hidden = false;
+                if (!cursor) historico.replaceChildren(el('h3', {}, 'Tiragens desta consulta'));
+                historico.querySelector('[data-mais-tiragens]')?.remove();
+                for (const t of pagina.tiragens) {
+                    const cartas = el('div', { class: 'mesa-historico-cartas' });
+                    for (const p of t.cartas) cartas.append(el('button', { type: 'button', class: 'button button-outline button-small',
+                        disabled: !p.revelada, onClick: () => ampliar(p.carta) }, p.revelada ? `${p.posicao + 1} · ${p.carta.nome}` : `${p.posicao + 1} · Carta oculta`));
+                    historico.append(el('article', {}, el('p', {}, `${new Date(t.criadaEm).toLocaleString('pt-BR')} · ${t.metodo} · ${t.fase}`), cartas));
+                }
+                if (!pagina.tiragens.length && !cursor) historico.append(el('p', {}, 'Nenhuma tiragem registrada.'));
+                if (pagina.proximoCursor) historico.append(el('button', { type: 'button', class: 'button button-outline button-small', 'data-mais-tiragens': true,
+                    onClick: () => this.mostrarHistorico(pagina.proximoCursor) }, 'Carregar tiragens anteriores'));
+            } catch (e) { if (!signal.aborted) aviso.textContent = 'Não foi possível recuperar o histórico. Atualize a página.'; }
+        },
         vincular(s) { socket = s; s.on('mesa_atualizada', atualizar); },
         permitir(valor) {
             habilitada = valor;
@@ -198,7 +226,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
         },
         situacao(pronta, status) {
             const mudou = conectada !== pronta || emAndamento !== (status === 'EM_ANDAMENTO');
-            if (conectada !== pronta) { versao++; ocupada = false; buscando = false; recuperada = false; }
+            if (mudou) { versao++; ocupada = false; buscando = false; recuperada = false; }
             conectada = pronta; emAndamento = status === 'EM_ANDAMENTO'; if (mudou) renderizar();
             if (mudou && conectada && !recuperada) recuperar();
         }

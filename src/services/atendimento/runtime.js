@@ -24,6 +24,7 @@ function fixtureInstalada() { return fixture; }
 function configurarInicializacao(env = process.env) {
     if (configuracao) return solicitado;
     const copia = Object.freeze({ ...env });
+    require('../mesa-astral/runtime').validarConfiguracao(copia);
     solicitado = validarIntencaoAtivacao(copia); configuracao = copia; return solicitado;
 }
 function bloquearAplicacao() { estado = 'FALHA'; }
@@ -33,14 +34,14 @@ function exigirPronto() {
         throw require('../../utils/validacao').erroHttp(503, 'Atendimento protegido indisponível. Operações bloqueadas.');
     }
 }
-function iniciarAtendimento({ prisma, Prisma, aoFalhar = () => {} }) {
+function iniciarAtendimento({ prisma, Prisma, aoFalhar = () => {}, publicarMesa }) {
     if (inicializacao) return inicializacao;
     const env = configuracao || Object.freeze({ ...process.env });
     if (!validarIntencaoAtivacao(env)) return Promise.resolve(null);
     estado = 'PREPARANDO';
     let falhaNotificada = false;
     const falhar = () => { estado = 'FALHA'; if (!falhaNotificada) { falhaNotificada = true; aoFalhar(); } };
-    inicializacao = require('./bootstrap').prepararBootstrap({ prisma, Prisma, env, aoFalhar: falhar }).then(async r => {
+    inicializacao = require('./bootstrap').prepararBootstrap({ prisma, Prisma, env, aoFalhar: falhar, publicarMesa }).then(async r => {
         if (estado !== 'PREPARANDO') { await r.encerrar(); throw new Error('Inicialização interrompida.'); }
         recurso = r; atual = r.coordenador; estado = 'ATIVO'; return atual;
     }).catch(async erro => {

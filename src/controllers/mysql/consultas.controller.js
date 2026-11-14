@@ -27,7 +27,8 @@ async function listarMinhasConsultas(req, res, next) {
         const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' },
             include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true } } } });
         res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: c.tarologo.nome,
-            ...(obterAtendimento() ? { protecaoAtendimento: true } : {}) })));
+            ...(obterAtendimento() ? { protecaoAtendimento: true } : {}),
+            mesaPersistente: !!require('../../services/mesa-astral/runtime').obterMesa() })));
     } catch (e) { next(e); }
 }
 

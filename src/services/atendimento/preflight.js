@@ -12,11 +12,15 @@ function modelosEsperados() {
         fields: m[2].split('\n').map(l => /^\s*(\w+)\s+(\w+)(\?|\[\])?(?:\s|$)/.exec(l)).filter(Boolean)
             .map(f => ({ name: f[1], type: f[2], isRequired: f[3] !== '?', isList: f[3] === '[]' })) }));
 }
-function verificarClient(prisma, Prisma) {
-    if (Prisma?.prismaVersion?.client !== '6.19.3' || normal(ler('prisma/schema.prisma')) !== normal(ler('prisma/atendimento.schema.prisma'))) {
+function verificarClient(prisma, Prisma, { mesa = false } = {}) {
+    const referencia = mesa ? 'prisma/candidatos/mesa-astral-v1/schema.prisma' : 'prisma/atendimento.schema.prisma';
+    if (Prisma?.prismaVersion?.client !== '6.19.3' || normal(ler('prisma/schema.prisma')) !== normal(ler(referencia))) {
         throw new Error('SCHEMA_CLIENT_NAO_PROMOVIDO');
     }
-    verificarModelos(prisma, Prisma);
+    if (mesa) {
+        require('../mesa-astral/preflight-candidato').verificarClientCandidato(Prisma);
+        for (const m of Prisma.dmmf.datamodel.models) if (!prisma[m.name[0].toLowerCase() + m.name.slice(1)]) throw new Error('CLIENT_INCOMPATIVEL');
+    } else verificarModelos(prisma, Prisma);
 }
 function verificarModelos(prisma, Prisma) {
     const modelos = Prisma?.dmmf?.datamodel?.models || [], esperados = modelosEsperados();
@@ -36,11 +40,19 @@ function verificarHistorico(lista, completo) {
     if (lista.length !== esperado.length || lista.some((m, i) => m.nome !== esperado[i] || !m.fim || m.revertida !== null ||
         Number(m.passos) !== 1 || !checksums(m.nome).includes(m.checksum))) throw new Error('HISTORICO_INCOMPATIVEL');
 }
-async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, inicioPolitica } = {}) {
+async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, inicioPolitica, mesa = false } = {}) {
     const [r] = await prisma.$queryRaw`SELECT DATABASE() AS banco,CURRENT_USER() AS conta,VERSION() AS versao,@@port AS porta,@@bind_address AS host,CURRENT_ROLE() AS papel`;
     if (r?.banco !== 'taromediunico_dev' || r.conta !== conta + '@127.0.0.1' || r.versao !== '8.4.13' || Number(r.porta) !== 3307 || r.host !== '127.0.0.1' || r.papel !== 'NONE') throw new Error('DESTINO_INCOMPATIVEL');
     const { estruturaEsperada, comparar, lerEstrutura } = require('../../../scripts/estrutura-inicial');
-    const estrutura = await lerEstrutura(prisma);
+    let estrutura = await lerEstrutura(prisma);
+    if (mesa) {
+        if (!completo) throw new Error('CONFIGURACAO_MESA_INCOMPATIVEL');
+        await require('../../db/estrutura-mesa').verificarEstrutura(prisma, { banco: 'taromediunico_dev' });
+        // As mesmas verificações financeiras continuam sobre as onze tabelas originais.
+        const novas = new Set(['mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
+        estrutura = Object.fromEntries(Object.entries(estrutura).map(([k,v]) => [k,
+            k === 'historico' ? v.slice(0,2) : v.filter(x => !novas.has((k === 'tabelas' ? x.nome : x.tabela).toLowerCase()))]));
+    }
     verificarHistorico(estrutura.historico, completo);
     const nomes = [...antigos, ...(completo ? NOVOS : []), '_prisma_migrations'].map(n => n.toLowerCase()).sort();
     if (JSON.stringify(estrutura.tabelas.map(t => t.nome.toLowerCase()).sort()) !== JSON.stringify(nomes) ||
@@ -74,10 +86,12 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         const [politicas] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM AtendimentoConsulta a JOIN Consulta c ON c.id=a.idConsulta WHERE a.politicaVersao<>'TEMPO_V1' OR c.criadoEm<${new Date(inicioPolitica)}`;
         if (Number(politicas?.quantidade) !== 0) throw new Error('MARCO_POLITICA_INCOMPATIVEL');
     }
-    return { banco: r.banco, migrations: estrutura.historico.length, tabelasAplicacao: nomes.length - 1, legadosAtivos: 0 };
+    return { banco: r.banco, migrations: mesa ? 3 : estrutura.historico.length, tabelasAplicacao: mesa ? 16 : nomes.length - 1, legadosAtivos: 0 };
 }
 // No modo inativo, não abrir a aplicação antiga sobre atendimentos protegidos.
 async function verificarInativo(prisma) {
+    const [mesa] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM information_schema.TABLES WHERE TABLE_SCHEMA='taromediunico_dev' AND TABLE_NAME='MesaAstral'`;
+    if (Number(mesa?.quantidade) !== 0) throw new Error('MESA_PERSISTENTE_EXIGE_PROTECAO_ATIVA');
     const [r] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM information_schema.TABLES WHERE TABLE_SCHEMA='taromediunico_dev' AND TABLE_NAME='AtendimentoConsulta'`;
     if (Number(r?.quantidade) !== 0) {
         const [a] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM AtendimentoConsulta`;

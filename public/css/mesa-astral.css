@@ -11,8 +11,11 @@
 .mesa-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
 .mesa-acoes .button { min-height: 42px; }
 .mesa-tapete { position: relative; isolation: isolate; padding: 1.6rem clamp(.6rem, 1.5vw, 1.4rem) 1.2rem; border: 1px solid #b798604f; border-radius: 1.3rem; background: radial-gradient(ellipse at 48% 18%, #59406366, transparent 60%), repeating-linear-gradient(112deg, #dcc5f003 0 1px, transparent 1px 4px), repeating-linear-gradient(24deg, #0301060c 0 1px, transparent 1px 3px), #23132f; box-shadow: inset 0 0 90px #090510aa, inset 0 2px 6px #e0c58812, 0 12px 30px #08040e35; }
-.mesa-tapete::before { content: ''; position: absolute; inset: 12% 3% 4%; background: url('/img/mesa-astral/altar-celestial.svg') center / contain no-repeat; opacity: .085; pointer-events: none; z-index: -1; }
-.mesa-tapete::after { content: ''; position: absolute; inset: 7px; border: 28px solid transparent; border-image: url('/img/mesa-astral/moldura-altar.svg') 28 / 28px; opacity: .65; pointer-events: none; z-index: -1; }
+.mesa-tapete::before { content: ''; position: absolute; inset: 12% 3% 4%; background: url('/img/mesa-astral/altar-celestial.svg') center / contain no-repeat; opacity: .14; pointer-events: none; z-index: -1; }
+.mesa-tapete::after { content: ''; position: absolute; inset: 7px; border: 28px solid transparent; border-image: url('/img/mesa-astral/moldura-altar.svg') 28 / 28px; opacity: .78; pointer-events: none; z-index: -1; }
+.mesa-historico { border-top: 1px solid #b798605e; margin-top: 1.2rem; padding-top: .8rem; }
+.mesa-historico article { padding-block: .6rem; }
+.mesa-historico-cartas { display: flex; flex-wrap: wrap; gap: .5rem; }
 .mesa-baralho::before { content: ''; position: absolute; inset: -14px -28px 12px; border-radius: 50%; background: radial-gradient(ellipse, #c8a56c1c, transparent 72%); border: 1px solid #ceb77d18; box-shadow: 0 0 28px #b08a5a0b; pointer-events: none; z-index: -1; }
 .mesa-baralho { width: 94px; margin: 0 auto 1.6rem; position: relative; color: #c7b592; text-align: center; font-size: .75rem; }
 .mesa-maco { display: grid; isolation: isolate; }
@@ -73,8 +76,8 @@
 }
 @media (max-width: 480px) {
     .mesa-tapete { padding-inline: .45rem; }
-    .mesa-tapete::before { inset: 20% 0 10%; opacity: .05; }
-    .mesa-tapete::after { inset: 4px; border-image-width: 18px; opacity: .4; }
+    .mesa-tapete::before { inset: 20% 0 10%; opacity: .08; }
+    .mesa-tapete::after { inset: 4px; border-image-width: 18px; opacity: .5; }
     .mesa-baralho::before { inset-inline: -18px; }
     .mesa-linha { min-width: 402px; gap: 12px; }
     .mesa-posicao p { font-size: .9rem; }

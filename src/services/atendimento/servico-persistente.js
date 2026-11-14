@@ -8,11 +8,11 @@ const { POLITICA } = require('./motor');
 const { hash, validarContrato, paraCheckpoint, salvar, gravarEvento, publico } = require('./persistencia');
 
 const incluir = { presencas: true, intervalos: { orderBy: { ordem: 'asc' } }, eventos: { orderBy: { sequencia: 'asc' } } };
-/** Preparação INATIVA. Não importa db/client, não cria PrismaClient nem registra rotas/timers.
- * Só injetar o client obtido pelo guardião, após migration, geração e autorização de ativação.
+/** Composição protegida. Não importa db/client, não cria PrismaClient nem registra rotas/timers.
+ * Injetar o client obtido pelo guardião após preflight e autorização de ativação.
  */
 function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, geracaoProcesso = randomUUID(), agora = Date.now,
-    validarExecucao = async () => {} } = {}) {
+    validarExecucao = async () => {}, aoEncerrarEmTransacao = async () => {} } = {}) {
     function conferir() {
         if (habilitado !== true) throw erroHttp(503, 'Proteção persistente ainda não ativada.');
         if (!prisma?.atendimentoConsulta || !prisma?.presencaAtendimento || !prisma?.intervaloAtendimento || !prisma?.eventoAtendimento ||
@@ -112,6 +112,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
             } else retorno = aplicar(metodos[tipo], ator, comando);
             const s = motor.snapshot();
             await salvar(tx, c, r, s, geracaoProcesso, ator);
+            if (s.estado === 'ENCERRADO') await aoEncerrarEmTransacao(tx, id);
             if (s.iniciadoEm !== null && c.status === 'AGENDADO') {
                 const a = await tx.consulta.updateMany({ where: { id, status: 'AGENDADO' }, data: { status: 'EM_ANDAMENTO' } });
                 if (a.count !== 1) throw erroHttp(409, 'Estado da consulta alterado.');
@@ -156,6 +157,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
                 const alterada = await tx.consulta.updateMany({ where: { id, status: c.status },
                     data: { status: r.iniciadoEm ? 'FINALIZADO' : 'CANCELADO' } });
                 if (alterada.count !== 1) throw erroHttp(409, 'Consulta alterada durante a liquidação.');
+                await aoEncerrarEmTransacao(tx, id);
                 return publico(await tx.atendimentoConsulta.findUnique({ where: { idConsulta: id } }));
             });
         } catch (erro) {
@@ -239,6 +241,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
                 motor.sair({ id: p.idUsuario, tipo: p.papel }, { sessaoId, sequencia: Number(p.sequencia) + 1 });
             }
             await salvar(tx, c, r, motor.snapshot(), geracaoProcesso);
+            if (motor.snapshot().estado === 'ENCERRADO') await aoEncerrarEmTransacao(tx, id);
         });
     }
     async function listarTrabalho(aposId = 0, limite = 50) {

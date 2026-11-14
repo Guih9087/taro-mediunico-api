@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process');
 const raiz = path.resolve(__dirname, '..');
 const pastaCandidato = path.join(raiz, 'prisma/candidatos/mesa-astral-v1');
 function montarSchema() {
-    return fs.readFileSync(path.join(raiz, 'prisma/schema.prisma'), 'utf8')
+    return fs.readFileSync(path.join(raiz, 'prisma/atendimento.schema.prisma'), 'utf8')
         .replace('model Usuario {', 'model Usuario {\n  operacoesMesaAstral OperacaoMesaAstral[]')
         .replace('model Consulta {', 'model Consulta {\n  mesaAstral MesaAstral?') + '\n' +
         fs.readFileSync(path.join(pastaCandidato, 'adicoes.prisma'), 'utf8');
@@ -18,7 +18,7 @@ function executarOffline(comando) {
         let schema = fs.readFileSync(path.join(pastaCandidato, 'schema.prisma'), 'utf8');
         if (schema.replace(/\r\n/g, '\n') !== montarSchema().replace(/\r\n/g, '\n')) throw new Error('Candidato diverge da base ativa e das adições.');
         const base = path.join(pasta, 'base.prisma'), destino = path.join(pasta, 'schema.prisma');
-        fs.writeFileSync(base, fs.readFileSync(path.join(raiz, 'prisma/schema.prisma')));
+        fs.writeFileSync(base, fs.readFileSync(path.join(raiz, 'prisma/atendimento.schema.prisma')));
         if (comando === 'generate') {
             const gerador = path.join(path.dirname(require.resolve('@prisma/client/package.json')), 'generator-build/index.js').replace(/\\/g, '/');
             schema = schema.replace('provider = "prisma-client-js"', `provider = ${JSON.stringify(`node "${gerador}"`)}\n  output = ${JSON.stringify(path.join(pasta, 'client').replace(/\\/g, '/'))}`);

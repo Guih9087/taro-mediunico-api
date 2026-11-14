@@ -60,7 +60,7 @@ function inicializarAplicacao() {
     inicializacao = (async () => {
         if (protecaoSolicitada) {
             await runtimeAtendimento.iniciarAtendimento({ prisma, Prisma: require('@prisma/client').Prisma,
-                aoFalhar: falhaCriticaAtendimento });
+                aoFalhar: falhaCriticaAtendimento, publicarMesa: (sala, evento, dados) => { io.to(sala).emit(evento, dados); } });
         } else if (usandoMySQL) {
             // A aplicação antiga também participa da exclusividade: não pode
             // continuar escrevendo enquanto outro processo migra/ativa a política.

@@ -12,6 +12,20 @@ router.use((req, res, next) => {
 });
 router.post('/', permitirPerfis('CLIENTE'), consultas.agendarConsulta);
 router.get('/minhas', consultas.listarMinhasConsultas);
+// Histórico não entra na sala, não registra presença e não inicia tempo faturável.
+for (const [rota, historico] of [['/:id/mesa', false], ['/:id/mesa/historico', true]]) router.get(rota, async (req, res, next) => {
+    try {
+        const mesa = require('../services/mesa-astral/runtime').obterMesa();
+        if (!mesa) return res.status(503).json({ mensagem: 'Mesa persistente indisponível.' });
+        const contexto = { token: req.headers.authorization.replace(/^Bearer\s+/i, '') };
+        const id = require('../utils/validacao').idPositivo(req.params.id);
+        res.set('Cache-Control', 'no-store');
+        res.json(historico ? await mesa.historico(contexto, id, { cursor: req.query.cursor }) : await mesa.obter(contexto, id));
+    } catch (e) {
+        if (e.codigo) return res.status(e.codigo === 'ACESSO_NEGADO' ? 403 : 409).json({ mensagem: e.message });
+        next(e);
+    }
+});
 router.get('/:id/atendimento', async (req, res, next) => {
     try {
         const protegido = require('../services/atendimento/runtime').obterAtendimento();

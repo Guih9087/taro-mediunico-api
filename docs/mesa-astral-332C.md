@@ -1,5 +1,7 @@
 # Etapa 3.3.2-C — validação MySQL e acesso visual
 
+Etapa posterior: [3.3.2-D — ativação persistente no dev](mesa-astral-332D.md). O texto abaixo conserva o estado histórico da validação isolada; a demonstração atual usa o servidor principal/MySQL conforme o relatório D.
+
 Execução em 14/11/2026, com autorização expressa para **somente** `taromediunico_mesa_validacao`, em `127.0.0.1:3307`. Não houve promoção do schema/client ativos nem ativação da mesa na aplicação principal. Nenhum push realizado.
 
 ## Preflight e escopo

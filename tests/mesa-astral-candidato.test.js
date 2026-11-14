@@ -4,15 +4,15 @@ const { montarSchema, executarOffline } = require('../scripts/mesa-astral-offlin
 const raiz = path.join(__dirname, '..'), ler = p => fs.readFileSync(path.join(raiz, p), 'utf8').replace(/\r\n/g, '\n');
 const caminho = 'prisma/candidatos/mesa-astral-v1/';
 const hash = p => createHash('sha256').update(fs.readFileSync(path.join(raiz, p))).digest('hex');
-test('Candidato separado: 16 modelos, onze originais sem mudanças em suas colunas e runtime sem ativação', () => {
-    const ativo = ler('prisma/schema.prisma'), candidato = ler(caminho + 'schema.prisma');
+test('Schema promovido: 16 modelos e onze originais sem mudanças em suas colunas', () => {
+    const ativo = ler('prisma/atendimento.schema.prisma'), candidato = ler(caminho + 'schema.prisma');
     assert.equal([...ativo.matchAll(/^model /gm)].length, 11);
+    assert.equal(ler('prisma/schema.prisma'), candidato);
     assert.equal([...candidato.matchAll(/^model /gm)].length, 16);
     assert.equal(candidato, montarSchema().replace(/\r\n/g, '\n'));
     assert.equal(candidato.replace('  operacoesMesaAstral OperacaoMesaAstral[]\n', '').replace('  mesaAstral MesaAstral?\n', '').split('// Cinco modelos novos;')[0].trim(), ativo.trim());
-    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', 'migration_lock.toml']);
-    for (const modulo of ['server.js', 'src/services/chat.service.js', 'src/services/mesa-astral/socket.js', 'src/services/atendimento/runtime.js'])
-        assert.doesNotMatch(ler(modulo), /mesa-astral\/(?:servico-persistente|socket-persistente|outbox)|mesa-astral-v1/);
+    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', 'migration_lock.toml']);
+    assert.equal(ler('prisma/migrations/20261114000000_mesa_astral_v1/migration.sql'), ler(caminho + 'migrations/20261114000000_mesa_astral_v1/migration.sql'));
 });
 test('Migration candidata altera somente as cinco entidades novas e preserva histórico com RESTRICT', () => {
     const sql = ler(caminho + 'migrations/20261114000000_mesa_astral_v1/migration.sql');

@@ -18,7 +18,7 @@ function validarLimpeza(url) { return destino(url, 'taro_migrate', 'taromediunic
 
 // Raízes exclusivas: UUID da execução e emails exatos, conferidos ausentes antes
 // da criação. Nunca apagar por prefixo/LIKE ou tocar dependências externas.
-async function limparProprios(db, emails, prefixo) {
+async function limparProprios(db, emails, prefixo, { mesa = false } = {}) {
     if (!/^e(?:27|331e1)-[a-f0-9-]{36}$/.test(prefixo) || !Array.isArray(emails) || !emails.length ||
         new Set(emails).size !== emails.length || emails.some(e => typeof e !== 'string' ||
             !e.startsWith(prefixo + '-') || !e.endsWith('@example.test'))) throw new Error('ESCOPO_RECUSADO');
@@ -64,6 +64,20 @@ async function limparProprios(db, emails, prefixo) {
             if (r.count !== rows.length) throw new Error('LIMPEZA_PARCIAL_RECUSADA');
         }
         const consultasEscopo = { idConsulta: { in: cids } };
+        if (mesa) {
+            const tiragens = await tx.tiragemAstral.findMany({ where: consultasEscopo });
+            const tids = tiragens.map(t => t.id);
+            const operacoesMesa = await tx.operacaoMesaAstral.findMany({ where: { OR: [consultasEscopo, { idAtor: { in: ids } }] } });
+            if (operacoesMesa.some(o => !pertence(o.idConsulta) || o.idAtor !== null && !ids.includes(o.idAtor))) throw new Error('MESA_EXTERNA_RECUSADA');
+            const mesas = await tx.mesaAstral.findMany({ where: consultasEscopo });
+            if (mesas.some(m => m.tiragemAtualId !== null && !tids.includes(m.tiragemAtualId))) throw new Error('TIRAGEM_EXTERNA_RECUSADA');
+            await tx.mesaAstral.updateMany({ where: consultasEscopo, data: { tiragemAtualId: null } });
+            await tx.posicaoMesaAstral.deleteMany({ where: { idTiragem: { in: tids } } });
+            await tx.cartaTiragemAstral.deleteMany({ where: { idTiragem: { in: tids } } });
+            await tx.operacaoMesaAstral.deleteMany({ where: consultasEscopo });
+            await tx.tiragemAstral.deleteMany({ where: { id: { in: tids } } });
+            await tx.mesaAstral.deleteMany({ where: consultasEscopo });
+        }
         await remover('eventoAtendimento', eventos, consultasEscopo);
         await remover('presencaAtendimento', presencas, consultasEscopo);
         await remover('intervaloAtendimento', intervalos, consultasEscopo);

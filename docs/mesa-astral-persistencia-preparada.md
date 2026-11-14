@@ -1,5 +1,7 @@
 # Mesa Astral — Altar Celestial e persistência preparada
 
+Estado posterior: [Etapa 3.3.2-D](mesa-astral-332D.md), persistência ativada e validada no dev autorizado. Este relatório descreve a preparação anterior.
+
 Etapa posterior: a [validação MySQL 3.3.2-C](mesa-astral-332C.md) foi executada exclusivamente no banco isolado autorizado. Este documento conserva o relato da preparação anterior; a aplicação principal continua sem promoção.
 
 Base: `c3891b9`. Esta entrega tem dois commits independentes. O visual está aplicado ao frontend; a camada durável é candidata e não está registrada no servidor. Nenhum banco de desenvolvimento, shadow ou validação foi acessado ou alterado. Não foram executados migrations, push, reset ou seed.

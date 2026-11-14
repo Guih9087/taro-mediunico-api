@@ -21,9 +21,10 @@ test('Migration preparada: quatro tabelas aditivas, sete FKs RESTRICT, dezesseis
     assert.equal(ler('prisma/migrations/migration_lock.toml').trim(), 'provider = "mysql"');
 });
 
-test('Schema promovido: onze modelos correspondem ao candidato e preservam as colunas das sete tabelas iniciais', () => {
-    assert.equal(modelos(ativo).length, 11); assert.equal(modelos(candidato).length, 11);
-    assert.equal(ativo.replace(/\r\n/g,'\n'),candidato.replace(/\r\n/g,'\n'));
+test('Schema promovido: dezesseis modelos preservam as colunas financeiras e das sete tabelas iniciais', () => {
+    assert.equal(modelos(ativo).length, 16); assert.equal(modelos(candidato).length, 11);
+    for (const m of modelos(candidato).filter(m => !['Usuario','Consulta'].includes(m[1])))
+        assert.equal(modelos(ativo).find(a => a[1] === m[1])[2].replace(/\r/g,''), m[2].replace(/\r/g,''));
     const inicial=ler('prisma/migrations/20261110000000_inicial/migration.sql');
     const tabelas=[...inicial.matchAll(/CREATE TABLE `(\w+)` \(([\s\S]*?)\n\)/g)];
     assert.equal(tabelas.length,7);
@@ -60,7 +61,7 @@ test('Schema/DDL: todas as colunas dos quatro modelos têm tipos e nulabilidade 
 
 test('Integração preparada permanece fora dos módulos ativos e SQL exemplo acompanha a migration', () => {
     for (const arquivo of ['server.js','src/controllers/mysql/consultas.controller.js','src/services/agendamento.service.js',
-        'src/services/carteira.service.js','src/services/chat.service.js']) assert.doesNotMatch(ler(arquivo), /servico-persistente|atendimento\.schema/);
+        'src/services/carteira.service.js']) assert.doesNotMatch(ler(arquivo), /servico-persistente|atendimento\.schema/);
     const limpar = s => s.replace(/^--[^\n]*\n/gm,'').replace(/\s/g,'');
     assert.equal(limpar(sql), limpar(ler('docs/propostas/atendimento-tempo-v1/migration.sql.example')));
     assert.doesNotMatch(sql, /jwt|senha|password|token/i);

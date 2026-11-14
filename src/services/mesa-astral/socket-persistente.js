@@ -1,5 +1,5 @@
 'use strict';
-// Composição candidata por injeção explícita; NÃO registrada no servidor ativo.
+// Transporte durável registrado somente após o bootstrap liberar a aplicação.
 function registrarMesaPersistente(socket, { servico, exigirPronto }) {
     if (!servico?.obter || !servico?.comandar || !servico?.historico || typeof exigirPronto !== 'function')
         throw new Error('Serviço persistente e barreira de prontidão obrigatórios.');
