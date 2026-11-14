@@ -1,5 +1,7 @@
 # Tarot de Marselha — catálogo e edição artística
 
+Direção artística oficial aprovada na Etapa 3.3.4-B: **[Vitral Celestial Ornamentado — Design System das cartas](cartas/design-system.md)**. Esse documento e seu manifesto especificam os dez modelos iniciais dos dois sistemas, incluindo os versos compartilhados. Trata-se de planejamento: a edição temporária descrita abaixo continua ativa e nenhuma URL histórica foi substituída.
+
 Sistema `tarot-marselha`, catálogo versão **1**, edição inicial `temporaria-v1`, artes versão **1**. As 78 representações são cartões tipográficos próprios, explicitamente temporários, com nome, numeração e categoria. Não são ilustrações históricas nem uma edição artística definitiva. Nenhuma imagem do Lenormand ou de edição comercial foi reutilizada.
 
 ## Convenções do catálogo
