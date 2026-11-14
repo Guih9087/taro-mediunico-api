@@ -36,7 +36,9 @@ async function agendar(prisma, idUsuario, body, chave) {
         }
         const consulta = await tx.consulta.create({ data: {
             idCliente: idUsuario, idTarologo: id, dataHora: inicio, fimPrevisto: fim,
-            duracaoMinutos: minutos, valorCentavos, valorMinutoCentavosAplicado: perfil.valorMinutoCentavos, status: 'AGENDADO'
+            duracaoMinutos: minutos, valorCentavos, valorMinutoCentavosAplicado: perfil.valorMinutoCentavos, status: 'AGENDADO',
+            // Mesmo relógio UTC em milissegundos usado pelo registro da política.
+            criadoEm: new Date(Date.now())
         } });
         await tx.movimentoCarteira.create({ data: {
             idUsuario, idConsulta: consulta.id, tipo: 'DEBITO_CONSULTA', valorCentavos: -valorCentavos,

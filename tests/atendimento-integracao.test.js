@@ -107,12 +107,13 @@ test('HTTP e Socket.IO reais com adaptador Prisma SIMULADO: atendimento protegid
                 assert.equal(a.f.ler().movimentoCarteira.filter(m => m.tipo === 'ESTORNO_CONSULTA').length, 1);
             } finally { novo.dispose(); }
         });
-        await t.test('Consulta legada não desvia para finalização financeira antiga; marcação da política participa do rollback do agendamento', async () => {
+        await t.test('Consulta legada não desvia para finalização financeira antiga; marcação da política participa do rollback do agendamento', async t => {
             a.f.adulterar(e => { e.consulta.push({ ...e.consulta[0], id: 8, status: 'AGENDADO' }); });
             assert.equal((await api('/consultas/8/atendimento', cToken)).status, 409);
             assert.equal((await api('/consultas/8/status', cToken, { status: 'CANCELADO', revisaoAtendimento: 0 })).status, 409);
             const { agendar } = require('../src/services/agendamento.service');
-            a.emAbsoluto(Date.now());
+            const agora = Date.now(); t.mock.method(Date, 'now', () => agora);
+            a.emAbsoluto(agora);
             const body = { idTarologo: 2, duracaoMinutos: 10, dataHora: new Date(Date.now() + 3600000).toISOString() };
             const antes = a.f.ler(); a.f.controle.falharEm = 'atendimentoConsulta.create';
             await assert.rejects(agendar(a.f.prisma, 1, body));

@@ -1,5 +1,7 @@
 # Etapa 3.3.2-D — Mesa Astral persistente no MySQL dev
 
+Atualização posterior: a [correção pontual de precisão no agendamento HTTP](agendamento-precisao-http.md) resolve a pendência temporal descrita neste relatório histórico. O preparador voltou a usar a API normal, sem o adaptador privado de datas.
+
 Execução local em 14/11/2026. Base Git limpa: `2b98247`. Destino exclusivo da ativação: `127.0.0.1:3307/taromediunico_dev`. O servidor principal usa o `.env` local e a proteção financeira existente. Não houve push.
 
 ## Preflight, backup e restauração
