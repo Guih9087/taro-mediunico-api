@@ -3,6 +3,16 @@ const { randomInt, randomUUID } = require('node:crypto');
 const { obterSistema } = require('./biblioteca');
 
 function recusar(codigo, mensagem) { throw Object.assign(new Error(mensagem), { codigo }); }
+function concluirTiragem(m) {
+    if (!['EMBARALHADA', 'DISTRIBUIDA'].includes(m.fase)) recusar('FASE_INVALIDA', 'Não há tiragem aberta.');
+    m.fase = 'ENCERRADA'; m.ordem = [];
+    m.cartas.forEach(c => { if (!c.revelada) delete c.id; });
+}
+function criarEstado(idConsulta, expiraEm = null) {
+    return { idConsulta, instancia: randomUUID(), revisao: 0, eventoId: randomUUID(),
+        acao: 'criar', fase: 'PREPARADA', sistema: null, metodo: null, tiragemId: null,
+        ordem: [], cartas: [], operacoes: new Map(), expiraEm };
+}
 function criarRepositorio({ agora = Date.now, ttlMs = 4 * 60 * 60 * 1000, limite = 1000 } = {}) {
     const mesas = new Map();
     function obter(idConsulta) {
@@ -10,9 +20,7 @@ function criarRepositorio({ agora = Date.now, ttlMs = 4 * 60 * 60 * 1000, limite
         for (const [id, mesa] of mesas) if (mesa.expiraEm <= instante) mesas.delete(id);
         if (!mesas.has(idConsulta)) {
             if (mesas.size >= limite) recusar('LIMITE', 'Limite temporário de mesas atingido.');
-            mesas.set(idConsulta, { idConsulta, instancia: randomUUID(), revisao: 0, eventoId: randomUUID(),
-                acao: 'criar', fase: 'PREPARADA', sistema: null, metodo: null, tiragemId: null,
-                ordem: [], cartas: [], operacoes: new Map(), expiraEm: instante + ttlMs });
+            mesas.set(idConsulta, criarEstado(idConsulta, instante + ttlMs));
         }
         return mesas.get(idConsulta);
     }
@@ -20,16 +28,16 @@ function criarRepositorio({ agora = Date.now, ttlMs = 4 * 60 * 60 * 1000, limite
 }
 
 // Projeção única para os dois perfis: nem mesmo o tarólogo recebe a ordem oculta.
-function projetar(m) {
-    const sistema = obterSistema(m.sistema), metodo = sistema?.metodos.find(x => x.id === m.metodo);
+function projetar(m, sistema = obterSistema(m.sistema)) {
+    const metodo = sistema?.metodos.find(x => x.id === m.metodo);
     return { idConsulta: m.idConsulta, instancia: m.instancia, revisao: m.revisao, eventoId: m.eventoId,
         acao: m.acao, fase: m.fase, sistema: m.sistema, metodo: m.metodo, tiragemId: m.tiragemId,
-        expiraEm: new Date(m.expiraEm).toISOString(),
+        expiraEm: m.expiraEm === null ? null : new Date(m.expiraEm).toISOString(),
         cartas: m.cartas.map((c, posicao) => ({ posicao, rotulo: metodo.posicoes[posicao], revelada: c.revelada,
             ...(c.revelada ? { carta: sistema.cartas.find(x => x.id === c.id) } : {}) })) };
 }
 
-function executar(m, usuario, consulta, comando) {
+function executar(m, usuario, consulta, comando, resolver = obterSistema) {
     if (usuario.tipo !== 'TAROLOGO' || usuario.id !== consulta.idTarologo || consulta.id !== m.idConsulta)
         recusar('PROIBIDO', 'Somente o tarólogo desta consulta controla a mesa.');
     if (consulta.status !== 'EM_ANDAMENTO') recusar('CONSULTA_INATIVA', 'A mesa requer uma consulta em andamento.');
@@ -42,14 +50,14 @@ function executar(m, usuario, consulta, comando) {
     const anterior = m.operacoes.get(comando.operacaoId);
     if (anterior) {
         if (anterior !== assinatura) recusar('OPERACAO_REUTILIZADA', 'Identificação de operação reutilizada.');
-        return { alterou: false, mesa: projetar(m) };
+        return { alterou: false, mesa: projetar(m, resolver(m.sistema)) };
     }
     if (comando.revisao !== m.revisao) recusar('REVISAO_DESATUALIZADA', 'A mesa mudou. Atualize antes de continuar.');
-    const sistema = obterSistema(m.sistema), metodo = sistema?.metodos.find(x => x.id === m.metodo);
+    const sistema = resolver(m.sistema), metodo = sistema?.metodos.find(x => x.id === m.metodo);
     switch (comando.acao) {
     case 'selecionar': {
         if (!['PREPARADA', 'ENCERRADA'].includes(m.fase)) recusar('FASE_INVALIDA', 'Encerre a tiragem antes de trocar o método.');
-        const escolhido = obterSistema(comando.sistema);
+        const escolhido = resolver(comando.sistema);
         if (!escolhido || !escolhido.metodos.some(x => x.id === comando.metodo)) recusar('SISTEMA_INVALIDO', 'Sistema ou método não permitido.');
         m.sistema = escolhido.id; m.metodo = comando.metodo; m.fase = 'PREPARADA';
         m.cartas = []; m.ordem = []; m.tiragemId = null;
@@ -73,15 +81,12 @@ function executar(m, usuario, consulta, comando) {
             recusar('FASE_INVALIDA', 'Esta carta não pode ser revelada.');
         m.cartas[comando.posicao].revelada = true; break;
     case 'encerrar':
-        if (!['EMBARALHADA', 'DISTRIBUIDA'].includes(m.fase)) recusar('FASE_INVALIDA', 'Não há tiragem aberta.');
-        m.fase = 'ENCERRADA'; m.ordem = [];
-        // Apaga identidades que não foram reveladas, inclusive na memória privada.
-        m.cartas.forEach(c => { if (!c.revelada) delete c.id; }); break;
+        concluirTiragem(m); break;
     default: recusar('COMANDO_INVALIDO', 'Ação desconhecida.');
     }
     m.revisao++; m.acao = comando.acao; m.eventoId = randomUUID();
     m.operacoes.set(comando.operacaoId, assinatura);
     if (m.operacoes.size > 128) m.operacoes.delete(m.operacoes.keys().next().value);
-    return { alterou: true, mesa: projetar(m) };
+    return { alterou: true, mesa: projetar(m, resolver(m.sistema)) };
 }
-module.exports = { criarRepositorio, projetar, executar };
+module.exports = { criarEstado, criarRepositorio, projetar, executar, concluirTiragem };

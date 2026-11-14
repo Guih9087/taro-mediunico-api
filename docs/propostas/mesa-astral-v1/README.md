@@ -1,6 +1,8 @@
-# Proposta de persistência da Mesa Astral — aguarda aprovação
+# Proposta de persistência da Mesa Astral — implementação candidata preparada
 
-Esta proposta não aplica DDL, migrations ou alterações no Prisma. A versão 3.3.2-A permanece restrita à memória em processo local, com MySQL bloqueado por configuração.
+O desenho abaixo foi materializado em um candidato isolado, sem aplicação de DDL ou ativação. O runtime permanece restrito à memória local, com MySQL bloqueado por configuração. O schema e o Prisma Client ativos continuam com onze modelos.
+
+Implementação e procedimento: [relatório da preparação](../../mesa-astral-persistencia-preparada.md). Schema completo, adições e migration versionada ficam em `prisma/candidatos/mesa-astral-v1/`, fora da cadeia ativa de deploy. A proposta foi detalhada em cinco entidades: cartas ordenadas e posições são tabelas próprias para impor as unicidades e FKs previstas abaixo.
 
 ## Dados propostos
 

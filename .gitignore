@@ -54,6 +54,7 @@ dumps/
 *.sql
 !scripts/mysql-databases.sql
 !prisma/migrations/**/migration.sql
+!prisma/candidatos/mesa-astral-v1/migrations/**/migration.sql
 
 # Arquivos locais do Windows e editores
 .DS_Store
