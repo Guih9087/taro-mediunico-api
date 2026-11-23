@@ -29,6 +29,11 @@ test('Biblioteca: 36 identidades e imagens locais únicas; método e regras pert
     assert.equal(s.regras.invertidas, false); assert.equal(Object.isFrozen(s.cartas), true);
     const fs = require('node:fs'), path = require('node:path');
     for (const imagem of [s.verso, ...s.cartas.map(c => c.imagem)]) {
+        const web = fs.readFileSync(path.join(__dirname, '../public', imagem));
+        assert.deepEqual(require('../scripts/cartas/arquivos.cjs').dimensoesVitral(web, '.webp', true), [800,1200]);
+    }
+    const antiga = require('../src/services/mesa-astral/biblioteca').lenormandAnterior;
+    for (const imagem of [antiga.verso, ...antiga.cartas.map(c => c.imagem)]) {
         const svg = fs.readFileSync(path.join(__dirname, '../public', imagem), 'utf8');
         assert.match(svg, /<svg/); assert.doesNotMatch(svg, /<script|\bon\w+=|(?:href|src)=["']https?:/i);
     }

@@ -33,7 +33,9 @@ function main(args){
         base=JSON.parse(g.stdout);
     }
     const r=validar(m,{raiz,base});
-    console.log(JSON.stringify({...r,baseline:base?'HEAD':'Manifesto novo: sem baseline em HEAD',totais:{total:m.artes.length,lenormand:m.artes.filter(a=>a.sistema==='petit-lenormand').length,marselha:m.artes.filter(a=>a.sistema==='tarot-marselha').length},progresso:m.artes.reduce((c,a)=>(c[a.estado]=(c[a.estado]||0)+1,c),{})},null,2));
+    const importacao = arquivo === 'docs/cartas/colecao-v1.json'
+        ? require('./importacao.cjs').validarImportacao(lerManifesto('docs/cartas/importacao-vitral-v1.json'), raiz) : undefined;
+    console.log(JSON.stringify({...r,importacao,baseline:base?'HEAD':'Manifesto novo: sem baseline em HEAD',totais:{total:m.artes.length,lenormand:m.artes.filter(a=>a.sistema==='petit-lenormand').length,marselha:m.artes.filter(a=>a.sistema==='tarot-marselha').length},progresso:m.artes.reduce((c,a)=>(c[a.estado]=(c[a.estado]||0)+1,c),{})},null,2));
     if(!r.ok)process.exitCode=1;
 }
 if(require.main===module)try{main(process.argv.slice(2));}catch(e){console.error(`Pipeline de cartas: ${e.message}`);process.exitCode=1;}

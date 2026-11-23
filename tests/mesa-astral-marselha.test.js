@@ -33,7 +33,7 @@ test('Marselha: 78 identidades imutáveis, 22 maiores e 14 cartas por naipe; reg
     assert.ok(Object.isFrozen(require('../src/services/mesa-astral/biblioteca').obterSistema(sistema).cartas[0]));
 });
 test('Marselha: 79 SVGs locais próprios, versionados, temporários e sem conteúdo ativo ou recursos externos',()=>{
-    const c=cat();for(const carta of c.cartas){
+    const c=selecionarCatalogo(sistema,'temporaria-v1');for(const carta of c.cartas){
         assert.equal(carta.referenciaVisual.edicao,c.edicao);assert.equal(carta.referenciaVisual.versao,c.versaoArtes);
         assert.ok(carta.imagem.startsWith('/img/mesa-astral/tarot-marselha/temporaria-v1/'));
         const svg=fs.readFileSync(path.join(__dirname,'../public',carta.imagem),'utf8');
@@ -71,12 +71,49 @@ test('Marselha: sistemas, métodos, edições e regras incompatíveis são recus
 });
 test('Troca entre sistemas e futura edição visual preservam snapshots, sorteios e histórico anterior',async()=>{
     const a=ambiente();await a.obter();await a.agir('selecionar',{sistema:'petit-lenormand',metodo:'linha-tres'});await a.agir('embaralhar');await a.agir('distribuir');await a.agir('revelar',{posicao:0});await a.agir('encerrar');
-    const len=structuredClone(a.f.ler());await a.agir('selecionar',{sistema,metodo:'marselha-linha-cinco'});await a.agir('embaralhar');await a.agir('distribuir');await a.agir('revelar',{posicao:0});await a.agir('encerrar');
+    const len=structuredClone(a.f.ler());await a.agir('selecionar',{sistema,metodo:'marselha-linha-cinco',edicao:'temporaria-v1'});await a.agir('embaralhar');await a.agir('distribuir');await a.agir('revelar',{posicao:0});await a.agir('encerrar');
     const antes=await a.s.historico({token:'cliente'},7),sorteio=structuredClone(a.f.ler());
-    a.reiniciar({catalogoAtual(id){const c=selecionarCatalogo(id);if(id===sistema){c.edicao='edicao-autoral-v2';c.versaoArtes='2';c.arteTemporaria=false;c.cartas.forEach(k=>{k.imagem=k.imagem.replace('temporaria-v1','edicao-autoral-v2');k.referenciaVisual={edicao:c.edicao,versao:'2',temporaria:false};});}return c;}});
+    a.reiniciar();
     assert.deepEqual(await a.s.historico({token:'cliente'},7),antes);
-    await a.agir('selecionar',{sistema,metodo:'marselha-carta-unica',edicao:'edicao-autoral-v2'});await a.agir('embaralhar');
+    const salva=antes.tiragens.find(t=>t.sistema===sistema);
+    assert.equal(salva.arteTemporaria,true);
+    assert.match(salva.cartas[0].carta.imagem,/temporaria-v1/);
+    await a.agir('selecionar',{sistema,metodo:'marselha-carta-unica'});await a.agir('embaralhar');
+    assert.equal(a.mesa.edicao,'vitral-celestial-v1');
     const fim=a.f.ler();assert.deepEqual(fim.tiragemAstral.slice(0,2),sorteio.tiragemAstral);assert.deepEqual(fim.cartaTiragemAstral.slice(0,114),sorteio.cartaTiragemAstral);assert.deepEqual(fim.operacaoMesaAstral.slice(0,5),len.operacaoMesaAstral);
+});
+test('Nove de Paus: duas tiragens revelam a revisão gravada no respectivo snapshot', async () => {
+    const a = ambiente(), id = 'marselha-paus-09';
+    const base = '/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/' + id;
+    a.reiniciar({ catalogoAtual(sistemaId) {
+        const c = selecionarCatalogo(sistemaId);
+        if (c.id === sistema) c.cartas.find(k => k.id === id).imagem = base + '.webp';
+        return c;
+    } });
+    await a.obter();
+    const esperadas = new Map();
+    for (const sufixo of ['.webp','-r02.webp']) {
+        await a.agir('selecionar', {sistema, metodo:'marselha-carta-unica'});
+        await a.agir('embaralhar');
+        const tiragem = a.mesa.tiragemId;
+        a.f.adulterar(db => {
+            const cartas = db.cartaTiragemAstral.filter(k => k.idTiragem === tiragem);
+            const primeira = cartas.find(k => k.ordem === 0), nove = cartas.find(k => k.cartaId === id);
+            [primeira.ordem, nove.ordem] = [nove.ordem, primeira.ordem];
+        });
+        // Recupera a tiragem salva sob o catálogo atualmente publicado antes de revelar.
+        a.reiniciar();
+        await a.agir('distribuir');
+        assert.equal(a.mesa.cartas[0].carta, undefined);
+        await a.agir('revelar', {posicao:0});
+        assert.equal(a.mesa.cartas[0].carta.id, id);
+        assert.equal(a.mesa.cartas[0].carta.imagem, base + sufixo);
+        esperadas.set(tiragem, base + sufixo);
+        await a.agir('encerrar');
+    }
+    const {tiragens} = await a.s.historico({token:'cliente'},7);
+    assert.equal(tiragens.length, 2);
+    for (const t of tiragens) assert.equal(t.cartas[0].carta.imagem, esperadas.get(t.id));
 });
 test('Títulos de ampliação preservam a numeração própria e o Lenormand',async()=>{
     const {tituloCarta}=await import('../public/js/celestial/mesa-astral.mjs');assert.equal(tituloCarta(cat().cartas[0]),'O Louco · Le Mat');

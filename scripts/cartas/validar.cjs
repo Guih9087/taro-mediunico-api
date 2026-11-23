@@ -32,12 +32,12 @@ function validar(m,{raiz=path.resolve(__dirname,'../..'),base=null}={}) {
                 exigir(v.id===`r${String(revIds.size).padStart(3,'0')}`,'Revisões devem ser sequenciais e imutáveis');
                 exigir(data(v.criadoEm)&&texto(v.autor),'Revisão sem autor/data');caminho(v.mestre);
                 exigir(v.mestre.startsWith(path.posix.dirname(a.mestrePlanejado)+`/revisoes/${v.id}/`),'Mestre deve ficar no diretório da revisão');
-                notas.push({assetId:a.assetId,revisao:v.id,...verificarArquivo(raiz,v.mestre,v.sha256)});
+                notas.push({assetId:a.assetId,revisao:v.id,...verificarArquivo(raiz,v.mestre,v.sha256,{perfil:v.perfil})});
                 if(v.aprovacao){exigir(texto(v.aprovacao.responsavel)&&data(v.aprovacao.em)&&v.aprovacao.sha256===v.sha256,'Aprovação explícita deve identificar responsável, data e hash do mestre');
                     exigir(v.direitos&&['autor','origem','licenca'].every(k=>texto(v.direitos[k])),'Aprovação sem registro de autoria/origem/licença');}
                 if(v.exportacao){const x=v.exportacao;caminho(x.arquivo);exigir(v.aprovacao,'Exportação sem aprovação visual');
                     exigir(x.arquivo.startsWith(path.posix.dirname(a.exportacaoPlanejada)+`/revisoes/${v.id}/`),'Exportação fora da revisão');
-                    const ver=verificarArquivo(raiz,x.arquivo,x.sha256,{exportacao:true});exigir(igual(ver.dimensoes,[x.largura,x.altura]),'Dimensões declaradas não conferem');notas.push({assetId:a.assetId,...ver});}
+                    const ver=verificarArquivo(raiz,x.arquivo,x.sha256,{exportacao:true,perfil:v.perfil});exigir(igual(ver.dimensoes,[x.largura,x.altura]),'Dimensões declaradas não conferem');notas.push({assetId:a.assetId,...ver});}
             }
             if(a.estado==='planned')exigir(a.revisoes.length===0&&a.revisaoAtual===null&&a.aprovacao==='pending','Arte planejada não pode ter produção/aprovação registrada');
             else{
@@ -50,7 +50,7 @@ function validar(m,{raiz=path.resolve(__dirname,'../..'),base=null}={}) {
             if(base){const anterior=base.artes?.find(r=>r.assetId===a.assetId);
                 exigir(base.edicao===m.edicao,'Baseline pertence a outra edição');
                 for(const v of anterior?.revisoes||[]) {const nova=a.revisoes.find(r=>r.id===v.id);exigir(nova,'Revisão histórica removida');
-                    for(const k of ['id','mestre','sha256','autor','criadoEm'])exigir(igual(v[k],nova[k]),`Revisão histórica sobrescrita: ${a.assetId}/${v.id}/${k}`);
+                    for(const k of ['id','mestre','sha256','perfil','autor','criadoEm'])exigir(igual(v[k],nova[k]),`Revisão histórica sobrescrita: ${a.assetId}/${v.id}/${k}`);
                     if(v.aprovacao)exigir(igual(v.aprovacao,nova.aprovacao)&&igual(v.direitos,nova.direitos),'Aprovação histórica modificada');
                     if(v.exportacao)exigir(igual(v.exportacao,nova.exportacao),'Exportação histórica modificada');}
                 if(anterior?.estado==='integrated')exigir(igual(anterior,a),'Edição integrada é imutável; crie v2');

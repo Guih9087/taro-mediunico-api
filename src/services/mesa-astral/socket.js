@@ -1,5 +1,6 @@
 'use strict';
 const { sistemas } = require('./biblioteca');
+const { catalogoPublico } = require('./persistencia');
 const { criarRepositorio, projetar, executar } = require('./motor');
 
 function habilitada(env = process.env) {
@@ -30,7 +31,7 @@ function criarMesaSocket(io) {
                     return executar(repositorio.obter(consulta.id), usuario, consulta, dados);
                 });
                 if (resultado.alterou) io.to(`consulta_${resultado.mesa.idConsulta}`).emit('mesa_atualizada', resultado.mesa);
-                responder({ ok: true, mesa: resultado.mesa, ...(evento === 'mesa_obter' ? { sistemas } : {}) });
+                responder({ ok: true, mesa: resultado.mesa, ...(evento === 'mesa_obter' ? { sistemas: sistemas.map(catalogoPublico) } : {}) });
             } catch (e) {
                 responder({ ok: false, codigo: e.codigo || 'ACESSO_NEGADO', mensagem: e.codigo ? e.message : 'Mesa indisponível para esta consulta.' });
             } finally { processando = false; }

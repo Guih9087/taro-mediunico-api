@@ -105,7 +105,7 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
                 const posicoes = await tx.posicaoMesaAstral.findMany({ where: { idTiragem: t.id }, orderBy: { posicao: 'asc' } });
                 p.validarTiragem(t, ordem, posicoes);
                 tiragens.push({ id: t.id, sistema: t.sistemaId, edicao: t.edicaoId, versaoCatalogo: t.catalogoVersao,
-                    versaoArtes: t.artesVersao, metodo: t.metodoId, fase: t.fase, statusConsulta: c.status, somenteLeitura: true,
+                    versaoArtes: t.artesVersao, arteTemporaria: t.catalogo.arteTemporaria === true, metodo: t.metodoId, fase: t.fase, statusConsulta: c.status, somenteLeitura: true,
                     metodoDetalhes: require('./biblioteca').descreverMetodo(t.catalogo.metodos.find(m => m.id === t.metodoId)),
                     criadaEm: t.criadaEm.toISOString(), encerradaEm: t.encerradaEm?.toISOString() || null,
                     cartas: posicoes.map(k => ({ posicao: k.posicao, rotulo: k.rotulo, revelada: k.revelada,

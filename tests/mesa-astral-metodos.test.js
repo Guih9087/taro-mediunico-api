@@ -18,7 +18,7 @@ function ambiente(catalogoAtual=selecionarCatalogo){
     return {f,ctx,criar,obter,cmd,agir,get s(){return s;},get mesa(){return mesa;},reiniciar(op){s=criar(op);}};
 }
 test('Catálogo 2 declara quatro métodos versionados; linha de três conserva posições, nome e descrição',()=>{
-    const c=selecionarCatalogo('petit-lenormand');assert.equal(c.versao,2);assert.equal(c.edicao,'svg-inicial');assert.equal(c.versaoArtes,'1');
+    const c=selecionarCatalogo('petit-lenormand','svg-inicial');assert.equal(c.versao,2);assert.equal(c.edicao,'svg-inicial');assert.equal(c.versaoArtes,'1');
     assert.deepEqual(c.metodos.map(m=>[m.id,m.quantidade,m.versao]),[['linha-tres',3,1],['carta-unica',1,1],['linha-cinco',5,1],['quadro-nove',9,1]]);
     const anterior=catalogoLegado();for(const [k,v]of Object.entries(anterior.metodos[0]))assert.deepEqual(c.metodos[0][k],v);
     assert.deepEqual(c.cartas,anterior.cartas);assert.equal(c.verso,anterior.verso);
@@ -49,6 +49,11 @@ test('Histórico de catálogo 1 permanece byte a byte; opções atuais permitem 
     a.reiniciar({catalogoAtual:selecionarCatalogo});const rec=await a.s.obter(a.ctx,7);
     assert.equal(rec.sistemas[0].versao,1);assert.equal(rec.sistemas[0].metodos.length,1);assert.equal(rec.sistemasDisponiveis[0].metodos.length,4);
     assert.equal(rec.mesa.metodoDetalhes.versao,undefined);
+    const salva = (await a.s.historico({token:'cliente'},7)).tiragens[0];
+    assert.equal(salva.edicao,'svg-inicial');
+    assert.match(salva.cartas[1].carta.imagem,/^\/img\/mesa-astral\/lenormand-\d+\.svg$/);
+    assert.equal(salva.cartas[0].carta,undefined);
+    assert.equal(rec.sistemasDisponiveis[0].edicao,'vitral-celestial-v1');
     await a.agir('selecionar',{sistema:'petit-lenormand',metodo:'quadro-nove'});await a.agir('embaralhar');
     assert.equal(json(a.f.ler().tiragemAstral[0]),original);
     assert.equal(json(a.f.ler().cartaTiragemAstral.slice(0,36)),cartas);

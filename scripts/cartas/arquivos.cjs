@@ -39,15 +39,24 @@ function dimensoes(b,ext) {
     }
     return null;
 }
-function verificarArquivo(raiz,p,hash,{exportacao=false}={}) {
+function dimensoesVitral(b, ext, exportacao) {
+    const d = dimensoes(b, ext);
+    const [w,h] = exportacao ? [800,1200] : [1024,1536];
+    if (ext !== (exportacao ? '.webp' : '.png') || d?.[0] !== w || d[1] !== h)
+        throw Error(`Perfil Vitral 2:3 exige ${w}×${h} em ${exportacao ? 'WebP' : 'PNG'}`);
+    return d;
+}
+function verificarArquivo(raiz,p,hash,{exportacao=false,perfil}={}) {
     const f=seguro(raiz,p);if(!fs.existsSync(f)||!fs.statSync(f).isFile())throw Error(`Arquivo obrigatório ausente: ${p}`);
     const ext=path.extname(p);if(!(exportacao?['.svg','.png','.webp']:['.svg','.png','.webp','.psd','.kra']).includes(ext))throw Error(`Formato não permitido: ${p}`);
     if(fs.statSync(f).size>100*1024*1024)throw Error(`Arquivo acima de 100 MiB: ${p}`);
     const b=fs.readFileSync(f);if(!/^[a-f0-9]{64}$/.test(hash||'')||sha(b)!==hash)throw Error(`SHA-256 divergente: ${p}`);
+    if(perfil==='vitral-2x3')return {dimensoes:dimensoesVitral(b,ext,exportacao),nota:'Dimensões por metadados.'};
+    if(perfil!==undefined)throw Error('Perfil dimensional desconhecido');
     const d=dimensoes(b,ext);
     if(d&&(!d.every(n=>Number.isFinite(n)&&n>0)||Math.abs(d[0]/d[1]-160/248)>1e-6))throw Error(`Proporção inválida: ${p}`);
     if(exportacao&&(!d||d[0]<800||d[1]<1240))throw Error(`Exportação inferior a 800×1240: ${p}`);
     if(!exportacao&&['.png','.webp'].includes(ext)&&(d[0]<1600||d[1]<2480))throw Error(`Mestre raster inferior a 1600×2480: ${p}`);
     return {dimensoes:d,nota:d?'Dimensões por metadados; sem decodificação completa.':'Dimensões não verificadas neste formato mestre.'};
 }
-module.exports={sha,relativo,seguro,dimensoes,verificarArquivo};
+module.exports={sha,relativo,seguro,dimensoes,dimensoesVitral,verificarArquivo};

@@ -13,7 +13,7 @@ function sanearSnapshot(d) {
         if (!c.revelada) { exigir(c.carta === undefined); return { posicao: i, rotulo: c.rotulo, revelada: false }; }
         exigir(c.carta && typeof c.carta.id === 'string' && typeof c.carta.nome === 'string' &&
             typeof c.carta.alternativa === 'string' && require('./catalogos').metadadosCartaValidos(c.carta,d.sistema) &&
-            /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(c.carta.imagem));
+            require('./catalogos').imagemLocal(c.carta.imagem));
         return { posicao: i, rotulo: c.rotulo, revelada: true, carta: cartaPublica(c.carta) };
     });
     if (d.metodoDetalhes !== undefined) exigir(require('./catalogos').metodoValido(d.metodoDetalhes,d.sistema === 'tarot-marselha' ? 78 : 36,d.sistema) && d.metodoDetalhes.id === d.metodo &&

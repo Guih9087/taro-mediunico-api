@@ -34,7 +34,21 @@ function congelar(obj) {
     Object.values(obj).forEach(v => { if (v && typeof v === 'object') congelar(v); });
     return Object.freeze(obj);
 }
-const sistemas = congelar([lenormand, require('./tarot-marselha')]);
+const edicao = 'vitral-celestial-v1';
+const pasta = `/img/mesa-astral/petit-lenormand/${edicao}/otimizadas`;
+congelar(lenormand);
+const vitral = { ...lenormand, edicao, versaoArtes: '1', arteTemporaria: false,
+    descricao: '36 cartas do Petit Lenormand na edição Vitral Celestial.',
+    verso: `${pasta}/verso.webp`,
+    cartas: lenormand.cartas.map(c => ({ ...c, imagem: `${pasta}/${c.id}.webp` })) };
+const marselhaAnterior = congelar(require('./tarot-marselha'));
+const pastaMarselha = `/img/mesa-astral/tarot-marselha/${edicao}/otimizadas`;
+const marselha = { ...marselhaAnterior, edicao, arteTemporaria: false,
+    descricao: '78 arcanos na edição Vitral Celestial.', verso: `${pastaMarselha}/verso.webp`,
+    cartas: marselhaAnterior.cartas.map(c => ({ ...c, imagem: `${pastaMarselha}/${c.id}${c.id === 'marselha-paus-09' ? '-r02' : ''}.webp`,
+        alternativa: c.alternativa.replace(' · representação temporária', ''),
+        referenciaVisual: { edicao, versao: '1', temporaria: false } })) };
+const sistemas = congelar([vitral, marselha]);
 function obterSistema(id) { return sistemas.find(s => s.id === id); }
 function descreverMetodo(m) {
     if (!m) return undefined;
@@ -44,4 +58,4 @@ function descreverMetodo(m) {
         ...(m.regras === undefined ? {} : { regras: { repeticaoNaTiragem: m.regras.repeticaoNaTiragem,
             invertidas: m.regras.invertidas, revelacao: m.regras.revelacao, ordem: m.regras.ordem, interpretacao: m.regras.interpretacao } }) };
 }
-module.exports = { sistemas, obterSistema, descreverMetodo };
+module.exports = { lenormandAnterior: lenormand, sistemas, obterSistema, descreverMetodo };

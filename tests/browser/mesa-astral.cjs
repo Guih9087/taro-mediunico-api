@@ -6,6 +6,18 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 const paginas = [], erros = [], passos = [], medidas = [];
 let edge, app;
 async function main() {
+    // Fixture exclusiva deste processo: mantém o embaralhamento e coloca o Nove no topo da carta única.
+    const motor = require('../../src/services/mesa-astral/motor');
+    const executar = motor.executar;
+    require('node:test').mock.method(motor, 'executar', (mesa, ...args) => {
+        const resultado = executar(mesa, ...args);
+        if (resultado.alterou && mesa.fase === 'EMBARALHADA' && mesa.metodo === 'marselha-carta-unica') {
+            const i = mesa.ordem.indexOf('marselha-paus-09');
+            assert.ok(i >= 0);
+            [mesa.ordem[0], mesa.ordem[i]] = [mesa.ordem[i], mesa.ordem[0]];
+        }
+        return resultado;
+    });
     app = require('../../scripts/executar-mesa-astral-isolada').prepararMesaLocal();
     await app.inicializarAplicacao();
     await new Promise(r => app.server.listen(0, '127.0.0.1', r));
@@ -103,10 +115,13 @@ async function main() {
     for(const p of[cliente,prof])await p.avaliar(`window.__congelarEmbaralho=false;window.__embaralhamentos.forEach(a=>a.play())`);
     await pausa(1200); await prof.clicar('distribuir');
     for (const p of [cliente, prof]) await p.esperar('document.querySelector(".mesa-fase").textContent==="Leitura em curso"');
-    assert.equal(await cliente.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.getAttribute("src").endsWith("verso.svg"))'), true);
+    assert.equal(await cliente.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.getAttribute("src").endsWith("/vitral-celestial-v1/otimizadas/verso.webp"))'), true);
     for (const p of [cliente, prof]) {
         await p.esperar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).length===3`);
         assert.equal(await p.avaliar(`(()=>{const origem=document.querySelector('.mesa-maco-topo').getBoundingClientRect();return document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).every((a,i)=>{const q=a.effect.getKeyframes(), inicio=new DOMMatrix(q[0].transform),fim=new DOMMatrix(q[q.length-1].transform),destino=document.querySelectorAll('.mesa-carta')[Number(a.id.at(-1))].getBoundingClientRect();return Math.abs(inicio.m41-origem.left)<1&&Math.abs(inicio.m42-origem.top)<1&&Math.abs(fim.m41-destino.left)<1&&Math.abs(fim.m42-destino.top)<1;});})()`), true, 'Distribuição deve partir do maço real e chegar às três posições');
+    }
+    for (const p of [cliente, prof]) {
+        assert.equal(await p.avaliar("performance.getEntriesByType('resource').some(r=>/lenormand-[0-9]+[.](webp|svg)/.test(r.name))"), false);
     }
     await cliente.avaliar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-')).forEach(a=>{a.pause();a.currentTime=330;})`);
     await cliente.foto('distribuicao.png');
@@ -187,11 +202,13 @@ async function main() {
         for(const p of[cliente,prof])await p.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}`);
         for(const p of[cliente,prof]){
             assert.equal(await p.avaliar('document.querySelector(".mesa-baralho span").textContent'),sistema==='tarot-marselha'?'78 cartas':'36 cartas');
-            if(sistema==='tarot-marselha')assert.equal(await p.avaliar('document.querySelector(".mesa-cabecalho").textContent.includes("arte temporária")'),true);
+            if(sistema==='tarot-marselha')assert.equal(await p.avaliar('document.querySelector(".mesa-cabecalho").textContent.includes("arte temporária")'),false);
         }
-        await prof.clicar('embaralhar');await pausa(1200);await prof.clicar('distribuir');
+        await prof.clicar('embaralhar');await pausa(1200);
+        for (const p of [cliente,prof]) await p.avaliar('window.__animacoesMesa.length=0');
+        await prof.clicar('distribuir');
         for(const p of[cliente,prof]){
-            await p.esperar(`document.getAnimations().filter(a=>a.id.startsWith('mesa-distribuir-')).length===${quantidade}`);
+            await p.esperar(`window.__animacoesMesa.filter(a=>a.id.startsWith('mesa-distribuir-')).length===${quantidade}`);
             assert.equal(await p.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),0);
         }
         await pausa(1800);const centro=Math.floor(quantidade/2);
@@ -200,8 +217,8 @@ async function main() {
         assert.equal(await cliente.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),1);
         const revelada=await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt');
         if(sistema==='tarot-marselha'){
-            assert.match(revelada,/representação temporária/);
-            assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").getAttribute("src").startsWith("/img/mesa-astral/tarot-marselha/temporaria-v1/")'),true);
+            assert.doesNotMatch(revelada,/representação temporária/);
+            assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").getAttribute("src").startsWith("/img/mesa-astral/tarot-marselha/vitral-celestial-v1/")'),true);
             for(const p of[cliente,prof])assert.equal(await p.avaliar('window.__animacoesMesa.some(a=>a.id.startsWith("mesa-virar-"))'),true);
         }
         assert.equal(await prof.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
@@ -223,6 +240,39 @@ async function main() {
         }
         await cliente.call('Page.reload');await cliente.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}&&document.querySelectorAll('.mesa-revelada').length===1`);
         assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
+        if (sistema === 'tarot-marselha') {
+            await prof.call('Page.reload');
+            for (const p of [cliente,prof]) {
+                await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
+                await p.avaliar('document.querySelector(".mesa-revelada").click()');
+                await p.esperar('!!document.querySelector(".mesa-ampliada[open]")');
+                assert.equal(await p.avaliar('document.querySelector(".mesa-ampliada img").alt'),revelada);
+                assert.equal(await p.avaliar('document.querySelector(".mesa-ampliada .mesa-legenda")===null'),true);
+                if (metodo === 'marselha-carta-unica') {
+                    await p.esperar('document.querySelector(".mesa-ampliada img")?.naturalWidth===800');
+                    assert.ok(await p.avaliar('document.querySelector(".mesa-ampliada img").src.endsWith("/marselha-paus-09-r02.webp")'));
+                    if (p === cliente) await p.foto('nove-de-paus-r02-ampliado.png');
+                }
+                await p.avaliar('document.querySelector(".mesa-ampliada button").click()');
+            }
+        }
+        if (quantidade === 9) {
+            await cliente.call('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
+            for (let i = 0; i < quantidade; i++) {
+                const carta = `document.querySelectorAll('.mesa-carta')[${i}]`;
+                if (i !== centro) {
+                    await pausa(150);
+                    await prof.avaliar(carta + '.click()');
+                }
+                await cliente.esperar(carta + '.classList.contains("mesa-revelada")');
+                await cliente.avaliar(carta + '.scrollIntoView({block:"center",inline:"center"})');
+                await cliente.avaliar(carta + '.click()');
+                await cliente.esperar('!!document.querySelector(".mesa-ampliada[open]")');
+                assert.equal(await cliente.avaliar('document.querySelector(".mesa-ampliada img").src'),
+                    await cliente.avaliar(carta + '.querySelector(".mesa-carta-frente img").src'));
+                await cliente.avaliar('document.querySelector(".mesa-ampliada button").click()');
+            }
+        }
         await prof.clicar('encerrar');passos.push(`${metodo}: layout, animações, ambos os perfis, ampliação, responsividade e refresh`);
     }
     await prof.esperar('!!document.querySelector(\'button[aria-label="Finalizar consulta #7"]:not([disabled])\')');

@@ -1,9 +1,10 @@
 'use strict';
-const { obterSistema } = require('./biblioteca');
+const { obterSistema, lenormandAnterior } = require('./biblioteca');
 // Arte é uma edição visual; as identidades das cartas pertencem ao sistema.
 // Novas artes devem usar URLs versionadas, sem sobrescrever arquivos históricos.
 function selecionarCatalogo(sistema, edicao) {
-    const s = obterSistema(sistema);
+    if (sistema === 'tarot-marselha' && edicao === 'temporaria-v1') return structuredClone(require('./tarot-marselha'));
+    const s = sistema === lenormandAnterior.id && edicao === 'svg-inicial' ? lenormandAnterior : obterSistema(sistema);
     const atual = s?.edicao || 'svg-inicial';
     if (!s || edicao !== undefined && edicao !== atual) throw Object.assign(new Error('Sistema ou edição indisponível.'), { codigo: 'SISTEMA_INVALIDO' });
     return structuredClone({ ...s, edicao: atual, versaoArtes: s.versaoArtes || '1' });
@@ -15,12 +16,18 @@ function metadadosCartaValidos(x, sistema) {
         (x.categoria === 'arcano-maior' && x.naipe === null || x.categoria === 'arcano-menor' && ['paus','copas','espadas','ouros'].includes(x.naipe)) &&
         x.referenciaVisual && typeof x.referenciaVisual.edicao === 'string' && typeof x.referenciaVisual.versao === 'string' && typeof x.referenciaVisual.temporaria === 'boolean';
 }
+const imagensMarselha = new Set([obterSistema('tarot-marselha').verso, ...obterSistema('tarot-marselha').cartas.map(c => c.imagem)]);
+// A URL publicada da primeira revisão permanece válida em snapshots persistidos.
+imagensMarselha.add('/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-09.webp');
+function imagemLocal(p) {
+    return typeof p === 'string' && (imagensMarselha.has(p) || /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(p) ||
+        /^\/img\/mesa-astral\/petit-lenormand\/vitral-celestial-v1\/otimizadas\/(?:verso|lenormand-(?:[1-9]|[12]\d|3[0-6]))\.webp$/.test(p));
+}
 function validarCatalogo(c) {
-    const local = p => typeof p === 'string' && /^\/img\/[a-zA-Z0-9/_-]+\.svg$/.test(p);
     if (!c || typeof c.id !== 'string' || !Number.isInteger(c.versao) || c.versao < 1 || typeof c.edicao !== 'string' ||
-        typeof c.versaoArtes !== 'string' || !local(c.verso) || !Array.isArray(c.cartas) || c.cartas.length !== c.quantidade ||
+        typeof c.versaoArtes !== 'string' || !imagemLocal(c.verso) || !Array.isArray(c.cartas) || c.cartas.length !== c.quantidade ||
         new Set(c.cartas.map(x => x.id)).size !== c.quantidade || !Array.isArray(c.metodos) ||
-        c.cartas.some(x => !x.id || typeof x.nome !== 'string' || !metadadosCartaValidos(x,c.id) || !local(x.imagem) || typeof x.alternativa !== 'string') ||
+        c.cartas.some(x => !x.id || typeof x.nome !== 'string' || !metadadosCartaValidos(x,c.id) || !imagemLocal(x.imagem) || typeof x.alternativa !== 'string') ||
         new Set(c.metodos.map(m => m.id)).size !== c.metodos.length ||
         (c.id === 'tarot-marselha' && (c.quantidade !== 78 || c.cartas.some(x => !x.id.startsWith('marselha-') || x.referenciaVisual.edicao !== c.edicao || x.referenciaVisual.versao !== c.versaoArtes) ||
             c.cartas.filter(x => x.categoria === 'arcano-maior').length !== 22 || c.cartas.filter(x => x.categoria === 'arcano-menor').length !== 56)) ||
@@ -40,4 +47,4 @@ function metodoValido(m, limite = 36, sistema = 'petit-lenormand') {
             m.regras.revelacao === 'individual' && m.regras.ordem === ({linha:'esquerda-para-direita',unica:'posicao-unica','grade-3x3':'linha-a-linha'})[m.disposicao] &&
             m.regras.interpretacao === (sistema === 'tarot-marselha' ? 'contextual-marselha' : 'contextual-pelo-tarologo'));
 }
-module.exports = { selecionarCatalogo, validarCatalogo, metodoValido, metadadosCartaValidos };
+module.exports = { imagemLocal, selecionarCatalogo, validarCatalogo, metodoValido, metadadosCartaValidos };

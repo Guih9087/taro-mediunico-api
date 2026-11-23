@@ -35,7 +35,10 @@ test('Mesa Socket.IO real: isolamento, permissões, cartas ocultas, ordem, repet
                 assert.equal((await s.emitir('mesa_obter', { idConsulta: 7 })).ok, false);
             }
             for (const s of [cliente, prof, outraAba]) assert.equal((await s.emitir('entrar_sala', 7)).mesaAstral, true);
-            mesa = (await prof.emitir('mesa_obter', { idConsulta: 7 })).mesa;
+            const resposta = await prof.emitir('mesa_obter', { idConsulta: 7 });
+            assert.ok(resposta.sistemas.every(s => !Object.hasOwn(s, 'cartas')));
+            assert.doesNotMatch(JSON.stringify(resposta), /lenormand-\d|marselha-maior-/);
+            mesa = resposta.mesa;
             assert.equal(mesa.revisao, 0);
             for (const acao of ['selecionar', 'embaralhar', 'distribuir', 'revelar', 'encerrar']) {
                 await pausa(); assert.equal((await cliente.emitir('mesa_comando', comando(acao, { sistema: 'petit-lenormand', metodo: 'linha-tres', posicao: 0 }))).ok, false);

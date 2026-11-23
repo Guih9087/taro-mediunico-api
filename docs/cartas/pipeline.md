@@ -145,3 +145,28 @@ Os 18 testes cobrem: coleção/lote; ID duplicado; referência inválida; nome a
 Limitações efetivas: não há imagens reais desta coleção, logo não se atesta qualidade visual, legibilidade, simetria, segurança integral dos arquivos ou preservação de bytes de uma edição artística publicada. Os testes de metadados usam buffers controlados; decodificação completa e formatos nativos adicionais ficam para a integração/produção. A integridade histórica depende também da revisão dos commits Git. A etapa não conectou ao MySQL, não executou migrations, não mudou credenciais/portas/serviços e não iniciou/reiniciou a aplicação. Nenhum comando do pipeline escreve em `public/` ou altera estado de atendimento.
 
 Pendências: receber os arquivos reais de produção externa, registrar revisões/licenças/aprovações humanas, validar exportações reais e, somente depois da aprovação de toda a coleção, preparar integração autorizada. Não há geração ou publicação automática nesta entrega.
+
+## Importação da coleção Vitral Celestial — 22/11/2026
+
+O plano original de 116 itens está em `colecao-v1.json`. Para o lote real recebido, consulte `importacao-vitral-v1.json`. Esse registro associa os PNGs preservados em `img/Tarot cigano/` e `img/Tarot marselha/` a IDs do motor e registra dimensões e SHA-256 dos dois arquivos de cada par. A contagem `planned` do planejamento original refere-se à produção pelo fluxo de revisões autorais. O campo `importacao` do validador informa a conferência física deste lote.
+
+Execute `node scripts/cartas/cli.cjs validar` na raiz com os originais disponíveis. O perfil de importação `vitral-2x3` aceita mestre PNG de 1024 × 1536 e WebP de 800 × 1200. Para reproduzir a conversão, decodifique o PNG completo, reduza com filtro Lanczos e salve como WebP com qualidade 85 e método 4 (Pillow). Preserve título e moldura. Uma nova revisão publicada precisa de URL própria. O servidor continua lendo a referência salva para cada tiragem histórica.
+
+As 37 exportações públicas do Cigano atendem à autorização de ativação após conferência. As 79 de Marselha ficam em `artes/cartas/tarot-marselha/vitral-celestial-v1/otimizadas/`. A revisão visual identificou seis ponteiras superiores no Oito de Paus e sete no Dez de Paus. Ambos exigem correção. Ás a Seis de Ouros estão presentes. Oito e Nove de Ouros apresentam oito e nove moedas. Nenhum comprovante separado de autoria ou licença acompanhou a importação.
+
+No inventário, os nomes impressos Cão, O Louco (0), A Morte (XIII) e A Torre (XVI) correspondem respectivamente a Cachorro, Le Mat sem número, Arcano sem nome e A Casa de Deus. O título e o número visíveis prevaleceram sobre a numeração deslocada nos nomes de arquivo da Torre e da Estrela.
+
+## Publicação de Marselha e recuperação dos mestres — 23/11/2026
+
+As 79 artes ativas de Marselha estão em `public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/`. A publicação reutiliza 77 exportações byte a byte e usa as revisões aprovadas r02 do Oito e do Dez de Paus. O inventário conserva as referências e hashes anteriores. Na primeira publicação, o Nove manteve o mestre identificado pelo SHA-256 original, recuperado do ZIP anterior com sufixo r01.
+
+Para novas tiragens, a revisão r02 do Nove de Paus usa `marselha-paus-09-r02.webp`. A URL `marselha-paus-09.webp` continua servindo os bytes r01 para as tiragens anteriores.
+
+Para reproduzir a validação em um checkout com esta integração, restaure o pacote privado `mestres-vitral-v1-paus-09-r02.zip` na raiz. Ele contém os 116 mestres usados e os três mestres anteriores, com os caminhos relativos do inventário. Obtenha o arquivo com o responsável pelo projeto. O pacote local precisa acompanhar a transferência para outra máquina.
+
+```powershell
+$pacote = Join-Path $env:LOCALAPPDATA 'TaroMediunico/revisao-nove-paus-r02/mestres-vitral-v1-paus-09-r02.zip'
+if ((Get-FileHash -LiteralPath $pacote).Hash -ne 'db21cb5cf1d98a875be5147d7b00b25b000187036253e30168e0897edd31470c') { throw 'SHA-256 do pacote divergente' }
+Expand-Archive -LiteralPath $pacote -DestinationPath .
+node scripts/cartas/cli.cjs validar
+```

@@ -163,7 +163,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                 botao('Distribuir', 'distribuir', mesa.fase === 'EMBARALHADA'),
                 botao('Encerrar tiragem', 'encerrar', ['EMBARALHADA', 'DISTRIBUIDA'].includes(mesa.fase))));
         }
-        const verso = sistema?.verso || '/img/mesa-astral/verso.svg';
+        const verso = sistema?.verso || disponiveis[0]?.verso || '/img/mesa-astral/verso.svg';
         const tamanhoBaralho = sistema?.quantidade || disponiveis[0]?.quantidade || 36;
         const baralho = el('div', { class: 'mesa-baralho' + (animar && mesa.acao === 'embaralhar' ? ' mesa-embaralhando' : ''), 'aria-label': `Baralho de ${tamanhoBaralho} cartas` },
             el('div', { class: 'mesa-maco' },
@@ -225,7 +225,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                     const cartas = el('div', { class: 'mesa-historico-cartas' });
                     for (const p of t.cartas) cartas.append(el('button', { type: 'button', class: 'button button-outline button-small',
                         disabled: !p.revelada, onClick: () => ampliar(p.carta) }, p.revelada ? `${p.posicao + 1} · ${p.carta.nome}` : `${p.posicao + 1} · Carta oculta`));
-                    historico.append(el('article', {}, el('p', {}, `${new Date(t.criadaEm).toLocaleString('pt-BR')} · ${t.metodoDetalhes?.nome || t.metodo} · ${t.fase}`), cartas));
+                    historico.append(el('article', {}, el('p', {}, `${new Date(t.criadaEm).toLocaleString('pt-BR')} · ${t.metodoDetalhes?.nome || t.metodo} · ${t.fase}${t.arteTemporaria ? ' · arte temporária' : ''}`), cartas));
                 }
                 if (!pagina.tiragens.length && !cursor) historico.append(el('p', {}, 'Nenhuma tiragem registrada.'));
                 if (pagina.proximoCursor) historico.append(el('button', { type: 'button', class: 'button button-outline button-small', 'data-mais-tiragens': true,

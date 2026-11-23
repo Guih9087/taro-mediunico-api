@@ -40,7 +40,7 @@
 .mesa-carta-frente { transform: rotateY(180deg); }
 .mesa-revelada .mesa-carta-giro { transform: rotateY(180deg); }
 .mesa-carta img { display: block; width: 100%; height: auto; border-radius: inherit; }
-.mesa-carta-voadora { position: fixed; top: 0; left: 0; width: 160px; height: 248px; border-radius: 10px; box-shadow: 0 14px 25px #0006; transform-origin: 0 0; z-index: 20; pointer-events: none; }
+.mesa-carta-voadora { position: fixed; top: 0; left: 0; width: 160px; height: auto; border-radius: 10px; box-shadow: 0 14px 25px #0006; transform-origin: 0 0; z-index: 20; pointer-events: none; }
 .mesa-carta:disabled { opacity: 1; cursor: default; }
 .mesa-carta:not(:disabled) { cursor: pointer; }
 .mesa-carta:not(:disabled):hover { transform: translateY(-3px); }
