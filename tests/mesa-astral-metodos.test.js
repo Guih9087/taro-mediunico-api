@@ -25,10 +25,16 @@ test('Catálogo 2 declara quatro métodos versionados; linha de três conserva p
     for(const m of c.metodos){assert.equal(m.posicoes.length,m.quantidade);assert.equal(new Set(m.posicoes).size,m.quantidade);assert.equal(m.regras.repeticaoNaTiragem,false);}
     assert.equal(sistemas.length,2);assert.equal(sistemas[0].id,'petit-lenormand');validarCatalogo(anterior);validarCatalogo(c);
 });
-for(const [id,n]of [['carta-unica',1],['linha-tres',3],['linha-cinco',5],['quadro-nove',9]])test(`${id}: distribuição, privacidade, recuperação, idempotência, concorrência e encerramento`,async()=>{
+for(const [id,n]of [['carta-unica',1],['linha-tres',3],['linha-cinco',5],['quadro-nove',9],['mesa-real',36]])test(`${id}: distribuição, privacidade, recuperação, idempotência, concorrência e encerramento`,async()=>{
     const a=ambiente();await a.obter();await a.agir('selecionar',{sistema:'petit-lenormand',metodo:id});await a.agir('embaralhar');await a.agir('distribuir');
     assert.equal(a.mesa.cartas.length,n);assert.ok(a.mesa.cartas.every(c=>c.carta===undefined));assert.equal(a.mesa.metodoDetalhes.quantidade,n);
     const db=a.f.ler(),ordem=db.cartaTiragemAstral.map(c=>c.cartaId);assert.equal(new Set(ordem).size,36);assert.equal(new Set(db.posicaoMesaAstral.map(p=>p.cartaId)).size,n);
+    if (id === 'mesa-real') {
+        const cliente = await a.s.obter({ ...a.ctx, token:'cliente' },7);
+        assert.deepEqual(cliente.mesa.cartas, selecionarCatalogo('petit-lenormand').cartas.map((c,posicao) =>
+            ({posicao, rotulo:`Casa ${c.numero} · ${c.nome}`, revelada:false})));
+        assert.ok(cliente.sistemas.every(s => !Object.hasOwn(s,'cartas')));
+    }
     const financeiro=structuredClone({u:db.usuario,a:db.atendimentoConsulta,m:db.movimentoCarteira,c:db.consulta});
     const repetir=a.cmd('revelar',{posicao:0});let r=await a.s.comandar(a.ctx,repetir);assert.equal(r.mesa.cartas.filter(c=>c.carta).length,1);
     assert.equal((await a.s.comandar(a.ctx,repetir)).alterou,false);
@@ -47,7 +53,7 @@ test('Histórico de catálogo 1 permanece byte a byte; opções atuais permitem 
     const a=ambiente(catalogoLegado);await a.obter();await a.agir('selecionar',{sistema:'petit-lenormand',metodo:'linha-tres'});await a.agir('embaralhar');await a.agir('distribuir');await a.agir('revelar',{posicao:1});await a.agir('encerrar');
     const original=json(a.f.ler().tiragemAstral[0]);const cartas=json(a.f.ler().cartaTiragemAstral);const op=json(a.f.ler().operacaoMesaAstral);
     a.reiniciar({catalogoAtual:selecionarCatalogo});const rec=await a.s.obter(a.ctx,7);
-    assert.equal(rec.sistemas[0].versao,1);assert.equal(rec.sistemas[0].metodos.length,1);assert.equal(rec.sistemasDisponiveis[0].metodos.length,4);
+    assert.equal(rec.sistemas[0].versao,1);assert.equal(rec.sistemas[0].metodos.length,1);assert.equal(rec.sistemasDisponiveis[0].metodos.length,5);
     assert.equal(rec.mesa.metodoDetalhes.versao,undefined);
     const salva = (await a.s.historico({token:'cliente'},7)).tiragens[0];
     assert.equal(salva.edicao,'svg-inicial');

@@ -37,13 +37,23 @@ function congelar(obj) {
 const edicao = 'vitral-celestial-v1';
 const pasta = `/img/mesa-astral/petit-lenormand/${edicao}/otimizadas`;
 congelar(lenormand);
-const vitral = { ...lenormand, edicao, versaoArtes: '1', arteTemporaria: false,
+const vitral = { ...lenormand, edicao, versao: 3,
+    metodos: [...lenormand.metodos, { id: 'mesa-real', versao: 1, nome: 'Mesa Real · 36 cartas',
+        quantidade: 36, disposicao: 'grade-4x9', posicoes: nomes.map((nome,i) => `Casa ${i+1} · ${nome}`),
+        descricao: 'Cada carta ocupa uma casa fixa. O tarólogo escolhe quais casas revelar.',
+        regras: { repeticaoNaTiragem: false, invertidas: false, revelacao: 'individual', ordem: 'linha-a-linha', interpretacao: 'contextual-pelo-tarologo' } }],
+    versaoArtes: '1', arteTemporaria: false,
     descricao: '36 cartas do Petit Lenormand na edição Vitral Celestial.',
     verso: `${pasta}/verso.webp`,
     cartas: lenormand.cartas.map(c => ({ ...c, imagem: `${pasta}/${c.id}.webp` })) };
 const marselhaAnterior = congelar(require('./tarot-marselha'));
 const pastaMarselha = `/img/mesa-astral/tarot-marselha/${edicao}/otimizadas`;
-const marselha = { ...marselhaAnterior, edicao, arteTemporaria: false,
+const marselha = { ...marselhaAnterior, edicao, versao: 2,
+    metodos: [...marselhaAnterior.metodos, { id: 'marselha-cruz', versao: 1, nome: 'Tiragem em cruz',
+        quantidade: 5, disposicao: 'cruz', posicoes: ['A favor', 'Desafio', 'Orientação', 'Tendência', 'Síntese'],
+        descricao: 'A quinta carta ocupa o centro da cruz e traz a síntese da tiragem.',
+        regras: { repeticaoNaTiragem: false, invertidas: false, revelacao: 'individual', ordem: 'esquerda-direita-acima-abaixo-centro', interpretacao: 'contextual-marselha' } }],
+    arteTemporaria: false,
     descricao: '78 arcanos na edição Vitral Celestial.', verso: `${pastaMarselha}/verso.webp`,
     cartas: marselhaAnterior.cartas.map(c => ({ ...c, imagem: `${pastaMarselha}/${c.id}${c.id === 'marselha-paus-09' ? '-r02' : ''}.webp`,
         alternativa: c.alternativa.replace(' · representação temporária', ''),

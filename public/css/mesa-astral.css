@@ -89,3 +89,18 @@
     .mesa-deslizar { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .mesa-astral *, .mesa-ampliada { animation: none !important; transition: none !important; } }
+.mesa-linha.mesa-layout-cruz {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: ". acima ." "esquerda centro direita" ". abaixo .";
+    min-width: 0; max-width: 450px; gap: 8px;
+}
+.mesa-layout-cruz > :nth-child(1) { grid-area: esquerda; }
+.mesa-layout-cruz > :nth-child(2) { grid-area: direita; }
+.mesa-layout-cruz > :nth-child(3) { grid-area: acima; }
+.mesa-layout-cruz > :nth-child(4) { grid-area: abaixo; }
+.mesa-layout-cruz > :nth-child(5) { grid-area: centro; }
+.mesa-linha.mesa-layout-grade-4x9 {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    min-width: 944px; max-width: 1380px; gap: 12px 10px;
+}
+.mesa-posicao .mesa-nome-revelado { margin-top: .2rem; color: #fff1d1; }

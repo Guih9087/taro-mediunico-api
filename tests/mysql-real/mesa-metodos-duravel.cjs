@@ -83,11 +83,11 @@ async function executar(e){
         const saldoAntes=(await db.usuario.findUnique({where:{id:c.id}})).saldoCentavos;
         const tempoAntes=(await db.atendimentoConsulta.findUnique({where:{idConsulta:id}})).tempoFaturavelMs;
         for(const [sistema,metodo,n,total]of [
-            ['petit-lenormand','carta-unica',1,36],['petit-lenormand','linha-tres',3,36],['petit-lenormand','linha-cinco',5,36],['petit-lenormand','quadro-nove',9,36],
-            ['tarot-marselha','marselha-carta-unica',1,78],['tarot-marselha','marselha-linha-tres',3,78],['tarot-marselha','marselha-linha-cinco',5,78]])await caso(`${metodo}: persistência, sincronização, repetição, concorrência e reconexão`,async()=>{
+            ['petit-lenormand','carta-unica',1,36],['petit-lenormand','linha-tres',3,36],['petit-lenormand','linha-cinco',5,36],['petit-lenormand','quadro-nove',9,36],['petit-lenormand','mesa-real',36,36],
+            ['tarot-marselha','marselha-carta-unica',1,78],['tarot-marselha','marselha-linha-tres',3,78],['tarot-marselha','marselha-linha-cinco',5,78],['tarot-marselha','marselha-cruz',5,78]])await caso(`${metodo}: persistência, sincronização, repetição, concorrência e reconexão`,async()=>{
             const inicial=await st.emitir('mesa_obter',{idConsulta:id});mesa=inicial.mesa;
-            assert.equal(inicial.sistemasDisponiveis[0].metodos.length,4);
-            assert.equal(inicial.sistemasDisponiveis.find(s=>s.id==='tarot-marselha').metodos.length,3);
+            assert.equal(inicial.sistemasDisponiveis[0].metodos.length,5);
+            assert.equal(inicial.sistemasDisponiveis.find(s=>s.id==='tarot-marselha').metodos.length,4);
             await agir('selecionar',{sistema,metodo});await agir('embaralhar');await agir('distribuir');
             assert.equal(mesa.cartas.length,n);seguro(mesa);
             const ordem=await observador.cartaTiragemAstral.findMany({where:{idTiragem:mesa.tiragemId}});assert.equal(ordem.length,total);assert.equal(new Set(ordem.map(p=>p.cartaId)).size,total);
@@ -119,7 +119,7 @@ async function executar(e){
             const fim=await api(`/consultas/${id}/status`,t,{status:'FINALIZADO',revisaoAtendimento:a.body.atendimento.revisao},null,'PATCH');assert.equal(fim.status,200);
             assert.equal(fim.body.atendimento.estadoLiquidacao,'CONCLUIDA');assert.equal(await db.movimentoCarteira.count({where:{idConsulta:id,tipo:'ESTORNO_CONSULTA'}}),1);
             const s=await conectarSocket(http.base,token(t));sockets.push(s);assert.equal((await s.emitir('mesa_comando',comando('selecionar',{sistema:'petit-lenormand',metodo:'carta-unica'}))).ok,false);
-            const h=await api(`/consultas/${id}/mesa/historico`,c);assert.equal(h.status,200);assert.equal(h.body.tiragens.length,8);assert.ok(h.body.tiragens.every(t=>t.somenteLeitura));
+            const h=await api(`/consultas/${id}/mesa/historico`,c);assert.equal(h.status,200);assert.equal(h.body.tiragens.length,10);assert.ok(h.body.tiragens.every(t=>t.somenteLeitura));
         });
         r.resultado='APROVADO';
     }catch(err){r.resultado='FALHOU';r.codigo=err.code||(/^[A-Z_]+$/.test(err.message||'')?err.message:'FALHA_PRIVADA_SUPRIMIDA');}

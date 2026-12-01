@@ -39,12 +39,14 @@ function validarCatalogo(c) {
 function metodoValido(m, limite = 36, sistema = 'petit-lenormand') {
     return !!m && typeof m.id === 'string' && !!m.id && typeof m.nome === 'string' &&
         Number.isInteger(m.quantidade) && m.quantidade >= 1 && m.quantidade <= limite &&
-        ['unica','linha','grade-3x3'].includes(m.disposicao) &&
+        (['unica','linha','grade-3x3'].includes(m.disposicao) ||
+            sistema === 'petit-lenormand' && m.disposicao === 'grade-4x9' && m.id === 'mesa-real' && m.quantidade === 36 ||
+            sistema === 'tarot-marselha' && m.disposicao === 'cruz' && m.id === 'marselha-cruz' && m.quantidade === 5) &&
         (m.disposicao !== 'unica' || m.quantidade === 1) && (m.disposicao !== 'grade-3x3' || m.quantidade === 9) &&
         Array.isArray(m.posicoes) && m.posicoes.length === m.quantidade && m.posicoes.every(p => typeof p === 'string' && p.length > 0) &&
         (m.versao === undefined || Number.isInteger(m.versao) && m.versao > 0) &&
         (m.regras === undefined || m.regras && m.regras.repeticaoNaTiragem === false && m.regras.invertidas === false &&
-            m.regras.revelacao === 'individual' && m.regras.ordem === ({linha:'esquerda-para-direita',unica:'posicao-unica','grade-3x3':'linha-a-linha'})[m.disposicao] &&
+            m.regras.revelacao === 'individual' && m.regras.ordem === ({linha:'esquerda-para-direita',unica:'posicao-unica','grade-3x3':'linha-a-linha','grade-4x9':'linha-a-linha',cruz:'esquerda-direita-acima-abaixo-centro'})[m.disposicao] &&
             m.regras.interpretacao === (sistema === 'tarot-marselha' ? 'contextual-marselha' : 'contextual-pelo-tarologo'));
 }
 module.exports = { imagemLocal, selecionarCatalogo, validarCatalogo, metodoValido, metadadosCartaValidos };

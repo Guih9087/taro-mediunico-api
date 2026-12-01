@@ -51,7 +51,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                     alt: '', 'aria-hidden': 'true', 'data-mesa-voo': i });
                 document.body.append(voo); voos.add(voo);
                 const transformar = (x, y, escala, angulo) => `translate(${x}px, ${y}px) rotate(${angulo}deg) scale(${escala})`;
-                const tempo = { duration: 680, delay: i * 130, easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'backwards' };
+                const tempo = { duration: 680, delay: i * (linha.children.length === 36 ? 24 : 130), easing: 'cubic-bezier(.22,.75,.25,1)', fill: 'backwards' };
                 animarNo(voo, [
                     { transform: transformar(origem.left, origem.top, origem.width / 160, -4) },
                     { transform: transformar((origem.left + destino.left) / 2, (origem.top + destino.top) / 2 - 20,
@@ -170,24 +170,27 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                 el('img', { class: 'mesa-maco-topo', src: verso, alt: 'Verso do baralho', width: 94, height: 146 }),
                 ...['meio', 'base'].map(camada => el('img', { class: 'mesa-maco-' + camada, src: verso, alt: '', 'aria-hidden': 'true', width: 94, height: 146 }))),
             el('span', {}, `${tamanhoBaralho} cartas`));
-        const colunas = metodo?.disposicao === 'grade-3x3' ? 3 : quantidade;
-        const linha = el('div', { class: `mesa-linha mesa-linha-${quantidade}` + (mesa.sistema === 'tarot-marselha' ? ' mesa-linha-marselha' : '') + (animar && mesa.acao === 'distribuir' ? ' mesa-distribuindo' : ''),
+        const colunas = ({'grade-3x3':3,'grade-4x9':9,cruz:3})[metodo?.disposicao] || quantidade;
+        const linha = el('div', { class: `mesa-linha mesa-linha-${quantidade} mesa-layout-${metodo?.disposicao}` + (mesa.sistema === 'tarot-marselha' ? ' mesa-linha-marselha' : '') + (animar && mesa.acao === 'distribuir' ? ' mesa-distribuindo' : ''),
             'aria-label': metodo?.nome || 'Linha de três cartas', 'data-colunas': colunas });
         for (let i = 0; i < quantidade; i++) {
             const posicao = mesa.cartas[i], revelada = posicao?.revelada, carta = posicao?.carta;
+            const rotulo = posicao?.rotulo || metodo?.posicoes[i] || `Posição ${i + 1}`;
             const controle = el('button', { type: 'button', class: 'mesa-carta' + (revelada ? ' mesa-revelada' : ''),
                 disabled: !revelada && (!profissional || !ativa() || mesa.fase !== 'DISTRIBUIDA' || !posicao),
-                'aria-label': revelada ? `Ampliar ${carta.nome}` : `${i + 1} · Carta oculta`,
+                'aria-label': revelada ? `Ampliar ${carta.nome} · ${rotulo}` : `${rotulo} · Carta oculta`,
                 onClick: () => revelada ? ampliar(carta) : comandar('revelar', { posicao: i }) },
             el('span', { class: 'mesa-carta-corpo' }, el('span', { class: 'mesa-carta-giro' },
                 el('span', { class: 'mesa-carta-face mesa-carta-verso', 'aria-hidden': revelada ? 'true' : undefined }, el('img', { src: verso, alt: revelada ? '' : 'Carta oculta', width: 160, height: 248 })),
                 revelada ? el('span', { class: 'mesa-carta-face mesa-carta-frente' }, el('img', { src: carta.imagem, alt: carta.alternativa, width: 160, height: 248 })) : null)));
-            linha.append(el('div', { class: 'mesa-posicao' }, controle, el('p', {}, revelada ? carta.nome : posicao?.rotulo || metodo?.posicoes[i] || `Posição ${i + 1}`)));
+            const fixa = metodo?.disposicao === 'grade-4x9' || metodo?.disposicao === 'cruz';
+            linha.append(el('div', { class: 'mesa-posicao' }, controle, el('p', {}, fixa || !revelada ? rotulo : carta.nome),
+                fixa && revelada ? el('p', {class:'mesa-nome-revelado'}, carta.nome) : null));
         }
         const rolagem = el('div', { class: 'mesa-cartas', role: 'region', tabindex: 0, 'aria-label': 'Cartas da tiragem; deslize nas telas estreitas', 'aria-describedby': 'mesa-deslizar' }, linha);
         conteudo.replaceChildren(topo, controles, el('div', { class: 'mesa-tapete' }, baralho, rolagem,
             el('p', { class: 'mesa-deslizar' + (quantidade === 1 ? ' mesa-deslizar-unica' : ''), id: 'mesa-deslizar' },
-                quantidade === 1 ? 'Toque na carta revelada para ampliar.' : `Deslize para explorar ${quantidade} cartas${colunas === 3 && quantidade === 9 ? ' na grade 3 × 3' : ''}. Toque nas reveladas para ampliar.`)),
+                quantidade === 1 || metodo?.disposicao === 'cruz' ? 'Toque na carta revelada para ampliar.' : `Deslize para explorar ${quantidade} cartas${colunas === 3 && quantidade === 9 ? ' na grade 3 × 3' : ''}. Toque nas reveladas para ampliar.`)),
             el('p', { class: 'mesa-legenda' }, metodo?.descricao || 'Uma leitura compartilhada, conduzida pelo tarólogo.'));
         rolagem.scrollLeft = deslocamento;
         ajustarControles = () => {
@@ -224,7 +227,7 @@ export function criarMesaAstral({ idConsulta, tipo, signal }) {
                 for (const t of pagina.tiragens) {
                     const cartas = el('div', { class: 'mesa-historico-cartas' });
                     for (const p of t.cartas) cartas.append(el('button', { type: 'button', class: 'button button-outline button-small',
-                        disabled: !p.revelada, onClick: () => ampliar(p.carta) }, p.revelada ? `${p.posicao + 1} · ${p.carta.nome}` : `${p.posicao + 1} · Carta oculta`));
+                        disabled: !p.revelada, onClick: () => ampliar(p.carta) }, p.revelada ? `${p.rotulo || p.posicao + 1} · ${p.carta.nome}` : `${p.rotulo || p.posicao + 1} · Carta oculta`));
                     historico.append(el('article', {}, el('p', {}, `${new Date(t.criadaEm).toLocaleString('pt-BR')} · ${t.metodoDetalhes?.nome || t.metodo} · ${t.fase}${t.arteTemporaria ? ' · arte temporária' : ''}`), cartas));
                 }
                 if (!pagina.tiragens.length && !cursor) historico.append(el('p', {}, 'Nenhuma tiragem registrada.'));

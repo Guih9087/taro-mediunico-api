@@ -26,7 +26,7 @@ test('Marselha: 78 identidades imutáveis, 22 maiores e 14 cartas por naipe; reg
     assert.equal(c.cartas.find(c=>c.id==='marselha-maior-08').nome,'A Justiça');assert.equal(c.cartas.find(c=>c.id==='marselha-maior-11').nome,'A Força');
     assert.equal(c.cartas.find(c=>c.id==='marselha-maior-mat').numero,null);assert.equal(c.cartas.find(c=>c.id==='marselha-maior-13').nomeTradicional,null);
     assert.equal(c.cartas.find(c=>c.id==='marselha-maior-04').numeracao,'IIII');assert.equal(c.cartas.find(c=>c.id==='marselha-maior-19').numeracao,'XVIIII');
-    assert.deepEqual(c.metodos.map(m=>[m.id,m.quantidade,m.versao]),[['marselha-carta-unica',1,1],['marselha-linha-tres',3,1],['marselha-linha-cinco',5,1]]);
+    assert.deepEqual(c.metodos.map(m=>[m.id,m.quantidade,m.versao]),[['marselha-carta-unica',1,1],['marselha-linha-tres',3,1],['marselha-linha-cinco',5,1],['marselha-cruz',5,1]]);
     for(const m of c.metodos){assert.equal(m.posicoes.length,m.quantidade);assert.equal(new Set(m.posicoes).size,m.quantidade);assert.equal(m.regras.interpretacao,'contextual-marselha');}
     const len=selecionarCatalogo('petit-lenormand');assert.ok(c.cartas.every(c=>!len.cartas.some(l=>l.id===c.id)));
     assert.ok(c.metodos.every(m=>!len.metodos.some(l=>l.id===m.id)));assert.equal(c.metodos.some(m=>m.id.includes('celta')),false);
@@ -40,12 +40,15 @@ test('Marselha: 79 SVGs locais próprios, versionados, temporários e sem conte�
         assert.match(svg,/REPRESENTAÇÃO TEMPORÁRIA/);assert.match(svg,/viewBox="0 0 160 248"/);assert.doesNotMatch(svg,/<script|foreignObject|onload|href=|url\(/i);
     }assert.ok(fs.existsSync(path.join(__dirname,'../public',c.verso)));
 });
-for(const [metodo,n]of[['marselha-carta-unica',1],['marselha-linha-tres',3],['marselha-linha-cinco',5]])test(`${metodo}: persistência simulada, privacidade, idempotência, concorrência, recuperação e permissões`,async()=>{
+for(const [metodo,n]of[['marselha-carta-unica',1],['marselha-linha-tres',3],['marselha-linha-cinco',5],['marselha-cruz',5]])test(`${metodo}: persistência simulada, privacidade, idempotência, concorrência, recuperação e permissões`,async()=>{
     const a=ambiente(),financeiro=a.f.ler();await a.obter();const escolhas=await a.s.obter(a.ctx,7);assert.deepEqual(escolhas.sistemasDisponiveis.map(s=>s.id),['petit-lenormand',sistema]);
     await a.agir('selecionar',{sistema,metodo});await a.agir('embaralhar');
     const ordem=a.f.ler().cartaTiragemAstral;assert.equal(ordem.length,78);assert.equal(new Set(ordem.map(c=>c.cartaId)).size,78);
     await a.agir('distribuir');assert.equal(a.mesa.cartas.length,n);seguro(a.mesa);assert.equal(a.mesa.cartas.filter(p=>p.carta).length,0);
-    const cmd=a.cmd('revelar',{posicao:0});await a.s.comandar(a.ctx,cmd);assert.equal((await a.s.comandar(a.ctx,cmd)).alterou,false);await a.obter();
+    const posicao = metodo === 'marselha-cruz' ? 4 : 0;
+    if (metodo === 'marselha-cruz') assert.deepEqual(a.mesa.cartas.map(p=>p.rotulo),['A favor','Desafio','Orientação','Tendência','Síntese']);
+    const cmd=a.cmd('revelar',{posicao});await a.s.comandar(a.ctx,cmd);assert.equal((await a.s.comandar(a.ctx,cmd)).alterou,false);await a.obter();
+    assert.equal(a.mesa.cartas[posicao].carta.id, ordem.find(c=>c.ordem===posicao).cartaId);
     for(const token of['cliente','terceiro','outroProf','admin'])await assert.rejects(a.s.comandar({...a.ctx,token},a.cmd('encerrar')));
     await assert.rejects(a.s.comandar({...a.ctx,salaAutorizada:()=>false},a.cmd('encerrar')));
     const outra=a.criar(),comando1=a.cmd(n===1?'encerrar':'revelar',n===1?{}:{posicao:1}),comando2=a.cmd(n===1?'encerrar':'revelar',n===1?{}:{posicao:n-1});

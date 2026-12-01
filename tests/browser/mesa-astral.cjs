@@ -195,8 +195,10 @@ async function main() {
     await prof.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     for (const [sistema, metodo, quantidade] of [
         ['petit-lenormand','carta-unica',1],['petit-lenormand','linha-cinco',5],['petit-lenormand','quadro-nove',9],
-        ['tarot-marselha','marselha-carta-unica',1],['tarot-marselha','marselha-linha-tres',3],['tarot-marselha','marselha-linha-cinco',5]]) {
+        ['tarot-marselha','marselha-carta-unica',1],['tarot-marselha','marselha-linha-tres',3],['tarot-marselha','marselha-linha-cinco',5],
+        ['tarot-marselha','marselha-cruz',5],['petit-lenormand','mesa-real',36]]) {
         await prof.avaliar(`document.querySelector('#mesa-sistema').value=${JSON.stringify(sistema)};document.querySelector('#mesa-sistema').dispatchEvent(new Event('change'))`);
+        assert.equal(await prof.avaliar('document.querySelector("#mesa-metodo").options.length'), sistema === 'tarot-marselha' ? 4 : 5);
         await prof.avaliar(`document.querySelector('#mesa-metodo').value=${JSON.stringify(metodo)}`);
         await prof.clicar('selecionar');
         for(const p of[cliente,prof])await p.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}`);
@@ -211,7 +213,7 @@ async function main() {
             await p.esperar(`window.__animacoesMesa.filter(a=>a.id.startsWith('mesa-distribuir-')).length===${quantidade}`);
             assert.equal(await p.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),0);
         }
-        await pausa(1800);const centro=Math.floor(quantidade/2);
+        await pausa(1800);const centro=metodo==='marselha-cruz'?4:metodo==='mesa-real'?35:Math.floor(quantidade/2);
         await prof.avaliar(`document.querySelectorAll('.mesa-carta')[${centro}].click()`);
         for(const p of[cliente,prof])await p.esperar('document.querySelectorAll(".mesa-revelada").length===1');
         assert.equal(await cliente.avaliar('document.querySelectorAll(".mesa-carta-frente").length'),1);
@@ -228,15 +230,39 @@ async function main() {
             await p.avaliar('document.querySelector(".mesa-tapete").scrollIntoView()');
             assert.equal(await p.avaliar('document.documentElement.scrollWidth<=innerWidth'),true,`${metodo}: overflow ${largura}`);
             const carta=await p.avaliar('document.querySelector(".mesa-carta").getBoundingClientRect().width');
-            assert.ok(carta>=(quantidade===1?200:160),`${metodo}: carta pequena ${carta}`);
+            assert.ok(carta>=(metodo==='marselha-cruz'?55:metodo==='mesa-real'?90:quantidade===1?200:160),`${metodo}: carta pequena ${carta}`);
+            if (metodo === 'marselha-cruz') {
+                assert.equal(await p.avaliar(`(()=>{const [e,d,a,b,c]=Array.from(document.querySelectorAll('.mesa-posicao'),x=>x.getBoundingClientRect());
+                    return e.top===c.top && d.top===c.top && e.left<c.left && c.left<d.left && a.left===c.left && b.left===c.left && a.top<c.top && c.top<b.top;})()`),true);
+                assert.equal(await p.avaliar('document.querySelectorAll(".mesa-posicao")[4].querySelector("p").textContent'),'Síntese');
+            }
+            if (metodo === 'mesa-real') {
+                assert.equal(await p.avaliar(`(()=>{const r=document.querySelector('.mesa-cartas');r.scrollLeft=0;
+                    const b=Array.from(r.querySelectorAll('.mesa-posicao'),x=>x.getBoundingClientRect());
+                    return b[0].left>=r.getBoundingClientRect().left && b.every((v,i)=>v.top===b[Math.floor(i/9)*9].top && v.left===b[i%9].left) && b[27].top>b[18].top;})()`),true);
+                assert.equal(await p.avaliar('document.querySelectorAll(".mesa-posicao")[35].querySelector("p").textContent'),'Casa 36 · Cruz');
+            }
             if(quantidade===9)assert.equal(await p.avaliar('(()=>{const p=[...document.querySelectorAll(".mesa-posicao")].map(p=>p.getBoundingClientRect());return p[0].top===p[2].top&&p[3].top>p[0].top&&p[6].top>p[3].top&&p[0].left===p[3].left;})()'),true);
             if(quantidade>1)assert.equal(await p.avaliar(`(()=>{const r=document.querySelector('.mesa-cartas');r.scrollLeft=r.scrollWidth;return document.querySelectorAll('.mesa-carta')[${quantidade-1}].getBoundingClientRect().right<=r.getBoundingClientRect().right;})()`),true);
             medidas.push({metodo,largura,carta});
             if(p===cliente&&[390,1440].includes(largura)){
                 await p.avaliar('document.querySelector(".mesa-cartas").scrollLeft=0');await pausa(120);
                 assert.equal(await p.avaliar('[...document.querySelectorAll(".mesa-carta img")].every(i=>i.complete&&i.naturalWidth>0)'),true);
+                if (metodo === 'mesa-real' || metodo === 'marselha-cruz') {
+                    await p.avaliar('document.querySelector(".mesa-cartas").scrollIntoView()');
+                    if (metodo === 'mesa-real' && largura === 390) await p.avaliar('document.querySelector(".mesa-cartas").scrollLeft=100000');
+                }
                 await p.foto(`${metodo}-${largura}.png`);
             }
+        }
+        if (metodo === 'marselha-cruz' || metodo === 'mesa-real') {
+            await cliente.call('Network.emulateNetworkConditions', {offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+            await cliente.avaliar('window.__sockets.forEach(s=>s.close())');
+            await cliente.esperar('!document.querySelector(".sala-conexao").textContent.includes("Conectado")');
+            await cliente.call('Network.emulateNetworkConditions', {offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+            await cliente.esperar('document.querySelector(".sala-conexao").textContent.includes("Conectado")');
+            await cliente.esperar(`document.querySelectorAll(".mesa-carta")[${centro}]?.classList.contains("mesa-revelada")`);
+            assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
         }
         await cliente.call('Page.reload');await cliente.esperar(`document.querySelectorAll('.mesa-carta').length===${quantidade}&&document.querySelectorAll('.mesa-revelada').length===1`);
         assert.equal(await cliente.avaliar('document.querySelector(".mesa-carta-frente img").alt'),revelada);
