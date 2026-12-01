@@ -2,7 +2,7 @@
 // Processo novo, somente recuperação de uma fixture durável identificada.
 // Nenhum bootstrap/worker financeiro, nenhum acesso de escrita solicitado.
 process.once('message',async entrada=>{
-    let db;
+    let db, http;
     try{
         const assert=require('node:assert/strict');
         assert.match(entrada.prefixo,/^e331e1-[a-f0-9-]{36}$/);assert.ok(Number.isSafeInteger(entrada.idConsulta)&&entrada.idConsulta>0);
@@ -18,7 +18,28 @@ process.once('message',async entrada=>{
         for(const id of[c.idCliente,c.idTarologo]){const u=await db.usuario.findUnique({where:{id}});assert.equal(u.nome,entrada.prefixo);assert.ok(u.email.startsWith(entrada.prefixo+'-'));}
         assert.ok(await db.mesaAstral.findUnique({where:{idConsulta:c.id}}));
         const servico=require('../../src/services/mesa-astral/servico-persistente').criarServicoPersistente({prisma:db,autenticar:require('../../src/middlewares/auth.middlewares').verificarToken});
-        const {mesa}=await servico.obter({token:entrada.token},c.id);
-        await db.$disconnect();db=null;process.send({ok:true,mesa});process.disconnect();
-    }catch{await db?.$disconnect();process.send({ok:false});process.disconnect();process.exitCode=1;}
+        let resultado;
+        if (entrada.operacao === 'historico') {
+            assert.equal(c.status, 'FINALIZADO');
+            http = await require('../fixtures/agendamento-http-transacional.cjs').abrirHTTP({ prisma: db, mesa: servico });
+            resultado = {};
+            for (const perfil of ['CLIENTE', 'TAROLOGO']) {
+                const token = entrada.tokens[perfil];
+                const usuario = await require('../../src/middlewares/auth.middlewares').verificarToken(token, db);
+                assert.equal(usuario.tipo, perfil);
+                assert.equal(usuario.id, perfil === 'CLIENTE' ? c.idCliente : c.idTarologo);
+                const resposta = await fetch(http.base + '/consultas/' + c.id + '/mesa/historico', {
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+                resultado[perfil] = { status: resposta.status, body: await resposta.json() };
+            }
+        } else {
+            assert.equal(entrada.operacao, 'mesa');
+            resultado = (await servico.obter({token:entrada.token},c.id)).mesa;
+        }
+        process.send({ok:true,resultado});
+    }catch{process.send({ok:false});process.exitCode=1;}
+    finally {
+        try { await http?.encerrar(); } finally { await db?.$disconnect(); process.disconnect(); }
+    }
 });
