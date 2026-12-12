@@ -1,164 +1,84 @@
-// src/controllers/cliente.controller.js
+'use strict';
+
 const bcrypt = require('bcryptjs');
+const { demoEnabled } = require('../config');
+const {
+    erroHttp, idPositivo, texto, emailValido, senhaValida, publicoCliente, apenasCampos
+} = require('../utils/validacao');
 
-let clientes = [
-    {
-        id: 1,
-        nome: 'Guilherme Catalani',
-        email: 'gui@email.com',
-        senha: bcrypt.hashSync('123456', 10),
-        saldo: 100.00
-    },
-    {
-        id: 2,
-        nome: 'Grazielle Catalani',
-        email: 'grazi@email.com',
-        senha: bcrypt.hashSync('123456', 10),
-        saldo: 50.00
-    }
-];
+// Dados de demonstração somente quando DEMO_MODE=true e NODE_ENV != production.
+const clientes = demoEnabled() ? [
+    { id: 1, nome: 'Cliente Demo', email: 'cliente.demo@exemplo.test', senha: bcrypt.hashSync('demo12345', 10), saldo: 100 },
+    { id: 2, nome: 'Cliente Demo 2', email: 'cliente2.demo@exemplo.test', senha: bcrypt.hashSync('demo12345', 10), saldo: 50 }
+] : [];
+let proximoId = clientes.length + 1;
 
-const listarClientes = (req, res, next) => {
+function listarClientes(req, res) {
+    return res.json(clientes.filter(c => c.ativo !== false).map(publicoCliente));
+}
+
+function criarCliente(req, res, next) {
     try {
-        return res.json(clientes);
-    } catch (error) {
-        next(error);
-    }
-};
-
-const criarCliente = (req, res, next) => {
-    try {
-        const { nome, email, saldo, senha } = req.body;
-
-        if (!nome || !email || !senha) {
-            const erro = new Error('Nome, e-mail e senha são obrigatórios.');
-            erro.status = 400;
-            throw erro;
-        }
-
-        const novoCliente = {
-            id: clientes.length > 0 ? Math.max(...clientes.map(c => c.id)) + 1 : 1,
-            nome,
-            email,
-            saldo: saldo || 0,
-            senha: bcrypt.hashSync(senha, 10)
-        };
-
+        // Nunca aceitar saldo enviado pelo visitante.
+        apenasCampos(req.body, ['nome', 'email', 'senha']);
+        const nome = texto(req.body.nome, 'Nome', 100, true);
+        const email = emailValido(req.body.email);
+        const senha = senhaValida(req.body.senha);
+        const { encontrarPorEmail } = require('../services/usuarios.service');
+        if (encontrarPorEmail(email)) throw erroHttp(409, 'E-mail já cadastrado.');
+        const novoCliente = { id: proximoId++, nome, email, saldo: 0, senha: bcrypt.hashSync(senha, 10) };
         clientes.push(novoCliente);
+        return res.status(201).json({ mensagem: 'Cliente criado com sucesso.', cliente: publicoCliente(novoCliente) });
+    } catch (erro) { next(erro); }
+}
 
-        return res.status(201).json({
-            mensagem: 'Cliente criado com sucesso',
-            cliente: novoCliente
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const atualizarCliente = (req, res, next) => {
+function atualizarCliente(req, res, next) {
     try {
-        const idBusca = Number(req.params.id);
-        const { nome, email, saldo, senha } = req.body;
+        const id = idPositivo(req.params.id);
+        if (req.usuario.id !== id) throw erroHttp(403, 'Você só pode alterar sua própria conta.');
+        apenasCampos(req.body, ['nome', 'email', 'senha']);
+        const cliente = clientes.find(c => c.id === id);
+        if (!cliente) throw erroHttp(404, 'Cliente não encontrado.');
+        const { nome, email, senha } = req.body;
+        const novoEmail = email === undefined ? cliente.email : emailValido(email);
+        const { encontrarPorEmail } = require('../services/usuarios.service');
+        if (novoEmail !== cliente.email && encontrarPorEmail(novoEmail)) throw erroHttp(409, 'E-mail já cadastrado.');
+        if (nome !== undefined) cliente.nome = texto(nome, 'Nome', 100, true);
+        if (email !== undefined) cliente.email = novoEmail;
+        if (senha !== undefined) cliente.senha = bcrypt.hashSync(senhaValida(senha), 10);
+        return res.json({ mensagem: 'Cliente atualizado com sucesso.', cliente: publicoCliente(cliente) });
+    } catch (erro) { next(erro); }
+}
 
-        const index = clientes.findIndex(c => c.id === idBusca);
-
-        if (index === -1) {
-            const erro = new Error('Cliente não encontrado');
-            erro.status = 404;
-            throw erro;
-        }
-
-        clientes[index] = {
-            ...clientes[index],
-            nome: nome !== undefined ? nome : clientes[index].nome,
-            email: email !== undefined ? email : clientes[index].email,
-            saldo: saldo !== undefined ? saldo : clientes[index].saldo,
-            senha: senha !== undefined ? bcrypt.hashSync(senha, 10) : clientes[index].senha
-        };
-
-        return res.status(200).json({
-            mensagem: 'Cliente atualizado com sucesso',
-            cliente: clientes[index]
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const deletarCliente = (req, res, next) => {
+function deletarCliente(req, res, next) {
     try {
-        const idBusca = Number(req.params.id);
-        const index = clientes.findIndex(c => c.id === idBusca);
-
-        if (index === -1) {
-            const erro = new Error('Cliente não encontrado para remoção');
-            erro.status = 404;
-            throw erro;
+        const id = idPositivo(req.params.id);
+        const index = clientes.findIndex(c => c.id === id);
+        if (index < 0 || clientes[index].ativo === false) throw erroHttp(404, 'Cliente não encontrado.');
+        if (clientes[index].saldo !== 0) throw erroHttp(409, 'Cliente possui saldo; resolva-o antes de desativar a conta.');
+        const { consultas } = require('./consultas.controller');
+        if (consultas.some(c => c.idCliente === id && ['AGENDADO', 'EM_ANDAMENTO'].includes(c.status))) {
+            throw erroHttp(409, 'Cliente possui consultas ativas.');
         }
+        clientes[index].ativo = false;
+        require('../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'CLIENTE', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
+        return res.json({ mensagem: `Cliente com ID ${id} desativado (histórico preservado).` });
+    } catch (erro) { next(erro); }
+}
 
-        clientes.splice(index, 1);
-        return res.json({ mensagem: `Cliente com ID ${idBusca} removido com sucesso` });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const verSaldo = (req, res, next) => {
+function verSaldo(req, res, next) {
     try {
-        const idCliente = req.usuario.id;
-        const cliente = clientes.find(c => c.id === idCliente);
+        const cliente = clientes.find(c => c.id === req.usuario.id);
+        if (!cliente) throw erroHttp(404, 'Cliente não encontrado.');
+        return res.json({ cliente: cliente.nome, saldo: cliente.saldo });
+    } catch (erro) { next(erro); }
+}
 
-        if (!cliente) {
-            const erro = new Error('Cliente não encontrado');
-            erro.status = 404;
-            throw erro;
-        }
+function adicionarSaldo(req, res) {
+    // Retirada proposital da recarga livre: somente webhook autenticado do gateway poderá creditar saldo.
+    return res.status(503).json({
+        mensagem: 'Recargas temporariamente indisponíveis até a integração de pagamentos verificados.'
+    });
+}
 
-        return res.json({
-            cliente: cliente.nome,
-            saldo: cliente.saldo
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const adicionarSaldo = (req, res, next) => {
-    try {
-        const idCliente = req.usuario.id;
-        const { valor } = req.body;
-
-        if (!valor || Number(valor) <= 0) {
-            const erro = new Error('Informe um valor de recarga válido');
-            erro.status = 400;
-            throw erro;
-        }
-
-        const cliente = clientes.find(c => c.id === idCliente);
-
-        if (!cliente) {
-            const erro = new Error('Cliente não encontrado');
-            erro.status = 404;
-            throw erro;
-        }
-
-        cliente.saldo += Number(valor);
-
-        return res.json({
-            mensagem: `Recarga de R$ ${Number(valor).toFixed(2)} realizada com sucesso!`,
-            novoSaldo: cliente.saldo
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-module.exports = {
-    listarClientes,
-    criarCliente,
-    atualizarCliente,
-    deletarCliente,
-    verSaldo,        // <-- Nova exportação
-    adicionarSaldo,  // <-- Nova exportação
-    clientes
-};
+module.exports = { listarClientes, criarCliente, atualizarCliente, deletarCliente, verSaldo, adicionarSaldo, clientes };

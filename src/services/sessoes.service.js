@@ -1,0 +1,19 @@
+'use strict';
+// Aplicacao atual em um processo; escala horizontal exige revogacao distribuida.
+const sessoes = new Map();
+const chave = (tipo, id) => `${tipo}:${id}`;
+function registrarSessao(socket) {
+    const key = chave(socket.usuario.tipo, socket.usuario.id);
+    if (!sessoes.has(key)) sessoes.set(key, new Set());
+    sessoes.get(key).add(socket);
+    socket.once('disconnect', () => {
+        const grupo = sessoes.get(key); grupo?.delete(socket);
+        if (!grupo?.size) sessoes.delete(key);
+    });
+}
+function revogarSessoes(tipo, id) {
+    const key = chave(tipo, id), grupo = sessoes.get(key);
+    sessoes.delete(key);
+    for (const socket of grupo || []) socket.disconnect(true);
+}
+module.exports = { registrarSessao, revogarSessoes };

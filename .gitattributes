@@ -1,0 +1,3 @@
+# Os validadores de schema e de migrations dependem das quebras de linha LF.
+prisma/**/*.prisma text eol=lf
+prisma/**/*.sql text eol=lf

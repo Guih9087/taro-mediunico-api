@@ -1,0 +1,12 @@
+'use strict';
+
+module.exports = Object.freeze({
+    INT_MAX: 2147483647,
+    TARIFA_CONSULTA_MAX: 10000000,
+    TARIFA_MINUTO_MAX: 100000,
+    CONSULTA_MAX: 24000000,
+    DURACAO_MIN: 10,
+    DURACAO_MAX: 240,
+    DATA_MIN: Date.parse('1000-01-01T00:00:00.000Z'),
+    DATA_MAX: Date.parse('9999-12-31T23:59:59.999Z')
+});

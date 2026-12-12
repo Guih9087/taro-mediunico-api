@@ -2,8 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "TaroMediunico API",
-    "description": "API REST para agendamento e consultas de tarô em tempo real.",
-    "version": "1.0.0"
+    "description": "API TaroMediunico (desenvolvimento, arrays em memória). Segurança atualizada; pagamentos indisponíveis.",
+    "version": "1.1.0"
   },
   "servers": [
     {
@@ -16,8 +16,24 @@
       "post": {
         "summary": "Autenticar usuário (Cliente, Tarólogo ou Admin)",
         "responses": {
-          "200": { "description": "Login realizado com sucesso" },
-          "401": { "description": "Credenciais inválidas" }
+          "200": {
+            "description": "Login realizado com sucesso"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          }
+        }
+      }
+    },
+    "/tarologos/meu-perfil": {
+      "get": {
+        "summary": "Consultar o próprio perfil de tarólogo, inclusive pendente",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Perfil profissional do usuário autenticado, sem senha" },
+          "401": { "description": "Token ausente, inválido ou conta indisponível" },
+          "403": { "description": "Perfil autenticado não é TAROLOGO" },
+          "404": { "description": "Perfil profissional não encontrado" }
         }
       }
     },
@@ -25,22 +41,17 @@
       "get": {
         "summary": "Listar tarólogos aprovados",
         "responses": {
-          "200": { "description": "Lista de tarólogos cadastrados" }
-        }
-      }
-    },
-    "/consultas": {
-      "get": {
-        "summary": "Listar consultas do usuário logado",
-        "responses": {
-          "200": { "description": "Consultas encontradas" }
+          "200": {
+            "description": "Lista de tarólogos cadastrados"
+          }
         }
       },
       "post": {
-        "summary": "Agendar uma nova consulta",
+        "summary": "Cadastrar tarólogo pendente",
         "responses": {
-          "201": { "description": "Consulta agendada com sucesso" },
-          "400": { "description": "Saldo insuficiente ou conflito de horário" }
+          "201": {
+            "description": "Criado"
+          }
         }
       }
     },
@@ -48,8 +59,212 @@
       "post": {
         "summary": "Avaliar uma consulta finalizada",
         "responses": {
-          "201": { "description": "Avaliação cadastrada com sucesso" }
+          "201": {
+            "description": "Avaliação cadastrada com sucesso"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Verificar saúde do processo",
+        "responses": {
+          "200": {
+            "description": "Servidor ativo"
+          }
         }
+      }
+    },
+    "/clientes": {
+      "post": {
+        "summary": "Cadastrar cliente (saldo inicial zero)",
+        "responses": {
+          "201": {
+            "description": "Criado"
+          },
+          "409": {
+            "description": "E-mail já existe"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar clientes (admin)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista sem hashes"
+          }
+        }
+      }
+    },
+    "/clientes/saldo": {
+      "get": {
+        "summary": "Consultar saldo do cliente",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldo"
+          }
+        }
+      }
+    },
+    "/clientes/saldo/recarga": {
+      "post": {
+        "summary": "Recarga temporariamente desativada",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "503": {
+            "description": "Aguardando gateway de pagamento"
+          }
+        }
+      }
+    },
+    "/consultas": {
+      "post": {
+        "summary": "Agendar consulta (cliente)",
+        "description": "No modo MySQL, Idempotency-Key é opcional. Mesma chave e payload equivalente recuperam o status 201 e o JSON original; chave reutilizada com outro payload gera 409. Sem chave, mantém o comportamento legado. No modo memory, o cabeçalho não habilita idempotência.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "description": "Identificador opaco estável por operação, vinculado ao usuário autenticado. De 1 a 191 caracteres ASCII visíveis, sem espaços. Preservar a mesma chave nos retries.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 191, "pattern": "^[!-~]+$" }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Consulta agendada ou resposta original recuperada"
+          },
+          "400": {
+            "description": "ID, data, duração, tarifa ou cabeçalho inválido; saldo insuficiente"
+          },
+          "409": {
+            "description": "Sobreposição, payload divergente para a chave, operação pendente ou conflito de gravação"
+          },
+          "503": {
+            "description": "Não foi possível confirmar a operação; repetir com a mesma Idempotency-Key"
+          }
+        }
+      }
+    },
+    "/consultas/minhas": {
+      "get": {
+        "summary": "Consultas do usuário autenticado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de consultas"
+          }
+        }
+      }
+    },
+    "/consultas/{id}/status": {
+      "patch": {
+        "summary": "Iniciar, finalizar ou cancelar conforme perfil e estado",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status atualizado"
+          },
+          "403": {
+            "description": "Não autorizado"
+          },
+          "409": {
+            "description": "Transição inválida"
+          }
+        }
+      }
+    },
+    "/admin/estatisticas": {
+      "get": {
+        "summary": "Indicadores agregados do administrador",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Contas ativas e valor das consultas finalizadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["totalClientes", "totalTarologos", "faturamentoGlobal"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "totalClientes": { "type": "integer", "description": "Clientes com conta ativa" },
+                    "totalTarologos": { "type": "integer", "description": "Tarólogos com conta ativa" },
+                    "faturamentoGlobal": { "type": "number", "description": "Soma dos valores das consultas finalizadas, em reais" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Autenticação ausente ou inválida" },
+          "403": { "description": "Perfil sem acesso administrativo" }
+        }
+      }
+    },
+    "/admin/dashboard": {
+      "get": {
+        "summary": "Painel administrativo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Painel"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

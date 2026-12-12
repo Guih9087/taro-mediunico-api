@@ -1,10 +1,7 @@
-// src/routes/auth.routes.js
-
-const express = require('express');
-const router = express.Router();
-const authController = require('../controllers/auth.controller');
-
-// Rota de Login (POST)
-router.post('/login', authController.login);
-
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const { login } = usandoMySQL ? require('../controllers/mysql/auth.controller') : require('../controllers/auth.controller');
+const { limitarLogin } = require('../middlewares/seguranca.middleware');
+router.post('/login', limitarLogin, login);
 module.exports = router;

@@ -1,0 +1,2227 @@
+[
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-1",
+    "nome": "Cavaleiro",
+    "origem": "img/Tarot cigano/1 Cavaleiro baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4feca4a201ffb0598c81fe76d1f617feb92a18efc891e6f08d121350951ae9f6",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-1.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "5e704bfd293ec2494a2e163f076bb802dd9e9e4ccf646469945c0a60216b0fe4",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-10",
+    "nome": "Foice",
+    "origem": "img/Tarot cigano/10 Foice baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "5111a6b87a936e0bf22b926f8fc83515c4ed110341d81a044cccb325b494fac0",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "3cf7e07efc784b2426e886bc9d262bb3149a7205d6a8ba41134951314da522e0",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-11",
+    "nome": "Chicote",
+    "origem": "img/Tarot cigano/11 Chicote baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "77c47ae1c572dd1b5668ce19c8cd18e544ae2c42624991e9db996907919715b1",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-11.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "27ee26067550b3ea66ec52b06189e7e1eabb33cf1c50c2ae74c34729a8305c7c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-12",
+    "nome": "Pássaros",
+    "origem": "img/Tarot cigano/12 Passaros.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4c9342983aa87d6c5c83c84cd576fd88648666c0b55625f54ee64ba5d792c4ee",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-12.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "da3b361a16fa8bc333829383876993195361f9f1c1b912cb2c4495dfa4a72a50",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-13",
+    "nome": "Criança",
+    "origem": "img/Tarot cigano/13 Criança.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9cd637dff0019274cda17f857f138369918093e3444f1d40a4f49a8569f86fb1",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-13.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "72fd9efe72e8d66952c91ef201cef5f24a089a6aa053ca1c7bb26459a9025baf",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-14",
+    "nome": "Raposa",
+    "origem": "img/Tarot cigano/14 Raposa baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "0a538880b9669069b0fe09a14c5a83978e24b8953fe9e764dc09abcdee9e6f3c",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-14.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "48c41f497887ef09e15ec347cf7fae17793ff7a50f752764fa483712bb86d8b8",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-15",
+    "nome": "Urso",
+    "origem": "img/Tarot cigano/15 Urso baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "d087771d1216dce09aea8feaf3ccff88ab595b5b473cef8d23b64d375924270a",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-15.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "334eccf85a2c197a39f5f6c85dc18e6df537af7a123c96460c924aa867c53be0",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-16",
+    "nome": "Estrelas",
+    "origem": "img/Tarot cigano/16 Estrelas baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "fb38bff1c8c32784707f70f1c8dd600515e5fed5d2536e929bea302b684b36f3",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-16.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "7180084442427b889491d6a00af5a77b1a6e6ddd4887f857cac01963a560aba1",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-17",
+    "nome": "Cegonha",
+    "origem": "img/Tarot cigano/17 Cegonha baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "0936faffc21c16b0f95be2307540aa62400af5c2a0c7a3e854fd20372cbe528d",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-17.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "dc6aa9f2508b6acf0ff1fce939523b83c41b16c30f7c26ed7b8df49046a00e8a",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-18",
+    "nome": "Cachorro",
+    "origem": "img/Tarot cigano/18 Cão baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "2dca737218c8f7e729f754d55ff0436207c8f65a0212e94e22604cb325f37f5d",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-18.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "76b24f37d679b670359a407a22d40bd6d860f835d188e1f9424d473a9c4f7fb4",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-19",
+    "nome": "Torre",
+    "origem": "img/Tarot cigano/19 Torrre baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8dffc49a8808afa3271316beaefd0375320c45aad1af20a3a448a44d51dde2d3",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-19.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d061028f5c5eef4ef7daf231f49a92ffe5cabb500e493331f44bb70075dbaa40",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-2",
+    "nome": "Trevo",
+    "origem": "img/Tarot cigano/2 Trevo baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "54d160c5175348a9e77ef1a961f15f5ac920976a2b309a7a5d9d67a2cce363c7",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-2.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "45f1f620c1d333792f815b9d4aefa5260c8b518b98f273bd71ffb2c8ca6fd5e6",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-20",
+    "nome": "Jardim",
+    "origem": "img/Tarot cigano/20 Jardin.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "3b64107dcc3417ff8897ac606e4f7774177bdd219cd6bc11f837e30d8f872cf9",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-20.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "0e70a49a20498168751afad8ab9a786eefe573db84c636470463c1a7d3c369ba",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-21",
+    "nome": "Montanha",
+    "origem": "img/Tarot cigano/21 Montanha.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "a33c1ae0ed32658acf914888d51f4b5e56076151804613a8c8355cf406e91dff",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-21.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "3f2169459dafcbab82cd749f3786f3c825996ccac931c245272942b943222372",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-22",
+    "nome": "Caminhos",
+    "origem": "img/Tarot cigano/22 Caminhos.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "58cef72653dfb924b3650b7568b6e93774933c6bdd9c401f904baa259423b0bf",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-22.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f8a4aaab3f73f3095f819c1378cc17a1946a92f0a578df83cbf741a7122617da",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-23",
+    "nome": "Ratos",
+    "origem": "img/Tarot cigano/23 Ratos.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4517743f7cf6105a14b6314adb3b0b13a233bbf6aaef3b72c2af389c0ec813b0",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-23.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "ef9bf0e24805e6445521b2a031380ac0287915f781130f783708aed9bf06fd62",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-24",
+    "nome": "Coração",
+    "origem": "img/Tarot cigano/24 Coração.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "a64c91c5e3cc309389e2c5bc9e4661ff23d84a1fe8c86bd1396fc1f49bd4c30a",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-24.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "057067647b1f45684df15435da38281dcaae9b6e1b3af5971c5f7a56c96920e8",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-25",
+    "nome": "Anel",
+    "origem": "img/Tarot cigano/25 Anel.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "803cfb5cd530528918219551178590597de9bc3135856912339bd5402b1771a0",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-25.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f5cc7e67b44e29e60684361f95b695348e204ee03d678966ef7376bb668950f8",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-26",
+    "nome": "Livro",
+    "origem": "img/Tarot cigano/26 Livro.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "77b17ba6b6029627c325fa9220c544ab2124b20ab1ad1b8fb7ef2053b4a9f090",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-26.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "34d319c27edefddf1d41d062c293e43c6c41b01a6a267faf7cb7e7eeda007c8f",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-27",
+    "nome": "Carta",
+    "origem": "img/Tarot cigano/27 Carta.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "81ac8dd822fab42a4a88e744848749efe0ef5e7a8e565c211a52e5783c6ee6ab",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-27.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "45965e8f6fb05333f632eb71865d819570259ad07e0d50166ffd2331e54b1dd0",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-28",
+    "nome": "Homem",
+    "origem": "img/Tarot cigano/28 Homem.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9379645bfc89e20276a702cbffead166d8125eee32caa71d239f4265f0ee563e",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-28.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "43e14883195e212c33879d21ae7889a74b37eea22f2809cb8e1eb6d0bbbfd61c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-29",
+    "nome": "Mulher",
+    "origem": "img/Tarot cigano/29 Mulher.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "78b50d2ebd2c2ab9faf77cce0add744d860a5a70387c67be611d17921f69bccc",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-29.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "2c027b92f03bdcc7883fa36b53fdef91394d9dbb58c7f66d036349bb25ee7644",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-3",
+    "nome": "Navio",
+    "origem": "img/Tarot cigano/3 Navio baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "c08bce878ad676a7392689481a10887c107319101eecac11b082e0b9c5153006",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-3.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "2632590afdf0732d84ba80ad3f7888dbca84c5fb29aecd019c940e027f00a851",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-30",
+    "nome": "Lírios",
+    "origem": "img/Tarot cigano/30 Lirios.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "b713f693d9bf7f1264e58d2273e89699e2f8bc99524066e8b7ddeb37dbc73381",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-30.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "bc1dd42e817a3850c1064c203da8695deb8b9e6c2ff2ccf62e1d52d3996c5c7d",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-31",
+    "nome": "Sol",
+    "origem": "img/Tarot cigano/31 Sol.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "a27322b1b906be49d9bb4ab19b64761352d170b96f8cb31b76567b6281136fd2",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-31.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9caca0adce2f2e226228cdf7bb3c3496bb2a10d9ed3ef69df266bbf5f053b222",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-32",
+    "nome": "Lua",
+    "origem": "img/Tarot cigano/32 Lua.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "dc2a6d7610da15a9365a9a48cd19efef2304dc3ac2f33f562a10ed9106c4481c",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-32.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "1b52ec6b4d7d3026654773e263ab462258558b47f5ab0bfe0911ad8ddf9abe01",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-33",
+    "nome": "Chave",
+    "origem": "img/Tarot cigano/33 Chave.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "98c0d92be41c1f6df4e59dd89fb743c05fc599dc803937291178c3599e9b5118",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-33.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b81025919e34e7082eef3cd674a83f678a47523a7da5e6b258dd995425cbfbfa",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-34",
+    "nome": "Peixes",
+    "origem": "img/Tarot cigano/34 Peixes.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "ac7b501970a83521303ece4d0c2f2ab4303697251300d7e3aafba8e026a626ba",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-34.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "0913ebd04800d66be4ea785903d9a691f274e4e53469b9fde0c1a6baeb8f2276",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-35",
+    "nome": "Âncora",
+    "origem": "img/Tarot cigano/35 Ancora.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "169d06aa3f6b6bb6262e79dd56c437cf5ce312f7343f8dca3290f0b367ee6e30",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-35.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f37914f4445a39a31a5ff52ff09b0adb36f0f48558c6044761e01ab99245b1a9",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-36",
+    "nome": "Cruz",
+    "origem": "img/Tarot cigano/36 Cruz.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "273d8791a3a5141f2b832bd0ce578b93720484391094a25f98555d4b8b9c0e42",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-36.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "a92981d6c5b9814e8f3965f53110b20e97ac789666be06484223d7c6c58cba88",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-4",
+    "nome": "Casa",
+    "origem": "img/Tarot cigano/4 Casa baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f0b86c828a67650187199570948d27ffddb87292a0ff0da754646fa34aec7b6b",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-4.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "5e89eb15ab88c4747214a90bad47dd5e1b7c945498785535981542d9787c50ff",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-5",
+    "nome": "Árvore",
+    "origem": "img/Tarot cigano/5 Arvore baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f20cbd6a9668d894bb7c62be63cdbb8161101444e07a354a0f5a845659b38bc9",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-5.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "c960b34dac49c3cc121ab607220d4c3a34c9190853f7ebca97943d70e92761c1",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-6",
+    "nome": "Nuvens",
+    "origem": "img/Tarot cigano/6 Nuvens baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "3ce19f6a24a49f885924a97c156a6c6e807da5d78e0d898729bc85f6ede74e6c",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-6.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "08c1bb27eed3607c960c550f64d753ee692d3277f6d8c66b43568570dc1ef67f",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-7",
+    "nome": "Cobra",
+    "origem": "img/Tarot cigano/7 Cobra baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "6adef480c00ffa3db7a57fdc8154797850f18f45c13bec62e341186c51bc6448",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-7.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d723a427263b50ecba6be543b38a2d3edaeb67731265f50235693b17f0091139",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-8",
+    "nome": "Caixão",
+    "origem": "img/Tarot cigano/8 Caixão baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "da35b71a92beb644b3e54617ed1667c22c7fbe1d43a387618c795e3c026d65f6",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-8.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "29e310e5a840ce9a0a9a3addf77d83fb1d8fb5f7f17460597f887a725f523ac4",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": "lenormand-9",
+    "nome": "Buquê",
+    "origem": "img/Tarot cigano/9 Flores baralho cigano.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "e5ab76e5147c8fd022133745a2bd4c96d934dcd7ae8d4d0aca85d22886aa28b9",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-9.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f10a0bf3c1ba932cda1318393d7860e1491a8ed6cad6764bb93b0df19e0ecb47",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "petit-lenormand",
+    "cartaId": null,
+    "nome": "Verso — Baralho Cigano",
+    "origem": "img/Tarot cigano/Verso.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "baf849cdc9fe888f89e0fae83bcaf46da050b306f88b87647e4a9dab65185048",
+    "exportacao": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/verso.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "67d6e293c258888d259447737c024e77b26e256068ad0bffc1821838ad349382",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-mat",
+    "nome": "O Louco · Le Mat",
+    "origem": "img/Tarot marselha/Arcanos maiores/0 O louco.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "dd8eee1fb224a03f787fd0df02527247b24284b5575fbd51e3f13ac833d7c99a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-mat.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "e130d64560d3c9dc2ad6fc623bf3a986f1b017cdf232984acfa740d5baecc4a9",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-01",
+    "nome": "O Mago",
+    "origem": "img/Tarot marselha/Arcanos maiores/1 O mago.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "d967ab7c1f12bd71df61a0a7aa1e3331f821b32fc38381dfefdf49f576bced6c",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-01.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "3a41dfa7bd52e6585c35914b337a9ca6c56575f4b110015de50220ef172eeea2",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-10",
+    "nome": "A Roda da Fortuna",
+    "origem": "img/Tarot marselha/Arcanos maiores/10 A roda da fortuna.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4e25e2e751956ca8a2b0d318df496d5dfa0c54f3751111fae8d83b78ecbaf8ca",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d203c4ad14c3887e42f25a4027a98003adb2d4fb9ed138c3fde026f58df27775",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-11",
+    "nome": "A Força",
+    "origem": "img/Tarot marselha/Arcanos maiores/11 A força.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8a037a7518dc59e7075879a5a548277c7e453ebc9f30f978e27adec509776872",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-11.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9fb28b43ad0aa561c005799cb1d747540bcc6efc9470c4293b3289fefefe6053",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-12",
+    "nome": "O Enforcado",
+    "origem": "img/Tarot marselha/Arcanos maiores/12 O enforcado.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "6c2b9168a1cae1712cda5e7bbb752cfdd2a988a913993b182a073be7860b1d40",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-12.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "5ffa86dcd9d3c0987f90c82caa6665c898400aebd0848116de7d41c3c56baec7",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-13",
+    "nome": "Arcano sem nome",
+    "origem": "img/Tarot marselha/Arcanos maiores/13 A morte.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "5dd059ab032e9593caf067626518bdff86f52f472e288447ad2640cb7fa116b5",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-13.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "ebd2a9044744287381f0eab6173187418cc689d8129d8e1963c3fd48cb80528e",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-14",
+    "nome": "Temperança",
+    "origem": "img/Tarot marselha/Arcanos maiores/14 A temperança.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "69ed2f1edf79f4eb56040c1a8fe36d2b0821f854cbb0165b73b207a9bc7031a5",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-14.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "be83d502fc2828a8c4dedf06f72b39b8503e79bd7028a52f04aec96c8251112c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-15",
+    "nome": "O Diabo",
+    "origem": "img/Tarot marselha/Arcanos maiores/15 O diabo.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f83c5023271baafd6cd487e3e08ade83a3e92be1b4adb409cf6ab9ca364b7230",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-15.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "3557d0136adf42feb1d0f8c1b9fa9e3d85fc90244633e7230891b6941f930d7c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-16",
+    "nome": "A Casa de Deus",
+    "origem": "img/Tarot marselha/Arcanos maiores/17 A torre.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "6a391f741b5809d32e37b2f16ae9df3cacded69d78c77243cca0c3536bc7a18a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-16.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "8b82acc8df8d38af8a195bc55dbf62bba158aae4923a9a2c7343b91420638cce",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-17",
+    "nome": "A Estrela",
+    "origem": "img/Tarot marselha/Arcanos maiores/18 A estrela.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8d82413ccab6afaa45ceb7172dcda7f930aa11d85e04c16c80bbc8dbcbc24e3b",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-17.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "2193140f4bf66bab17eda5f1ccfa431ccfc24a66e8b09eb6473e24cc4b625366",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-18",
+    "nome": "A Lua",
+    "origem": "img/Tarot marselha/Arcanos maiores/18 Alua.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9d0b8b609c27f7c80b11a2ce528d2da51e3f80d20b6b2952db0997613038fa22",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-18.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d859c23df464e140d283144d6c326547616b6857092aa721c6ba686fe0ff6a78",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-19",
+    "nome": "O Sol",
+    "origem": "img/Tarot marselha/Arcanos maiores/19 O sol.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "ff204f26d2474d59592da30c0d3166e83a335762d91644b2783ae3221e2ee0f5",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-19.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d729ba1990b872c8bcfdee31747e5c60e2eea46c47e3d294f1bace0afdb88872",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-02",
+    "nome": "A Papisa",
+    "origem": "img/Tarot marselha/Arcanos maiores/2 A papisa.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "40e260b806ddc91465b2b225413e95d5e0e981743351e6e6d709e93aa7ffaf71",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b46d9dd1f913d75ba07d1df14dbd6a1f0e4b67a59004aa0c939f2975ceb06c1c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-20",
+    "nome": "O Julgamento",
+    "origem": "img/Tarot marselha/Arcanos maiores/20 O julgamento.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "e2fc2e1894aa9fef863fa6e62b6ada3130917b8dc8ff93c9a860b6fc22f8bf06",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-20.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "4688d51bf43b85480bb63720f991967bd78bc47b0fdf07dba89e7d23bda8f06b",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-21",
+    "nome": "O Mundo",
+    "origem": "img/Tarot marselha/Arcanos maiores/21 O mundo.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "b4217ffb21ae32910e3e473cde3832df2fc0dfe59055876e21ec3d40889e5c43",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-21.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "c15f331f2d413ee75a7bef04ed8700d7a1782d5fd3563352319901e8f4ed7e46",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-03",
+    "nome": "A Imperatriz",
+    "origem": "img/Tarot marselha/Arcanos maiores/3 A imperatriz.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "66ac8fb7e24a19ccbb8623b783bb560208b8173d9090bce45ec42865c9e09989",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-03.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "47e5e615c993ac4a7ecff3591461d13d489e4f677fbd208456ae11fb3e3ed6e3",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-04",
+    "nome": "O Imperador",
+    "origem": "img/Tarot marselha/Arcanos maiores/4 O imperador.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f698cf6def08631d11e61f6281c82e5bcb3c9fcee92679f7c873e295e091a32a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-04.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "eba34e51069204793fa395e202e9c220eecfa90839aed9876793b3815d541f14",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-05",
+    "nome": "O Papa",
+    "origem": "img/Tarot marselha/Arcanos maiores/5 O papa.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "85acc9c315c9bed02af997cc80549c1786c945c4e49d02f1f521390716f8f9b6",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-05.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "fc6718d0bfb056b280fd67db091d8b36ff54926fc9d6f74cc6c2df00be34f180",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-06",
+    "nome": "O Enamorado",
+    "origem": "img/Tarot marselha/Arcanos maiores/6 Os enamorados.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "1444f36e832734120ff941ed886117cb4f5803436d28a93c63d5e95ae8093149",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-06.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "fa65db7cecad991a0e619030718868237fb08cd821203aebe27f0e1393c2b9e3",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-07",
+    "nome": "O Carro",
+    "origem": "img/Tarot marselha/Arcanos maiores/7 O carro.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "496225c28e758fc4cf73d27b9a66df5031a1848f37c0cc2c6164a813b4e272a6",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-07.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d367a491adb9a04f3939633e36865251f75632b3c02569d7ccdba2f81d5793f2",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-08",
+    "nome": "A Justiça",
+    "origem": "img/Tarot marselha/Arcanos maiores/8 A justiça.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "269a53c50268fd0aa657325a0e06e5e26d4a80132d983a655b9a1b52e18fe11d",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-08.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "bc5a2925060cffeb3f3944cf8e3250934cac6127ad6b9b3fa66f1b64597c7ba7",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-maior-09",
+    "nome": "O Eremita",
+    "origem": "img/Tarot marselha/Arcanos maiores/9 O eremita.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8f4475835f680fa0735787c5b55a75e8b6fe03b5b5a8c94581d70b443a9d3fa0",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-maior-09.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "985a3e0887f07b6cb395d3a350629e8a08bb8611b9aee11f83e77a9824fc407b",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-07",
+    "nome": "7 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/07-sete-de-paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "afed56cf18ca04a36caf3076c8415bcba950902ae9e3453ce0dc742a0c21f5bd",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-07.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "6f7776acf86516c08253f7f1f2c9d79605058f626f4437521e553ba3c8281285",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-08",
+    "nome": "8 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/08-oito-de-paus-r02.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "d4c201ba62dd0a17b10f7c5a51f2ce9af283ccd48d298dbfef941d899d1b7d13",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-08.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "79cdd558953a3b37525e8029e4b2becfbfd8cf68cee5ae5c41d2d731bde270a7",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa",
+    "anterior": {
+      "origem": "img/Tarot marselha/Arcanos menores/08-oito-de-paus-r01.png",
+      "sha256": "c6900b2ccac1d5d9a7793b7524a8ad4ba3791492452f0e85f0050a2f66dd1d22",
+      "exportacao": "artes/cartas/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-08.webp",
+      "sha256Web": "822869d1ff24a279ab82caf600d2dae41e20e1f0915b37ccf1bea2b11824c07d"
+    },
+    "aprovacao": "r02 aprovada pelo responsável em 23/11/2026"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-09",
+    "nome": "9 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/09-nove-de-paus-r02.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "fc4720f5ec4065feb4846a8638fc0ff3f7f71b3896dfb26ae88772c98629739a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-09-r02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "98703651fe17789f6e644c78288d5862639317c897bc638c0233f3aa5ef43e46",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa",
+    "anterior": {
+      "origem": "img/Tarot marselha/Arcanos menores/09-nove-de-paus-r01.png",
+      "sha256": "fa12d4d9e9d267632f304b828b388320c344e51d683ce22530ba020f16b023ef",
+      "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-09.webp",
+      "sha256Web": "7b2b58aa99ab95cc0a4208992eaa1b372a323800854786fc0e47d5f4efe5d4fd"
+    },
+    "aprovacao": "r02 aprovada pelo responsável em 23/11/2026"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-01",
+    "nome": "Ás de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/1 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "68ebc2af65d9ededcb2c9d2c1e13058e7457cab3a59b90cd62d7a838ed19e613",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-01.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "012592a56627e2eeed554569523bf3031413cc0cf486ba0174d7bf50ecd0b409",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-01",
+    "nome": "Ás de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/1 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "dd5ad86cf004dd0512953250fc76e1d869552b3c1598dc832da33ddcebe163da",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-01.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "e77a702370d533ee9dc915f11e86a7b1d380f6a268a9ae86197afe1bbad5658b",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-10",
+    "nome": "10 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/10 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4565e60c40946929cb0d856b18a073a86f6507f8dd5fa4390fcb85aed88b454b",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "ba2846fc02641d610c32fce578950d0e59b533597dd7a87e40cbb4671f51f49e",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-10",
+    "nome": "10 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/10-dez-de-paus-r02.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "1ade5634194d5ab0001e6cfc651850381901d64f30637078ecc3f8e9d07655c0",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "49db5e2f871f1f8d6b1cf09f22d8d50174b7ea19ba5bac25be924168c99bd9cf",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa",
+    "anterior": {
+      "origem": "img/Tarot marselha/Arcanos menores/10-dez-de-paus-r01.png",
+      "sha256": "2a0a283d6eb93abbb956115ffffbee5f4d3afecfd74bf12f8ea8b35c4de61b7f",
+      "exportacao": "artes/cartas/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-10.webp",
+      "sha256Web": "1f2fdfada211aee349cb6d180147177ed7b064ecf3aa1f21d46b4c99e5abe14a"
+    },
+    "aprovacao": "r02 aprovada pelo responsável em 23/11/2026"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-valete",
+    "nome": "Valete de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/11-valete-de-paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "d6857653780af17ab01b6ad3f7f1e609ad0dc48b07536e8cf71b91ceed4bcd7e",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-valete.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "fa0f07ecfa1f2fa82463a4f072da420bb504e15600f859c6d29631c49ea63f5c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-cavaleiro",
+    "nome": "Cavaleiro de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/12-cavaleiro-de-paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "70aaa709a96457a924eb7a53c3e7a1a124a9fd8dece53e16e14847143cd7688b",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-cavaleiro.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "4f87a6eab8ea1b8b91983476401ce83268e0dda0ddabc669b7d90c9cf10c436a",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-02",
+    "nome": "2 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/2 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "192547092b6d9a43a320248a551109a00df389a645ac0e3ae13634a3a160994a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "496e501d9b35e33bcedeb68c2a93ef6f5e4eba177b90de727a60f00ddc7be560",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-02",
+    "nome": "2 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/2 de espadas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "2a9e7e55a0009f8c82b1107bfb6214c0438c706d9eb4dde3e3a9605e9a5bd02a",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f29f139c89773956456a97c6c9bacca9c16b11c3422d291d8d87a6bafa60d5b2",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-02",
+    "nome": "2 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/2 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "c556a3d8312a458476eb953d49692ffbaba18bec1ed13af7efb436c995cf9313",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "da685944c2fe45749374df48742fe48c259bf8779fd6bbd4e38889f54178613e",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-03",
+    "nome": "3 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/3 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8e706551027e3688b4cef3dc11da9be7377002646bb6652cedac7f33a92d2dbc",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-03.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "dbc76bcd69d9bb2214e238b97a2e5a0d1a6d20747c51914d16b026680db595d2",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-03",
+    "nome": "3 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/3 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8ac3aad8a7d64317cbb1bd5ee066824a93dd407137b0591c273d5214d1ff22d2",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-03.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "e732fa39629fb1d7b902b2d20e28c9171f51bcbf15e5cde312bf150c4830a92f",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-04",
+    "nome": "4 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/4 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "29e4cc676dbe9dda1eec5e82b6a820b1108091334ccdcccb5817eaf278bab6b1",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-04.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d817808cd30066d303bc3c8e810f028f75cfc6f51196d187f4c8facf4cfa4f43",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-04",
+    "nome": "4 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/4 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4a4f5ecc3e58a8bb7246fbae01b6b43ee6670d86c7e9ab8302ec916aa5ba3f47",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-04.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "436cd614ff2994343221613ef5b9f55bde962de206bc36b92eb2680e1f685919",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-05",
+    "nome": "5 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/5 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "49f2bb1223ca53b9eee191871590703988f49596cf5a30e2c13f24373e3949cc",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-05.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b85e78eb829227888b493c1ea545c658702f6cefc996cd3d7338b6eb4dfd93af",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-05",
+    "nome": "5 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/5 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "7ae52c0c10a52026a3faeb23a74d1d03457ba646be5d5ee55012685042b561bf",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-05.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "26f8eac2b26a4ea387c8a2c8ab6967df86e91eefdd65e80684b1a41db575b3df",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-06",
+    "nome": "6 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/6 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "b3a0dff897c952011b9567f7ee1d37040b693a669ccdfa9f69724d860dbfbb91",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-06.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "1849c93b5d0aef4805f1f7da5f596d133a6f3121e2bea9da8954ded762fdeb0d",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-06",
+    "nome": "6 de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/6 de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "2a78ad5e4e0e8bd52861d22f4222a18a855745660f164eb1fe65e581a8f721d5",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-06.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b2631cbd2d91b82619bcfd041769ce66dba7fc3504c48deab203dfed010b5866",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-07",
+    "nome": "7 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/7 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "c828acb7a3b78537d7c3aca7fddfa94030de47380e0118f0808ccc2c7da1d1f0",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-07.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "66b6265aaa36a801c539d3811752d1da6a91be559ca44352907fc5a681c199a9",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-08",
+    "nome": "8 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/8 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "7bbca4b0916174836aabf0026853f14c6f39640ce975d3a5c671c460e76de8b9",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-08.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "0bc39f418e821d56ee1989eb70e9eb2acf339d6685ca3bfb740dbac423d3af65",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-09",
+    "nome": "9 de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/9 de copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "94e105cc1b1facd4fe8bea4b66ccaf03bb056ac75da47335cf27ea668a547e2d",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-09.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9e9f3c088f13ea5cad96145d0e79ec8e617f0aae7de0c1a0a9f8a0dab1d6d5dc",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-cavaleiro",
+    "nome": "Cavaleiro de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/Cavaleiro de Copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "1641ad678510ba6b2ef050a791e1eb1c85430acc4de73c1aed89167379bb5af6",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-cavaleiro.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "53b0767f2c55cdcef4f18410646768cfc739330899a363352116ed92e7496a7c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-cavaleiro",
+    "nome": "Cavaleiro de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Cavaleiro de Espadas em Vitral.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "fecba99bf48ed5a8c46c932ab6dfcf614d73f9f29079274a5c72664ff42c8d8c",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-cavaleiro.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "5dc9deeb12c9410d7977f254803cbc7784f5e3670cfd2f0046c11f5ec4f1fb98",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-cavaleiro",
+    "nome": "Cavaleiro de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Cavaleiro de Ouros em vitral celeste.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "97b008cdc8ec4f04a64ef6c66149b6cda85af793b2d95856052b704b21e2cdf0",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-cavaleiro.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "39cab1b9799515d7186003d8a7fb344edb9c7fef29b6c4be62578af34297a9c0",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-05",
+    "nome": "5 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Cinco de Espadas em Moldura Celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "c5419fb3d742179286cbf996d887b8187165d7fefbda9982fa32637910a9fb16",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-05.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "2c7415fd09708b3874f80d6c50c82ab950c4d95ce0e252f58ed5c67ed13a5d29",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-05",
+    "nome": "5 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Cinco de Ouros em vitral celeste.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "115b67940f54b8ea6473629af98fdbefa72f0ab1f94db12e2aec5ac00e2986cf",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-05.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "894a698e562e087261b2cb0a3216ffb926b6bed4e0236e45d0327a29b351eff7",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-10",
+    "nome": "10 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Dez de Espadas em vitral dourado.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "e54970d6246c40b9c39e2e7a132a7f7fc19321216a0aa837e0e8046b3a965ecd",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "ff9044bc9448f1fecea6f0a0d71806713e1f97a627d3ae6bdbd625f91fb4a586",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-10",
+    "nome": "10 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Dez de Ouros.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f9ffdec482d601f027a1bab3c8c5d65d7f543702db78c8175e97110f74bfb656",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-10.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "4adcd7cb3c335d4e6440c17659634e8e1c69e43dbf38178414b997257b2ad256",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-02",
+    "nome": "2 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Dois de ouros em harmonia.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "865139288c07e277a8cf70cf916506871ae1e21f376d9136f746d804d1ed51ad",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-02.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "4705dec17a80736f8a5d46fc4f610f764bcd4faf4fcbb8aa7a514bb94cbde0d1",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-09",
+    "nome": "9 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Nove de Espadas em vitral celeste.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "f41e8819787c19f7dac44d31766aaca7e4badb9da8ce1651fd1026233136bd39",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-09.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b9105895357fa5917303ad2a1a4629a73cc899c861879061ecee2a14570f2050",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-09",
+    "nome": "9 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Nove de Ouros em grade dourada.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "7e288883e197144e496f3a64aeb7cca3a8af3ec6ecc1cef2e897b71bf8b2e775",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-09.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "f550e6d3a4ac5b6c92271394c0ef433e4cddc2fbded11793533ce298f1400fc8",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-08",
+    "nome": "8 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Oito de Espadas em moldura dourada.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "e958c06ea45d60f17f3480ed8ee9602a89c3e10bfb575d72bc60922f5bd2420c",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-08.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "b1221dc228f66323446a59ff17ffb221cce4c589e83c382a47aaa531fe5ea64d",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-08",
+    "nome": "8 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Oito de Ouros com oito moedas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "3948d35c929f19575120fc58c9e403c03fd772aa80baa672a37b3392fb38dd2f",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-08.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "955d6b702c69241eb55e0bf1b948a01746c74ea7b69ee7842e177ec18e56e48e",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-04",
+    "nome": "4 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Quatro de Ouros Celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "079f6ea8ac4513e0f0a205b854a6b1f2d763514f76c7edb91bf0473aabbe5404",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-04.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "caae9e03304af71719fd96a2841c59e647e9991e99ac62c95769c951ade8b28b",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-rainha",
+    "nome": "Rainha de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/Rainha de Copas no trono.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "65cdd47cd1be8938e0614712df2c197271e346507d45a17603e51c534c7955a4",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-rainha.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "1999128729f5a7c576ddadef791a9b915455a17b2e84324865a95789597d4fb7",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-rainha",
+    "nome": "Rainha de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Rainha de Espadas no Vitral Celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "cc2208cde1c86c757da93925926e8a4a8a7246d2f13c2a9361f1c6948f413818",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-rainha.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9883c031216d6315dca7559d5c8ca3c8edbd22e1f1a9154c897094b0821d6391",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-rainha",
+    "nome": "Rainha de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Rainha de Ouros.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "3f9623b76490403f25192f9d7aa3825a60b03a7a734b101f04ad55bc779b1d18",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-rainha.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "91b91338c38b60612ede7559097bbf285e03d883a756102bb6ab3f0ddc25f798",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-rainha",
+    "nome": "Rainha de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/Rainha de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "78a39bbb6ab100ca3b6783cad79faa852a893b28b3b6969a9486327206f4f390",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-rainha.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "dc4cbb8be832b4f43ddb1b4ffe90f152d5d0c6235657fa4b9cbfce16bcee1abd",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-rei",
+    "nome": "Rei de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/Rei de Copas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "0b0a0ff8403fd18c8c675b94a75bb1bc797e26647dc6435dac94401d81d776cc",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-rei.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9eb618e2b042a7aa2b50bfc41ea440085d903a0389b859c185c9ec4d6d3216e9",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-rei",
+    "nome": "Rei de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Rei de Espadas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9b70304acbadd5cf662b39708a747bc334a1c37f0969bf47f52e4a48c97013a6",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-rei.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d57cabc16c022faacd09b5c77cfae855d947e120e9ef6ded33ab71c7c84cca0b",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-rei",
+    "nome": "Rei de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Rei de Ouros no trono.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "0ee5c22c89e5f6558fbd263d8ccefcde231a46bd45f02cc1c185e4367d05e0ec",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-rei.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "866fa9ae6c5a71713ee8dc5e97fec55cf7077d05849bdf7201407b4997462212",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-paus-rei",
+    "nome": "Rei de Paus",
+    "origem": "img/Tarot marselha/Arcanos menores/Rei de paus.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "32656940e2baa010411ba6edd375f60d51ee0a17c3e94cbc48943babfe9cdc7d",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-paus-rei.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "8497299afeb191db57df53faf2f78b4a2ec164165c721a5bea829a27be2a6441",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-06",
+    "nome": "6 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Seis de Espadas em Moldura Dourada.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9aa8c013f87bfb718b20d77d695d0566fef0968ed71a09e4a27fd1f610d8abc0",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-06.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "dc803c6cc60ec97a5062bb96fba3a9d00fcb3daddb443890094dd7c33e9c143f",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-06",
+    "nome": "6 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Seis de Ouros Celestiais.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "e23c81408a00b6bb111f9facea265d1890b5a076bb31c9ec01b8456bad65f778",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-06.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "fe0607c696ba3080acad99f71b28cc083414b1532ecf117c210a7b22d9a24eef",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-07",
+    "nome": "7 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Sete de Espadas em Moldura Dourada.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "8a00857e0fcb1164bffaa0a709eafc6bb627886f13541042bb2cc3b06cb87283",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-07.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "9b56365c312e0ef33ae2fa9392f7a049b4c4c416469f656493a55c77cdd2c659",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-04",
+    "nome": "4 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Tarô Quatro de Espadas.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "43cd0ea449c9236b14b9a818eb9de8cd04a2e34a77cd5577cdd34c483118ac08",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-04.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "7546151712c5d39b4576c5839094292dfe64532af91ed9849c7192913265ae1a",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-07",
+    "nome": "7 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Tarô Sete de Ouros Celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "cd2a3090133168a7aa69b022e9fe282738cbe48abc2445b2e94e3d8f3733d7c5",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-07.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "c4bd8aef08fc4ae48d225607b0e7975025ada911adb9e6ab0ebcc397aa92a30d",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-03",
+    "nome": "3 de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Três de Espadas em Moldura Dourada.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "45ece6d451ee9b3aa2bbf3a9568033b316aa0990c7f47b53313b83beaf498d89",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-03.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "27a4b155db891327a88fac28519a0039cf321a2253cad5b17cf754f6d0415048",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-03",
+    "nome": "3 de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Três de Ouros em vitral celeste.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9d066ef50ae020e95a6e8f023d44f493749f55d10156253b055834288475cde8",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-03.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "79f8e8aea855e10353bd4a855370152c635ca6ae2b2e4b25bebf60ccc54abcc8",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-copas-valete",
+    "nome": "Valete de Copas",
+    "origem": "img/Tarot marselha/Arcanos menores/Valete de Copas com Cálice.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "b05fdcc5a5fee47fb5a96ee7219fc5a11ad1fd78c967db9f5b90a3fd111242b1",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-copas-valete.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "03bfa6a6cb10cae733dc6a26717b95b38084b7dbb7462f693da2a1cf1905ecc1",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-valete",
+    "nome": "Valete de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Valete de Espadas em vitral celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "c7300dbbc0a257f8765eb99c18754e314b05b52213ca0f4a037a6bae640f8b31",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-valete.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "d6e04ea56de0f13f9792fe957de848985f763c9e989b399c118c0d409e0a2d16",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-valete",
+    "nome": "Valete de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Valete de Ouros em vitral celeste.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "93605063bc10be131500c5dedeb0669d3ff660e80c4cce61d0e7694106e0a59f",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-valete.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "94c7d3894d8518182552fc6123bef3951d3b5357104d727beaef78ffc5cc220e",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-espadas-01",
+    "nome": "Ás de Espadas",
+    "origem": "img/Tarot marselha/Arcanos menores/Ás de Espadas celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "1d2e861a7587f605dd4f9397dd37f8b30c2a7b8b8caa3a0168f2ae39f347803c",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-espadas-01.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "4952e7be66e4772f9bea98fe671c89d1f99edd96c55d36720bfbdc44ca928c73",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": "marselha-ouros-01",
+    "nome": "Ás de Ouros",
+    "origem": "img/Tarot marselha/Arcanos menores/Ás de Ouros Celestial.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "4c95f5d38401672732740df731a51dc356aafcf5dc7c3f032f8368d3bfb093de",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-ouros-01.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "cef1e418be96cb821596b503281cca7dc3a28e190dad62a87f20fd18f72238fc",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  },
+  {
+    "sistema": "tarot-marselha",
+    "cartaId": null,
+    "nome": "Verso — Tarot de Marselha",
+    "origem": "img/Tarot marselha/Verso marselha.png",
+    "dimensoes": [
+      1024,
+      1536
+    ],
+    "sha256": "9153d3fae31a1669c51cab0e656a9bc7a80f737a4df6c39729c7a2e47502c279",
+    "exportacao": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/verso.webp",
+    "dimensoesWeb": [
+      800,
+      1200
+    ],
+    "sha256Web": "7619f0f38e8e681491923d280b3110188df1fd09bfa9bc3a545744737eab6d2c",
+    "conferencia": "identidade-conferida",
+    "publicacao": "ativa"
+  }
+]
