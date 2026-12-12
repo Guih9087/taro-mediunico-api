@@ -1,0 +1,346 @@
+// Schema completo TEMPO_V1, promovido ao ambiente dev na Etapa E2.
+// Prisma 6.x: CommonJS / Node.js. Valores financeiros armazenados em centavos.
+// CHECKs, ENGINE e collations específicos: migration inicial e ETAPA2_6_3.md.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum TipoUsuario {
+  CLIENTE
+  TAROLOGO
+  ADMIN
+}
+
+enum StatusTarologo {
+  PENDENTE
+  APROVADO
+  BLOQUEADO
+}
+
+enum StatusConsulta {
+  AGENDADO
+  EM_ANDAMENTO
+  FINALIZADO
+  CANCELADO
+}
+
+enum TipoMovimento {
+  CREDITO_DEMO
+  DEBITO_CONSULTA
+  ESTORNO_CONSULTA
+  CREDITO_PAGAMENTO
+}
+
+model Usuario {
+  operacoesMesaAstral OperacaoMesaAstral[]
+  presencasAtendimento PresencaAtendimento[]
+  eventosAtendimento EventoAtendimento[]
+  id                 Int                 @id @default(autoincrement())
+  nome               String              @db.VarChar(100)
+  email              String              @unique @db.VarChar(254)
+  senha              String              @db.VarChar(255)
+  tipo               TipoUsuario
+  ativo              Boolean             @default(true)
+  saldoCentavos      Int                 @default(0)
+  criadoEm           DateTime            @default(now())
+  atualizadoEm       DateTime            @updatedAt
+  perfilTarologo     PerfilTarologo?
+  consultasCliente   Consulta[]          @relation("ClienteConsultas")
+  consultasTarologo  Consulta[]          @relation("TarologoConsultas")
+  mensagens          Mensagem[]
+  movimentos         MovimentoCarteira[]
+  operacoesIdempotentes OperacaoIdempotente[]
+  avaliacoesCliente  Avaliacao[]         @relation("ClienteAvaliacoes")
+  avaliacoesTarologo Avaliacao[]         @relation("TarologoAvaliacoes")
+}
+
+model PerfilTarologo {
+  usuarioId             Int            @id
+  usuario               Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  especialidade         String         @default("") @db.VarChar(120)
+  bio                   String         @db.Text
+  valorConsultaCentavos Int            @default(0)
+  valorMinutoCentavos   Int            @default(0)
+  disponivel            Boolean        @default(false)
+  status                StatusTarologo @default(PENDENTE)
+}
+
+model Consulta {
+  mesaAstral MesaAstral?
+  atendimento AtendimentoConsulta?
+  id                Int                 @id @default(autoincrement())
+  idCliente         Int
+  cliente           Usuario             @relation("ClienteConsultas", fields: [idCliente], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  idTarologo        Int
+  tarologo          Usuario             @relation("TarologoConsultas", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dataHora          DateTime
+  fimPrevisto       DateTime
+  duracaoMinutos    Int
+  valorCentavos     Int
+  status            StatusConsulta      @default(AGENDADO)
+  criadoEm          DateTime            @default(now())
+  atualizadoEm      DateTime            @updatedAt
+  valorMinutoCentavosAplicado Int
+  operacoesIdempotentes OperacaoIdempotente[]
+  mensagens         Mensagem[]
+  avaliacao         Avaliacao?
+  movimentos        MovimentoCarteira[]
+  @@index([idCliente, status, dataHora])
+  @@index([idTarologo, status, dataHora])
+}
+
+model Mensagem {
+  id           Int      @id @default(autoincrement())
+  idConsulta   Int
+  consulta     Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  idEmissor    Int
+  emissor      Usuario  @relation(fields: [idEmissor], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  mensagem     String   @db.VarChar(2000)
+  criadoEm     DateTime @default(now())
+  @@index([idConsulta, criadoEm])
+  @@index([idEmissor])
+}
+
+model MovimentoCarteira {
+  liquidacaoAtendimento AtendimentoConsulta? @relation("EstornoAtendimento")
+  id                Int            @id @default(autoincrement())
+  idUsuario         Int
+  usuario           Usuario        @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  idConsulta        Int?
+  consulta          Consulta?      @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tipo              TipoMovimento
+  valorCentavos     Int
+  chaveIdempotencia String         @unique @db.VarChar(191)
+  criadoEm          DateTime       @default(now())
+  @@index([idUsuario, criadoEm])
+  @@unique([idConsulta, tipo])
+}
+
+model Avaliacao {
+  id            Int      @id @default(autoincrement())
+  idConsulta    Int      @unique
+  consulta      Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  idCliente     Int
+  cliente       Usuario  @relation("ClienteAvaliacoes", fields: [idCliente], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  idTarologo    Int
+  tarologo      Usuario  @relation("TarologoAvaliacoes", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  nota          Int
+  comentario    String   @db.Text
+  criadoEm      DateTime @default(now())
+  @@index([idTarologo, criadoEm])
+  @@index([idCliente])
+}
+
+// PROCESSANDO só deve existir dentro da transação de agendamento, sem commit isolado.
+enum EstadoOperacaoIdempotente {
+  PROCESSANDO
+  CONCLUIDA
+}
+
+model OperacaoIdempotente {
+  id            Int @id @default(autoincrement())
+  idUsuario     Int
+  usuario       Usuario @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  escopo        String @db.VarChar(32)
+  chaveHash     String @db.Char(64)
+  payloadHash   String @db.Char(64)
+  estado        EstadoOperacaoIdempotente @default(PROCESSANDO)
+  idConsulta    Int?
+  consulta      Consulta? @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  statusHttp    Int?
+  resposta      Json?
+  criadoEm      DateTime @default(now())
+  @@unique([idUsuario, escopo, chaveHash], map: "OperacaoIdempotente_usuario_escopo_chave_key")
+  @@index([idConsulta])
+}
+
+
+enum FaseAtendimento {
+  AGUARDANDO
+  EM_ATENDIMENTO
+  PAUSADO
+  ENCERRADO
+}
+
+enum EstadoLiquidacaoAtendimento {
+  AGUARDANDO
+  PENDENTE
+  CONCLUIDA
+}
+
+model AtendimentoConsulta {
+  idConsulta                 Int @id
+  consulta                   Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  politicaVersao             String @db.VarChar(24)
+  geracaoProcesso            String @db.Char(36)
+  estado                     FaseAtendimento @default(AGUARDANDO)
+  revisao                    BigInt @default(0)
+  inicioPrevisto             DateTime @db.DateTime(3)
+  fimPrevisto                DateTime @db.DateTime(3)
+  duracaoContratadaMs         Int
+  tarifaMinutoCentavos        Int
+  debitoOriginalCentavos      Int
+  iniciadoEm                 DateTime? @db.DateTime(3)
+  pausaDesde                 DateTime? @db.DateTime(3)
+  intervaloInicioEm          DateTime? @db.DateTime(3)
+  confirmadoAteEm            DateTime? @db.DateTime(3)
+  ultimoProcessadoEm         DateTime @db.DateTime(3)
+  tempoFaturavelMs            Int @default(0)
+  encerradoEm                DateTime? @db.DateTime(3)
+  motivoEncerramento         String? @db.VarChar(32)
+  estadoLiquidacao           EstadoLiquidacaoAtendimento @default(AGUARDANDO)
+  cobradoCentavos            Int?
+  estornoCentavos            Int?
+  liquidadoEm                DateTime? @db.DateTime(3)
+  idMovimentoEstorno         Int? @unique
+  movimentoEstorno           MovimentoCarteira? @relation("EstornoAtendimento", fields: [idMovimentoEstorno], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  presencas                  PresencaAtendimento[]
+  intervalos                 IntervaloAtendimento[]
+  eventos                    EventoAtendimento[]
+  @@index([estado, fimPrevisto])
+  @@index([estadoLiquidacao, encerradoEm])
+}
+
+model PresencaAtendimento {
+  id                  String @id @db.Char(64) // SHA-256 do handle interno, nunca JWT
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  idUsuario           Int
+  usuario             Usuario @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  papel               TipoUsuario
+  geracaoProcesso     String @db.Char(36)
+  pronto              Boolean @default(false)
+  sequencia           BigInt @default(0)
+  confirmadoEm        DateTime @db.DateTime(3)
+  expiraEm            DateTime @db.DateTime(3)
+  revogadaEm          DateTime? @db.DateTime(3)
+  @@index([idConsulta, papel, revogadaEm, expiraEm])
+  @@index([idUsuario])
+}
+
+model IntervaloAtendimento {
+  id                  BigInt @id @default(autoincrement())
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  ordem               Int
+  inicioEm            DateTime @db.DateTime(3)
+  fimEm               DateTime @db.DateTime(3)
+  motivo              String @db.VarChar(32)
+  @@unique([idConsulta, ordem])
+  @@index([idConsulta, inicioEm])
+}
+
+model EventoAtendimento {
+  id                  BigInt @id @default(autoincrement())
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  sequencia           BigInt
+  chaveEvento         String @unique @db.Char(64)
+  tipo                String @db.VarChar(32)
+  ocorridoEm          DateTime @db.DateTime(3)
+  idAtor              Int?
+  ator                Usuario? @relation(fields: [idAtor], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dados               Json
+  publicadoEm         DateTime? @db.DateTime(3)
+  @@unique([idConsulta, sequencia])
+  @@index([idAtor])
+  @@index([publicadoEm, ocorridoEm])
+}
+
+// Cinco modelos novos; nenhuma coluna financeira é alterada.
+enum FaseMesaAstral {
+  PREPARADA
+  EMBARALHADA
+  DISTRIBUIDA
+  ENCERRADA
+}
+
+model MesaAstral {
+  idConsulta Int @id
+  consulta Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  instancia String @unique @db.Char(36)
+  revisao Int @default(0)
+  eventoId String @unique @db.Char(36)
+  acao String @db.VarChar(24)
+  fase FaseMesaAstral @default(PREPARADA)
+  catalogo Json?
+  metodoId String? @db.VarChar(64)
+  tiragemAtualId String? @unique @db.Char(36)
+  tiragemAtual TiragemAstral? @relation("TiragemAtual", fields: [idConsulta, tiragemAtualId], references: [idConsulta, id], onDelete: Restrict, onUpdate: Restrict)
+  tiragens TiragemAstral[] @relation("TiragensMesa")
+  operacoes OperacaoMesaAstral[]
+  criadoEm DateTime @default(now()) @db.DateTime(3)
+  atualizadoEm DateTime @updatedAt @db.DateTime(3)
+  @@unique([idConsulta, tiragemAtualId])
+}
+
+model TiragemAstral {
+  id String @id @db.Char(36)
+  idConsulta Int
+  mesa MesaAstral @relation("TiragensMesa", fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  atualDe MesaAstral? @relation("TiragemAtual")
+  abertaParaConsulta Int? @unique
+  sistemaId String @db.VarChar(64)
+  edicaoId String @db.VarChar(64)
+  catalogoVersao Int
+  artesVersao String @db.VarChar(64)
+  metodoId String @db.VarChar(64)
+  quantidade Int
+  catalogo Json
+  fase FaseMesaAstral
+  ordem CartaTiragemAstral[]
+  posicoes PosicaoMesaAstral[]
+  criadaEm DateTime @default(now()) @db.DateTime(3)
+  encerradaEm DateTime? @db.DateTime(3)
+  @@unique([idConsulta, id])
+  @@index([idConsulta, criadaEm, id])
+}
+
+model CartaTiragemAstral {
+  idTiragem String @db.Char(36)
+  tiragem TiragemAstral @relation(fields: [idTiragem], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  ordem Int
+  cartaId String @db.VarChar(64)
+  metadados Json
+  posicao PosicaoMesaAstral?
+  @@id([idTiragem, ordem])
+  @@unique([idTiragem, cartaId])
+}
+
+model PosicaoMesaAstral {
+  idTiragem String @db.Char(36)
+  posicao Int
+  cartaId String @db.VarChar(64)
+  carta CartaTiragemAstral @relation(fields: [idTiragem, cartaId], references: [idTiragem, cartaId], onDelete: Restrict, onUpdate: Restrict)
+  tiragem TiragemAstral @relation(fields: [idTiragem], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  rotulo String @db.VarChar(120)
+  revelada Boolean @default(false)
+  @@id([idTiragem, posicao])
+  @@unique([idTiragem, cartaId])
+}
+
+model OperacaoMesaAstral {
+  id BigInt @id @default(autoincrement())
+  idConsulta Int
+  mesa MesaAstral @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  operacaoId String @db.Char(36)
+  assinatura String @db.Char(64)
+  revisao Int
+  eventoId String @unique @db.Char(36)
+  idAtor Int?
+  ator Usuario? @relation(fields: [idAtor], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  acao String @db.VarChar(24)
+  publico Json
+  ocorridoEm DateTime @default(now()) @db.DateTime(3)
+  publicadoEm DateTime? @db.DateTime(3)
+  @@unique([idConsulta, operacaoId])
+  @@unique([idConsulta, revisao])
+  @@index([publicadoEm, idConsulta, revisao])
+  @@index([idAtor])
+}

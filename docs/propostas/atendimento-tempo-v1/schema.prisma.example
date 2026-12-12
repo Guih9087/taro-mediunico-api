@@ -1,0 +1,99 @@
+// PROPOSTA PARA REVISAO. Fragmento a acrescentar ao schema ativo SOMENTE na fase autorizada.
+// Nao e um schema autonomo, nao e consumido pelo Prisma e nao altera o client atual.
+// Acrescentar as backrelations nos modelos existentes:
+// Consulta: atendimento AtendimentoConsulta?
+// Usuario: presencasAtendimento PresencaAtendimento[]
+//          eventosAtendimento EventoAtendimento[]
+// MovimentoCarteira: liquidacaoAtendimento AtendimentoConsulta? @relation("EstornoAtendimento")
+
+enum FaseAtendimento {
+  AGUARDANDO
+  EM_ATENDIMENTO
+  PAUSADO
+  ENCERRADO
+}
+
+enum EstadoLiquidacaoAtendimento {
+  AGUARDANDO
+  PENDENTE
+  CONCLUIDA
+}
+
+model AtendimentoConsulta {
+  idConsulta                 Int @id
+  consulta                   Consulta @relation(fields: [idConsulta], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  politicaVersao             String @db.VarChar(24)
+  geracaoProcesso            String @db.Char(36)
+  estado                     FaseAtendimento @default(AGUARDANDO)
+  revisao                    BigInt @default(0)
+  inicioPrevisto             DateTime @db.DateTime(3)
+  fimPrevisto                DateTime @db.DateTime(3)
+  duracaoContratadaMs         Int
+  tarifaMinutoCentavos        Int
+  debitoOriginalCentavos      Int
+  iniciadoEm                 DateTime? @db.DateTime(3)
+  pausaDesde                 DateTime? @db.DateTime(3)
+  intervaloInicioEm          DateTime? @db.DateTime(3)
+  confirmadoAteEm            DateTime? @db.DateTime(3)
+  ultimoProcessadoEm         DateTime @db.DateTime(3)
+  tempoFaturavelMs            Int @default(0)
+  encerradoEm                DateTime? @db.DateTime(3)
+  motivoEncerramento         String? @db.VarChar(32)
+  estadoLiquidacao           EstadoLiquidacaoAtendimento @default(AGUARDANDO)
+  cobradoCentavos            Int?
+  estornoCentavos            Int?
+  liquidadoEm                DateTime? @db.DateTime(3)
+  idMovimentoEstorno         Int? @unique
+  movimentoEstorno           MovimentoCarteira? @relation("EstornoAtendimento", fields: [idMovimentoEstorno], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  presencas                  PresencaAtendimento[]
+  intervalos                 IntervaloAtendimento[]
+  eventos                    EventoAtendimento[]
+  @@index([estado, fimPrevisto])
+  @@index([estadoLiquidacao, encerradoEm])
+}
+
+model PresencaAtendimento {
+  id                  String @id @db.Char(64) // SHA-256 do handle interno, nunca JWT
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  idUsuario           Int
+  usuario             Usuario @relation(fields: [idUsuario], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  papel               TipoUsuario
+  geracaoProcesso     String @db.Char(36)
+  pronto              Boolean @default(false)
+  sequencia           BigInt @default(0)
+  confirmadoEm        DateTime @db.DateTime(3)
+  expiraEm            DateTime @db.DateTime(3)
+  revogadaEm          DateTime? @db.DateTime(3)
+  @@index([idConsulta, papel, revogadaEm, expiraEm])
+  @@index([idUsuario])
+}
+
+model IntervaloAtendimento {
+  id                  BigInt @id @default(autoincrement())
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  ordem               Int
+  inicioEm            DateTime @db.DateTime(3)
+  fimEm               DateTime @db.DateTime(3)
+  motivo              String @db.VarChar(32)
+  @@unique([idConsulta, ordem])
+  @@index([idConsulta, inicioEm])
+}
+
+model EventoAtendimento {
+  id                  BigInt @id @default(autoincrement())
+  idConsulta          Int
+  atendimento         AtendimentoConsulta @relation(fields: [idConsulta], references: [idConsulta], onDelete: Restrict, onUpdate: Restrict)
+  sequencia           BigInt
+  chaveEvento         String @unique @db.Char(64)
+  tipo                String @db.VarChar(32)
+  ocorridoEm          DateTime @db.DateTime(3)
+  idAtor              Int?
+  ator                Usuario? @relation(fields: [idAtor], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  dados               Json
+  publicadoEm         DateTime? @db.DateTime(3)
+  @@unique([idConsulta, sequencia])
+  @@index([idAtor])
+  @@index([publicadoEm, ocorridoEm])
+}

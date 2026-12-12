@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1240" viewBox="0 0 160 248" role="img" aria-label="XV · O Diabo · representação temporária">
+<rect x="1" y="1" width="158" height="246" rx="10" fill="#141322" stroke="#c5a666" stroke-width="2"/>
+<rect x="8" y="8" width="144" height="232" rx="6" fill="none" stroke="#c5a666" opacity=".55"/>
+<g fill="#c5a666" text-anchor="middle" font-family="Georgia,serif">
+<text x="80" y="30" font-size="9">TAROT DE MARSELHA</text>
+<text x="80" y="66" font-size="24">XV</text>
+<path d="M80 82 112 114 80 146 48 114Z" fill="none" stroke="#c5a666"/>
+<circle cx="80" cy="114" r="15" fill="none" stroke="#c5a666"/>
+<text x="80" y="169" font-size="12">O Diabo</text>
+<text x="80" y="211" font-size="8">ARCANO MAIOR</text>
+<text x="80" y="228" font-size="7">REPRESENTAÇÃO TEMPORÁRIA</text>
+</g></svg>

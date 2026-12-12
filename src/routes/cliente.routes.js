@@ -1,23 +1,12 @@
-// src/routes/cliente.routes.js
-const express = require('express');
-const router = express.Router();
-const clienteController = require('../controllers/cliente.controller');
-const { autenticar, apenasAdmin } = require('../middlewares/auth.middlewares');
-
-// ROTAS DE SALDO/CARTEIRA
-router.get('/saldo', autenticar, clienteController.verSaldo);
-router.post('/saldo/recarga', autenticar, clienteController.adicionarSaldo);
-
-// PÚBLICA: Qualquer visitante pode se cadastrar como cliente
-router.post('/', clienteController.criarCliente);
-
-// PROTEGIDA (ADMIN): Apenas o Admin pode ver a lista completa de clientes cadastrados
-router.get('/', autenticar, apenasAdmin, clienteController.listarClientes);
-
-// PROTEGIDA (AUTENTICADO): O cliente precisa estar logado para atualizar seus dados
-router.put('/:id', autenticar, clienteController.atualizarCliente);
-
-// PROTEGIDA (ADMIN): Apenas o Admin pode excluir uma conta de cliente diretamente
-router.delete('/:id', autenticar, apenasAdmin, clienteController.deletarCliente);
-
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const cliente = usandoMySQL ? require('../controllers/mysql/cliente.controller') : require('../controllers/cliente.controller');
+const { autenticar, apenasAdmin, permitirPerfis } = require('../middlewares/auth.middlewares');
+router.post('/', cliente.criarCliente);
+router.get('/', autenticar, apenasAdmin, cliente.listarClientes);
+router.get('/saldo', autenticar, permitirPerfis('CLIENTE'), cliente.verSaldo);
+router.post('/saldo/recarga', autenticar, permitirPerfis('CLIENTE'), cliente.adicionarSaldo);
+router.put('/:id', autenticar, permitirPerfis('CLIENTE'), cliente.atualizarCliente);
+router.delete('/:id', autenticar, apenasAdmin, cliente.deletarCliente);
 module.exports = router;

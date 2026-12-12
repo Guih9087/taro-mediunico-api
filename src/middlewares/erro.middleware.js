@@ -1,20 +1,20 @@
-// src/middlewares/erro.middleware.js
+'use strict';
 
-const manipuladorDeErros = (err, req, res, next) => {
-    // Só exibe o erro no terminal se NÃO estiver rodando os testes automatizados
-    if (process.env.NODE_ENV !== 'test') {
-        console.error('❌ ERRO CAPTURADO:', err.stack);
-    }
+const { isProduction } = require('../config');
 
-    // Se o erro tiver um status personalizado usa ele, senão assume 500 (Erro Interno)
-    const statusCode = err.status || err.statusCode || 500;
-    const mensagem = err.message || 'Ocorreu um erro interno no servidor.';
-
-    return res.status(statusCode).json({
+module.exports = (err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = Number.isInteger(err.status) && err.status >= 400 && err.status <= 599
+        ? err.status : (err.statusCode === 413 ? 413 : 500);
+    const codigo = err.code || err.errorCode;
+    if (status >= 500) console.error('Erro interno:', {
+        status, codigo: /^P\d{4}$/.test(codigo || '') ? codigo : 'ERRO_INTERNO'
+    });
+    return res.status(status).json({
         sucesso: false,
-        status: statusCode,
-        mensagem: mensagem
+        status,
+        ...(err.codigo === 'HORARIO_INDISPONIVEL' ? { codigo: err.codigo } : {}),
+        mensagem: status === 500 || (status >= 500 && isProduction)
+            ? 'Erro interno no servidor.' : (err.message || 'Erro interno no servidor.')
     });
 };
-
-module.exports = manipuladorDeErros;

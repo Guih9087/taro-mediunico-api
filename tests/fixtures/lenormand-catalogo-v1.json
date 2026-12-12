@@ -1,0 +1,285 @@
+{
+  "id": "petit-lenormand",
+  "nome": "Baralho Cigano · Petit Lenormand",
+  "quantidade": 36,
+  "versao": 1,
+  "descricao": "Conjunto tradicional de 36 cartas, com ilustrações vetoriais próprias.",
+  "verso": "/img/mesa-astral/verso.svg",
+  "cartas": [
+    {
+      "id": "lenormand-1",
+      "numero": 1,
+      "nome": "Cavaleiro",
+      "imagem": "/img/mesa-astral/lenormand-1.svg",
+      "alternativa": "1 · Cavaleiro"
+    },
+    {
+      "id": "lenormand-2",
+      "numero": 2,
+      "nome": "Trevo",
+      "imagem": "/img/mesa-astral/lenormand-2.svg",
+      "alternativa": "2 · Trevo"
+    },
+    {
+      "id": "lenormand-3",
+      "numero": 3,
+      "nome": "Navio",
+      "imagem": "/img/mesa-astral/lenormand-3.svg",
+      "alternativa": "3 · Navio"
+    },
+    {
+      "id": "lenormand-4",
+      "numero": 4,
+      "nome": "Casa",
+      "imagem": "/img/mesa-astral/lenormand-4.svg",
+      "alternativa": "4 · Casa"
+    },
+    {
+      "id": "lenormand-5",
+      "numero": 5,
+      "nome": "Árvore",
+      "imagem": "/img/mesa-astral/lenormand-5.svg",
+      "alternativa": "5 · Árvore"
+    },
+    {
+      "id": "lenormand-6",
+      "numero": 6,
+      "nome": "Nuvens",
+      "imagem": "/img/mesa-astral/lenormand-6.svg",
+      "alternativa": "6 · Nuvens"
+    },
+    {
+      "id": "lenormand-7",
+      "numero": 7,
+      "nome": "Cobra",
+      "imagem": "/img/mesa-astral/lenormand-7.svg",
+      "alternativa": "7 · Cobra"
+    },
+    {
+      "id": "lenormand-8",
+      "numero": 8,
+      "nome": "Caixão",
+      "imagem": "/img/mesa-astral/lenormand-8.svg",
+      "alternativa": "8 · Caixão"
+    },
+    {
+      "id": "lenormand-9",
+      "numero": 9,
+      "nome": "Buquê",
+      "imagem": "/img/mesa-astral/lenormand-9.svg",
+      "alternativa": "9 · Buquê"
+    },
+    {
+      "id": "lenormand-10",
+      "numero": 10,
+      "nome": "Foice",
+      "imagem": "/img/mesa-astral/lenormand-10.svg",
+      "alternativa": "10 · Foice"
+    },
+    {
+      "id": "lenormand-11",
+      "numero": 11,
+      "nome": "Chicote",
+      "imagem": "/img/mesa-astral/lenormand-11.svg",
+      "alternativa": "11 · Chicote"
+    },
+    {
+      "id": "lenormand-12",
+      "numero": 12,
+      "nome": "Pássaros",
+      "imagem": "/img/mesa-astral/lenormand-12.svg",
+      "alternativa": "12 · Pássaros"
+    },
+    {
+      "id": "lenormand-13",
+      "numero": 13,
+      "nome": "Criança",
+      "imagem": "/img/mesa-astral/lenormand-13.svg",
+      "alternativa": "13 · Criança"
+    },
+    {
+      "id": "lenormand-14",
+      "numero": 14,
+      "nome": "Raposa",
+      "imagem": "/img/mesa-astral/lenormand-14.svg",
+      "alternativa": "14 · Raposa"
+    },
+    {
+      "id": "lenormand-15",
+      "numero": 15,
+      "nome": "Urso",
+      "imagem": "/img/mesa-astral/lenormand-15.svg",
+      "alternativa": "15 · Urso"
+    },
+    {
+      "id": "lenormand-16",
+      "numero": 16,
+      "nome": "Estrelas",
+      "imagem": "/img/mesa-astral/lenormand-16.svg",
+      "alternativa": "16 · Estrelas"
+    },
+    {
+      "id": "lenormand-17",
+      "numero": 17,
+      "nome": "Cegonha",
+      "imagem": "/img/mesa-astral/lenormand-17.svg",
+      "alternativa": "17 · Cegonha"
+    },
+    {
+      "id": "lenormand-18",
+      "numero": 18,
+      "nome": "Cachorro",
+      "imagem": "/img/mesa-astral/lenormand-18.svg",
+      "alternativa": "18 · Cachorro"
+    },
+    {
+      "id": "lenormand-19",
+      "numero": 19,
+      "nome": "Torre",
+      "imagem": "/img/mesa-astral/lenormand-19.svg",
+      "alternativa": "19 · Torre"
+    },
+    {
+      "id": "lenormand-20",
+      "numero": 20,
+      "nome": "Jardim",
+      "imagem": "/img/mesa-astral/lenormand-20.svg",
+      "alternativa": "20 · Jardim"
+    },
+    {
+      "id": "lenormand-21",
+      "numero": 21,
+      "nome": "Montanha",
+      "imagem": "/img/mesa-astral/lenormand-21.svg",
+      "alternativa": "21 · Montanha"
+    },
+    {
+      "id": "lenormand-22",
+      "numero": 22,
+      "nome": "Caminhos",
+      "imagem": "/img/mesa-astral/lenormand-22.svg",
+      "alternativa": "22 · Caminhos"
+    },
+    {
+      "id": "lenormand-23",
+      "numero": 23,
+      "nome": "Ratos",
+      "imagem": "/img/mesa-astral/lenormand-23.svg",
+      "alternativa": "23 · Ratos"
+    },
+    {
+      "id": "lenormand-24",
+      "numero": 24,
+      "nome": "Coração",
+      "imagem": "/img/mesa-astral/lenormand-24.svg",
+      "alternativa": "24 · Coração"
+    },
+    {
+      "id": "lenormand-25",
+      "numero": 25,
+      "nome": "Anel",
+      "imagem": "/img/mesa-astral/lenormand-25.svg",
+      "alternativa": "25 · Anel"
+    },
+    {
+      "id": "lenormand-26",
+      "numero": 26,
+      "nome": "Livro",
+      "imagem": "/img/mesa-astral/lenormand-26.svg",
+      "alternativa": "26 · Livro"
+    },
+    {
+      "id": "lenormand-27",
+      "numero": 27,
+      "nome": "Carta",
+      "imagem": "/img/mesa-astral/lenormand-27.svg",
+      "alternativa": "27 · Carta"
+    },
+    {
+      "id": "lenormand-28",
+      "numero": 28,
+      "nome": "Homem",
+      "imagem": "/img/mesa-astral/lenormand-28.svg",
+      "alternativa": "28 · Homem"
+    },
+    {
+      "id": "lenormand-29",
+      "numero": 29,
+      "nome": "Mulher",
+      "imagem": "/img/mesa-astral/lenormand-29.svg",
+      "alternativa": "29 · Mulher"
+    },
+    {
+      "id": "lenormand-30",
+      "numero": 30,
+      "nome": "Lírios",
+      "imagem": "/img/mesa-astral/lenormand-30.svg",
+      "alternativa": "30 · Lírios"
+    },
+    {
+      "id": "lenormand-31",
+      "numero": 31,
+      "nome": "Sol",
+      "imagem": "/img/mesa-astral/lenormand-31.svg",
+      "alternativa": "31 · Sol"
+    },
+    {
+      "id": "lenormand-32",
+      "numero": 32,
+      "nome": "Lua",
+      "imagem": "/img/mesa-astral/lenormand-32.svg",
+      "alternativa": "32 · Lua"
+    },
+    {
+      "id": "lenormand-33",
+      "numero": 33,
+      "nome": "Chave",
+      "imagem": "/img/mesa-astral/lenormand-33.svg",
+      "alternativa": "33 · Chave"
+    },
+    {
+      "id": "lenormand-34",
+      "numero": 34,
+      "nome": "Peixes",
+      "imagem": "/img/mesa-astral/lenormand-34.svg",
+      "alternativa": "34 · Peixes"
+    },
+    {
+      "id": "lenormand-35",
+      "numero": 35,
+      "nome": "Âncora",
+      "imagem": "/img/mesa-astral/lenormand-35.svg",
+      "alternativa": "35 · Âncora"
+    },
+    {
+      "id": "lenormand-36",
+      "numero": 36,
+      "nome": "Cruz",
+      "imagem": "/img/mesa-astral/lenormand-36.svg",
+      "alternativa": "36 · Cruz"
+    }
+  ],
+  "metodos": [
+    {
+      "id": "linha-tres",
+      "nome": "Linha de três cartas",
+      "quantidade": 3,
+      "disposicao": "linha",
+      "posicoes": [
+        "Primeira carta",
+        "Segunda carta",
+        "Terceira carta"
+      ],
+      "descricao": "Leitura em sequência; o tarólogo contextualiza as posições durante o atendimento."
+    }
+  ],
+  "regras": {
+    "repeticaoNaTiragem": false,
+    "invertidas": false,
+    "revelacao": "individual",
+    "novaTiragem": "encerrar-anterior",
+    "interpretacao": "contextual-pelo-tarologo"
+  },
+  "edicao": "svg-inicial",
+  "versaoArtes": "1"
+}

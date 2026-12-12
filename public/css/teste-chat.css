@@ -1,0 +1,13 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100d22; color: #f2ecff; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; }
+main { max-width: 720px; margin: auto; }
+h1 { color: #c5abff; }
+form, .painel { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 16px 0; }
+label { display: grid; gap: 5px; flex: 1 1 180px; }
+input { background: #211a3e; border: 1px solid #675393; border-radius: 7px; padding: 10px; color: #fff; width: 100%; }
+button { background: #7852ba; border: 0; padding: 12px 18px; border-radius: 7px; color: #fff; cursor: pointer; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+#status { color: #d7c2ff; min-height: 32px; }
+#mensagens { background: #1c1733; border: 1px solid #63508c; border-radius: 10px; padding: 16px; min-height: 250px; max-height: 340px; overflow-y: auto; }
+#mensagens p { overflow-wrap: anywhere; padding-bottom: 8px; border-bottom: 1px solid #332b51; }

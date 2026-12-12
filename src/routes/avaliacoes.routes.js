@@ -1,13 +1,8 @@
-// src/routes/avaliacoes.routes.js
-const express = require('express');
-const router = express.Router();
-const avaliacoesController = require('../controllers/avaliacoes.controller');
-const { autenticar } = require('../middlewares/auth.middlewares');
-
-// Criar avaliação (exige estar logado)
-router.post('/', autenticar, avaliacoesController.criarAvaliacao);
-
-// Ver avaliações de um tarólogo específico (pública)
-router.get('/tarologo/:idTarologo', avaliacoesController.listarAvaliacoesTarologo);
-
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const avaliacoes = usandoMySQL ? require('../controllers/mysql/avaliacoes.controller') : require('../controllers/avaliacoes.controller');
+const { autenticar, permitirPerfis } = require('../middlewares/auth.middlewares');
+router.post('/', autenticar, permitirPerfis('CLIENTE'), avaliacoes.criarAvaliacao);
+router.get('/tarologo/:idTarologo', avaliacoes.listarAvaliacoesTarologo);
 module.exports = router;
