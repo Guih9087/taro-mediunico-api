@@ -1,6 +1,6 @@
 # 🔮 TaroMediunico — Etapa 2: MySQL + Prisma
 
-> **Cadastro profissional no Ubuntu** — Consulte o [guia de simulação, revisão e retenção](docs/cadastro-profissional.md). O fluxo local usa MySQL 8.4.13 na porta 3307, cinco migrações e recuperação de acesso por e-mail e SMS simulados. As instruções históricas abaixo descrevem etapas anteriores.
+> **Cadastro profissional no Ubuntu** — Consulte o [guia de simulação, revisão e retenção](docs/cadastro-profissional.md). O fluxo local usa MySQL 8.4.13 na porta 3307, seis migrações e recuperação de acesso por e-mail e SMS simulados. Veja a [continuidade de 21/12/2026](docs/CONTINUIDADE.md) para retomar os testes manuais. As instruções históricas abaixo descrevem etapas anteriores.
 >
 > **Etapa 2.6.3** — [schema consolidado e primeira migration preparada para revisão](ETAPA2_6_3.md).
 > Nenhuma migration foi aplicada. Não executar comandos de aplicação ou seed nesta etapa.
