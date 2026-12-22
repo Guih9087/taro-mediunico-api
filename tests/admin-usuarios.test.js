@@ -51,7 +51,7 @@ test('Admin MySQL simulado: paginação usa snapshot, seleção mínima, filtro 
     assert.equal(argumentos.where.OR[0].nome.contains, 'a\\%\\_\\\\');
     assert.equal(argumentos.select.senha, undefined); assert.equal(argumentos.select.saldoCentavos, undefined);
     assert.deepEqual(gestao.whereUsuarios('TAROLOGO', gestao.filtros({ status: 'BLOQUEADO', busca: '23' }, 'TAROLOGO')),
-        { tipo: { in: ['CLIENTE','TAROLOGO'] }, ativo: true, perfilTarologo: { is: { status: 'BLOQUEADO' } }, OR: [{ nome: { contains: '23' } }, { email: { contains: '23' } }, { cadastroProfissional: { nomeProfissional: { contains: '23' } } }, { id: 23 }] });
+        { tipo: { in: ['CLIENTE','TAROLOGO'] }, ativo: true, perfilTarologo: { is: { status: 'BLOQUEADO' } }, OR: [{ nome: { contains: '23' } }, { email: { contains: '23' } }, { cadastroProfissional: { estado: { notIn: ['CORRECAO', 'RASCUNHO'] }, nomeProfissional: { contains: '23' } } }, { id: 23 }] });
 });
 test('Admin: revogação desconecta apenas sockets do perfil e ID bloqueados', () => {
     const { registrarSessao, revogarSessoes } = require('../src/services/sessoes.service');

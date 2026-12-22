@@ -21,8 +21,8 @@ test('Migration preparada: quatro tabelas aditivas, sete FKs RESTRICT, dezesseis
     assert.equal(ler('prisma/migrations/migration_lock.toml').trim(), 'provider = "mysql"');
 });
 
-test('Schema promovido: 21 modelos preservam as colunas financeiras e das sete tabelas iniciais', () => {
-    assert.equal(modelos(ativo).length, 21); assert.equal(modelos(candidato).length, 11);
+test('Schema promovido: 23 modelos preservam as colunas financeiras e das sete tabelas iniciais', () => {
+    assert.equal(modelos(ativo).length, 23); assert.equal(modelos(candidato).length, 11);
     for (const m of modelos(candidato).filter(m => !['Usuario','Consulta'].includes(m[1])))
         assert.equal(modelos(ativo).find(a => a[1] === m[1])[2].replace(/\r/g,''), m[2].replace(/\r/g,''));
     const inicial=ler('prisma/migrations/20261110000000_inicial/migration.sql');

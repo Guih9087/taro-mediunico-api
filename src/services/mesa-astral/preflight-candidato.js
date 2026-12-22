@@ -6,7 +6,7 @@ function verificarClientCandidato(Prisma, cadastro = false) {
         campos: m[2].split('\n').map(l => /^\s*(\w+)\s+(\w+)(\?|\[\])?(?:\s|$)/.exec(l)).filter(Boolean)
             .map(c => ({ name: c[1], type: c[2], isRequired: c[3] !== '?', isList: c[3] === '[]' })) }));
     const modelos = Prisma?.dmmf?.datamodel?.models;
-    if (Prisma?.prismaVersion?.client !== '6.19.3' || esperado.length !== (cadastro ? 21 : 16) || modelos?.length !== esperado.length)
+    if (Prisma?.prismaVersion?.client !== '6.19.3' || esperado.length !== (cadastro ? 23 : 16) || modelos?.length !== esperado.length)
         throw new Error('CLIENT_MESA_CANDIDATO_INCOMPATIVEL');
     for (const e of esperado) {
         const m = modelos.find(m => m.name === e.nome);

@@ -8,6 +8,7 @@ function ficha(p) {
     return el('article', { class: 'form-card professional-detail' }, el('p', { class: 'eyebrow' }, 'CONHEÇA SEU ORÁCULO'),
         el('h1', {}, p.nome), el('p', { class: 'specialty' }, p.especialidade || 'Leitura de tarot'),
         el('p', { class: 'bio' }, p.bio || 'Apresentação ainda não informada.'),
+        p.experiencia ? el('p', { class: 'bio experiencia' }, p.experiencia) : null,
         el('p', {}, el('strong', {}, dinheiro(p.valorMinuto)), ' por minuto'),
         el('p', { class: 'muted' }, `Valor de referência da consulta: ${dinheiro(p.valorConsulta)}. O agendamento usa a tarifa por minuto multiplicada pela duração.`),
         aviso(disponivelParaAgendar(p) ? 'Disponível para agendamento.' : 'Este profissional não está disponível para novos agendamentos.'));

@@ -1,5 +1,6 @@
 'use strict';
-const { profissionais: filtroProfissional, incluirNome } = require('../../services/perfis.service');
+const { profissionais: filtroProfissional } = require('../../services/perfis.service');
+const { incluirNome, protegerRascunho } = require('../../services/admin-usuarios.service');
 const { prisma } = require('../../db/client');
 const { tarologoPublico } = require('../../db/helpers');
 const { removerTarologo } = require('./tarologos.controller');
@@ -34,7 +35,7 @@ async function listarTodosTarologos(req, res, next) {
     try {
         const lista = await prisma.usuario.findMany({ where: { ...filtroProfissional, ativo: true },
             include: { perfilTarologo: true, ...incluirNome }, orderBy: { id: 'asc' } });
-        res.json(lista.map(t => tarologoPublico(t, true)));
+        res.json(lista.map(t => tarologoPublico(protegerRascunho(t), true)));
     } catch (e) { next(e); }
 }
 const { criarGestao } = require('../admin-usuarios.controller');

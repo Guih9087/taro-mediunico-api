@@ -10,7 +10,7 @@ function normalizarTipo(tipo) {
     for (const c of String(tipo)) { if (c === "'") literal = !literal; if (literal || c === "'") resultado += c; else if (!/\s/.test(c)) resultado += c.toLowerCase(); }
     return resultado;
 }
-const cadeia = cadastro => cadastro ? [...NOMES, '20261216000000_cadastro_profissional', '20261221000000_acesso_conta'] : NOMES;
+const cadeia = cadastro => cadastro ? [...NOMES, '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura'] : NOMES;
 function contrato(cadastro = false) {
     const schema = fs.readFileSync(path.join(raiz, cadastro ? 'prisma/schema.prisma' : 'prisma/candidatos/mesa-astral-v1/schema.prisma'), 'utf8');
     const enums = new Map([...schema.matchAll(/^enum (\w+) \{([\s\S]*?)\n\}/gm)].map(m => [m[1], m[2].trim().split(/\s+/)]));

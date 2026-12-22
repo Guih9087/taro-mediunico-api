@@ -25,8 +25,9 @@ async function iniciar() {
     const origem = path.join(raiz, 'prisma/migrations');
     const nova = '20261216000000_cadastro_profissional';
     const acesso = '20261221000000_acesso_conta';
+    const historico = '20261221220000_historico_candidatura';
     fs.copyFileSync(path.join(raiz, 'prisma/schema.prisma'), path.join(pasta, 'schema.prisma'));
-    fs.cpSync(origem, dest, { recursive: true, filter: f => ![nova, acesso].includes(path.basename(f)) });
+    fs.cpSync(origem, dest, { recursive: true, filter: f => ![nova, acesso, historico].includes(path.basename(f)) });
     const args = ['--no-defaults','--basedir=' + mysql,'--datadir=' + pasta + '/data','--log-error=' + pasta + '/mysql.log'];
     executar(mysql + '/bin/mysqld', [...args,'--initialize-insecure']);
     executar(mysql + '/bin/mysqld', [...args,'--daemonize','--skip-networking','--skip-log-bin','--mysqlx=OFF',
@@ -44,6 +45,8 @@ async function iniciar() {
         fs.cpSync(path.join(origem,nova), path.join(dest,nova), { recursive: true });
         migrar();
         fs.cpSync(path.join(origem,acesso), path.join(dest,acesso), { recursive: true });
+        migrar();
+        fs.cpSync(path.join(origem,historico), path.join(dest,historico), { recursive: true });
         migrar();
         Object.assign(process.env, ambiente, { NODE_ENV: 'development', HOST: '127.0.0.1', DATABASE_MODE: 'mysql',
             ATENDIMENTO_PROTEGIDO: 'false', ATENDIMENTO_CONFIRMACAO: '', ATENDIMENTO_INICIO_POLITICA: '',

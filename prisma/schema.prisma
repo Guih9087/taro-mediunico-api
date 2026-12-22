@@ -379,6 +379,7 @@ model CadastroProfissional {
   arquivos ArquivoProfissional[]
   assinaturas AssinaturaProfissional[]
   eventos EventoProfissional[]
+  envios EnvioProfissional[]
   @@index([estado, atualizadoEm])
 }
 
@@ -408,6 +409,7 @@ model EventoProfissional {
   revisor Usuario @relation(fields: [revisorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   revisao Int
   acao String @db.VarChar(32)
+  orientacao OrientacaoProfissional?
   criadoEm DateTime @default(now())
   @@index([usuarioId, revisao, revisorId])
   @@index([revisorId])
@@ -422,4 +424,28 @@ model AcessoConta {
   emailVerificadoEm   DateTime?
   versaoSessao        Int      @default(0)
   desafios            Json?
+}
+
+// A revisão é o contador no instante do protocolo, não o contador vivo do rascunho.
+// enviadoEm nulo identifica uma análise em curso anterior ao versionamento.
+model EnvioProfissional {
+  usuarioId Int
+  cadastro CadastroProfissional @relation(fields: [usuarioId], references: [usuarioId], onDelete: Restrict, onUpdate: Restrict)
+  revisao Int
+  enviadoEm DateTime?
+  perfil Json?
+  arquivos Json
+  assinaturaId String? @db.Char(36)
+  versaoTermos String? @db.VarChar(80)
+  versaoAviso String? @db.VarChar(80)
+  expurgadoEm DateTime?
+  @@id([usuarioId, revisao])
+}
+
+// O evento já identifica candidatura, revisão, data, decisão e responsável.
+model OrientacaoProfissional {
+  eventoId Int @id
+  evento EventoProfissional @relation(fields: [eventoId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  itens Json
+  motivo String? @db.VarChar(500)
 }

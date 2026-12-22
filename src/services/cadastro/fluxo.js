@@ -2,16 +2,17 @@
 const { Prisma } = require('@prisma/client');
 const { erroHttp, texto, apenasCampos, moedaEmCentavos } = require('../../utils/validacao');
 const { assinaturaValida } = require('./assinatura');
-const { tipos, validarImagem } = require('./arquivos');
+const { validarImagem } = require('./arquivos');
 const { documentos } = require('./termos');
 const { politica } = require('./retencao');
 
-const campos = { nomeCompleto: 150, nomeProfissional: 100, apresentacao: 2000, experiencia: 2000, baralhos: 400 };
+const historico = require('./historico');
+const { campos } = historico;
 const baralhos = require('../mesa-astral/biblioteca').sistemas.map(({ id, nome }) => ({ id, nome }));
 const nomes = { nomeProfissional: 'nome profissional', apresentacao: 'apresentação', experiencia: 'experiência',
     especialidade: 'especialidades', baralhos: 'baralhos', nomeCompleto: 'nome completo privado',
     valorMinuto: 'tarifa por minuto positiva', valorConsulta: 'valor de referência', email: 'verificação do e-mail',
-    assinatura: 'assinatura vigente', documento: 'documento', selfie: 'selfie' };
+    assinatura: 'assinatura vigente', documento: 'documento', selfie: 'selfie', foto: 'foto pública' };
 const estados = ['RASCUNHO','ENVIADO','CORRECAO','APROVADO','RECUSADO'];
 function habilitado(env = process.env) {
     return env.NODE_ENV === 'development' && env.DATABASE_MODE === 'mysql' &&
@@ -23,14 +24,15 @@ function revisor(ator, env = process.env) {
 }
 async function obter(tx, usuarioId) {
     const c = await tx.cadastroProfissional.findUnique({ where: { usuarioId }, include: {
+        ...historico.selecao,
         usuario: { select: { email: true, ativo: true, tipo: true, perfilTarologo: { select: { status: true, especialidade: true, valorMinutoCentavos: true, valorConsultaCentavos: true } } } },
         arquivos: { where: { hash: { not: null } }, select: { tipo: true, hash: true } },
-        assinaturas: { where: { comprovante: { not: Prisma.DbNull } }, orderBy: { assinadoEm: 'desc' } }
+        assinaturas: { orderBy: { assinadoEm: 'desc' } }
     } });
     if (!c || !['CLIENTE','TAROLOGO'].includes(c.usuario.tipo) || !c.usuario.perfilTarologo || !c.usuario.ativo) throw erroHttp(404, 'Cadastro indisponível.');
     return c;
 }
-function pendencias(c, docs) {
+function pendencias(c, docs, correcoes = historico.pendentes(c)) {
     const p = c.usuario.perfilTarologo;
     const faltam = Object.keys(campos).filter(k => !c[k]?.trim());
     if (!p.especialidade.trim()) faltam.push('especialidade');
@@ -39,16 +41,20 @@ function pendencias(c, docs) {
     if (!c.verificadoEm || c.emailVerificado !== c.usuario.email) faltam.push('email');
     if (!assinaturaValida(c, docs)) faltam.push('assinatura');
     for (const tipo of ['documento','selfie']) if (!c.arquivos.some(a => a.tipo === tipo)) faltam.push(tipo);
-    if (c.item && !c.corrigido && !faltam.includes(c.item)) faltam.push(c.item);
+    for (const item of correcoes) if (!faltam.includes(item)) faltam.push(item);
     return faltam;
 }
 function resumo(c, docs) {
-    const p = c.usuario.perfilTarologo;
+    const p = c.estado === 'APROVADO' && c.envios.at(-1)?.perfil || c.usuario.perfilTarologo;
+    const { itens, motivo } = historico.orientacao(c);
+    const pendentes = historico.pendentes(c);
     return { usuarioId: c.usuarioId, estado: c.estado, revisao: c.revisao, legado: c.legado,
         especialidade: p.especialidade, valorMinuto: p.valorMinutoCentavos / 100, valorConsulta: p.valorConsultaCentavos / 100,
-        pendencias: pendencias(c, docs), catalogoBaralhos: baralhos,
+        pendencias: pendencias(c, docs, pendentes), catalogoBaralhos: baralhos,
         ...Object.fromEntries(Object.keys(campos).map(k => [k, c[k]])),
-        item: c.item, motivo: c.motivo, corrigido: c.corrigido, arquivos: c.arquivos.map(a => a.tipo),
+        itens, item: pendentes[0] ?? itens[0] ?? null, motivo, historico: historico.historico(c),
+        comparacaoIndisponivel: c.estado === 'CORRECAO' && !c.envios.length,
+        corrigido: Boolean(itens.length && c.envios.length && !pendentes.length), arquivos: c.arquivos.map(a => a.tipo),
         emailVerificado: c.emailVerificado === c.usuario.email, assinaturaValida: assinaturaValida(c, docs),
         assinadoEm: c.assinaturas.find(a => a.id === c.assinaturaId)?.assinadoEm || null };
 }
@@ -94,7 +100,6 @@ async function salvar(tx, c, body) {
     }
     if (Object.keys(perfil).length) {
         await tx.perfilTarologo.update({ where: { usuarioId: c.usuarioId, status: 'PENDENTE' }, data: perfil });
-        if (c.item && (Object.hasOwn(perfil, c.item) || Object.hasOwn(perfil, c.item + 'Centavos'))) data.corrigido = true;
     }
     if (data.nomeCompleto && !/^\S+\s+\S/.test(data.nomeCompleto)) throw erroHttp(422, 'Informe nome e sobrenome.');
     if ('nomeCompleto' in data) {
@@ -102,7 +107,6 @@ async function salvar(tx, c, body) {
         await tx.arquivoProfissional.updateMany({ where: { usuarioId: c.usuarioId, tipo: { not: 'foto' } },
             data: { hash: null, conteudo: null } });
     }
-    if (c.item && Object.hasOwn(data, c.item)) data.corrigido = true;
     if (Object.keys(data).length || Object.keys(perfil).length) await atualizar(tx, c, data);
 }
 async function anexar(tx, c, docs, tipo, bytes, revisao) {
@@ -113,27 +117,36 @@ async function anexar(tx, c, docs, tipo, bytes, revisao) {
     if (c.arquivos.some(a => a.tipo === tipo && a.hash === arquivo.hash)) throw erroHttp(409, 'Escolha outra imagem.');
     await tx.arquivoProfissional.upsert({ where: { usuarioId_tipo: { usuarioId, tipo } },
         create: { usuarioId, tipo, ...arquivo }, update: arquivo });
-    await atualizar(tx, c, { corrigido: c.corrigido || c.item === tipo });
+    await atualizar(tx, c, {});
 }
 async function enviar(tx, c, docs, revisao) {
     editavel(c);
     conferirRevisao(c, revisao);
     validarEnvio(c, docs);
-    await atualizar(tx, c, { estado: 'ENVIADO', item: null, motivo: null, corrigido: false });
+    const anterior = c.eventos.at(-1);
+    if (c.estado === 'CORRECAO' && c.motivo && anterior?.acao === 'CORRECAO' && !anterior.orientacao) {
+        await tx.orientacaoProfissional.create({ data: { eventoId: anterior.id, ...historico.orientacao(c) } });
+    }
+    const envio = await atualizar(tx, c, { estado: 'ENVIADO', item: null, motivo: null, corrigido: false });
+    await tx.envioProfissional.create({ data: historico.versao(c, envio.revisao, envio.atualizadoEm) });
 }
-async function evento(tx, c, ator, acao) {
-    await tx.eventoProfissional.create({ data: { usuarioId: c.usuarioId, revisorId: ator.id, revisao: c.revisao, acao } });
+async function evento(tx, c, ator, acao, orientacao) {
+    await tx.eventoProfissional.create({ data: { usuarioId: c.usuarioId, revisorId: ator.id, revisao: c.revisao, acao,
+        ...(orientacao && { orientacao: { create: orientacao } }) } });
 }
 async function decidir(tx, ator, usuarioId, body, docs = documentos(politica())) {
     revisor(ator);
     if (!await tx.usuario.findFirst({ where: { id: ator.id, ativo: true, tipo: 'ADMIN' }, select: { id: true } }))
         throw erroHttp(403, 'Revisor indisponível.');
-    apenasCampos(body, ['estado','revisao','item','motivo']);
+    apenasCampos(body, ['estado','revisao','item','itens','motivo']);
     const c = await obter(tx, usuarioId);
     conferirRevisao(c, body.revisao);
     if (c.estado !== 'ENVIADO' || c.usuario.perfilTarologo?.status !== 'PENDENTE')
         throw erroHttp(409, 'O envio não está disponível para decisão.');
+    const envio = historico.conferirEnvio(c);
+    if (!c.envios.length) await tx.envioProfissional.create({ data: envio });
     const { estado } = body;
+    let orientacao;
     const data = { estado, corrigido: false };
     if (estado === 'APROVADO') {
         validarEnvio(c, docs);
@@ -143,14 +156,12 @@ async function decidir(tx, ator, usuarioId, body, docs = documentos(politica()))
         if (c.usuario.tipo === 'TAROLOGO') await tx.usuario.update({ where: { id: usuarioId }, data: { nome: c.nomeProfissional } });
         await tx.perfilTarologo.update({ where: { usuarioId, status: 'PENDENTE' }, data: { status: estado, bio: c.apresentacao } });
     } else if (estado === 'CORRECAO' || estado === 'RECUSADO') {
-        data.motivo = texto(body.motivo, 'Motivo', 500, true);
-        if (estado === 'CORRECAO') {
-            if (![...Object.keys(campos), 'especialidade', 'valorMinuto', 'valorConsulta', ...tipos].includes(body.item)) throw erroHttp(422, 'Selecione o item para correção.');
-            data.item = body.item;
-        }
+        const motivo = texto(body.motivo, 'Motivo', 500, true);
+        const itens = estado === 'CORRECAO' ? historico.itensSolicitados(body) : [];
+        orientacao = { motivo, itens };
     } else throw erroHttp(422, 'Decisão inválida.');
     await atualizar(tx, c, data);
-    await evento(tx, c, ator, estado);
+    await evento(tx, c, ator, estado, orientacao);
 }
 module.exports = { habilitado, revisor, estados, obter, resumo, editavel, conferirRevisao, exigirAssinatura,
     salvar, anexar, enviar, evento, decidir };

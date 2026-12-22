@@ -118,3 +118,7 @@
 .resumo-candidatura { margin: 0; overflow-wrap: anywhere; }
 .resumo-candidatura dt { color: var(--gold); font-size: .9rem; }
 .resumo-candidatura dd { margin: .25rem 0 1rem; white-space: pre-wrap; }
+.historico-candidatura ol { padding-left: 1.4rem; }
+.historico-candidatura li + li { margin-top: 1rem; border-top: 1px solid #ab91be55; padding-top: 1rem; }
+.historico-candidatura p { white-space: pre-wrap; }
+.verificacao article, .verificacao .acoes > select { min-width: 0; }

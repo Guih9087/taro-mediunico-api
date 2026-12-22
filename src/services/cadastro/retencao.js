@@ -37,6 +37,21 @@ async function expurgar(banco, prazos, agora = new Date()) {
                         Object.assign(data, { nomeCompleto: null, emailVerificado: null, verificadoEm: null,
                             motivo: null, item: null, desafio: Prisma.DbNull, assinaturaId: null });
                     }
+                    // As versões usam o mesmo prazo da identidade. Preservar só os tipos
+                    // após o descarte. A foto pública atual segue a regra do cadastro.
+                    const envios = await tx.envioProfissional.findMany({ where: { usuarioId,
+                        ...(c.estado === 'APROVADO' && !c.usuario.ativo ? {} : { expurgadoEm: null }) } });
+                    const foto = c.estado === 'APROVADO' && c.usuario.ativo
+                        ? await tx.arquivoProfissional.findFirst({ where: { usuarioId, tipo: 'foto' }, select: { hash: true } }) : null;
+                    for (const envio of envios) {
+                        if (envio.expurgadoEm && !envio.arquivos.foto) continue;
+                        const arquivos = Object.fromEntries(Object.entries(envio.arquivos).map(([tipo, hash]) =>
+                            [tipo, tipo === 'foto' && foto?.hash === hash ? hash : null]));
+                        await tx.envioProfissional.update({ where: { usuarioId_revisao: { usuarioId, revisao: envio.revisao } },
+                            data: { arquivos, expurgadoEm: envio.expurgadoEm ?? agora, ...(!prazos[c.estado] && { perfil: Prisma.DbNull }) } });
+                    }
+                    await tx.orientacaoProfissional.updateMany({ where: { evento: { usuarioId }, motivo: { not: null } },
+                        data: { motivo: null } });
                     const nomeInicial = c.usuario.tipo === 'CLIENTE' ? '' : c.usuario.nome;
                     if (!prazos[c.estado] && (c.estado !== 'RASCUNHO' || c.experiencia || c.baralhos || c.apresentacao || c.nomeProfissional !== nomeInicial))
                         Object.assign(data, { estado: 'RASCUNHO', nomeProfissional: nomeInicial, experiencia: null, baralhos: null, apresentacao: '', corrigido: false });

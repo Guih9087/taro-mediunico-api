@@ -104,7 +104,7 @@ function resumo(c) {
         lista.append(el('dt', {}, nome), el('dd', {}, valor || 'Não informado'));
     }
     for (const [k, nome] of Object.entries(imagens))
-        lista.append(el('dt', {}, nome), el('dd', {}, c.arquivos.includes(k) ? 'Recebido' : 'Não enviado'));
+        lista.append(el('dt', {}, nome), el('dd', {}, c.indisponiveis?.includes(k) ? 'Indisponível' : c.arquivos.includes(k) ? 'Recebido' : 'Não enviado'));
     return lista;
 }
 function perfil(form, c) {
@@ -131,6 +131,27 @@ function lerPerfil(dados) {
     return { ...valores, baralhos: lista.join(', ') };
 }
 
+function historico(c, abrir) {
+    const bloco = el('details', { class: 'historico-candidatura' }, el('summary', {}, 'Histórico da candidatura'));
+    const lista = el('ol');
+    for (const h of c.historico || []) {
+        const linha = el('li', {}, el('strong', {}, 'Revisão ' + h.revisao),
+            h.enviadoEm ? ' · Envio em ' + data(h.enviadoEm) : ' · Registro legado');
+        if (h.decisao) linha.append(el('p', {}, estados[h.decisao] + ' · ' + data(h.decididoEm) +
+            (h.revisorId ? ' · Revisor #' + h.revisorId : '')));
+        if (h.itens.length) linha.append(el('p', {}, h.itens.map(i => itens[i]).join(', ')));
+        if (h.motivo) linha.append(el('p', {}, h.motivo));
+        if (h.decisao === 'CORRECAO') linha.append(el('p', {}, h.revisaoReenvio
+            ? 'Reenvio em ' + data(h.reenviadoEm) + ' · Revisão ' + h.revisaoReenvio + ' · ' + estados[h.resultado]
+            : h.situacao === 'PENDENTE' ? 'Aguardando reenvio' : 'Sem registro de reenvio'));
+        if (abrir && h.consultavel && c.revisao !== h.revisao)
+            linha.append(botao('Consultar revisão ' + h.revisao, () => abrir(h.revisao)));
+        lista.append(linha);
+    }
+    bloco.append(lista);
+    return bloco;
+}
+
 export function cadastro(signal, aprovado) {
     const alvo = el('div');
     let etapa;
@@ -145,10 +166,11 @@ export function cadastro(signal, aprovado) {
             if (c.motivo) area.append(aviso(c.motivo));
             for (const a of c.comprovantes) area.append(comprovante(a));
             if (c.estado === 'ENVIADO') area.append(resumo(c));
+            if (c.historico?.length) area.append(historico(c));
             return area;
         }
         const pendentes = c.pendencias.map(etapaDe);
-        const corrigir = c.item && !c.corrigido;
+        const corrigir = c.item && !c.corrigido && !c.comparacaoIndisponivel;
         etapa ??= corrigir ? etapaDe(c.item) : Math.min(3, ...pendentes);
         const ir = n => {
             etapa = n;
@@ -164,7 +186,12 @@ export function cadastro(signal, aprovado) {
         area.append(el('h1', {}, 'Cadastro profissional de tarólogo'),
             el('p', { class: 'eyebrow' }, 'Etapa ' + (etapa + 1) + ' de 4 · ' + etapas[etapa]),
             el('progress', { max: 4, value: etapa + 1, 'aria-label': etapas[etapa] }));
-        if (c.motivo) area.append(aviso((corrigir ? 'Corrija ' : 'Alteração salva · ') + itens[c.item] + ' — ' + c.motivo));
+        if (c.motivo) {
+            const lista = (c.itens || [c.item]).filter(k => !corrigir || c.pendencias.includes(k));
+            const prefixo = c.comparacaoIndisponivel ? 'Correção legada para conferência manual · ' : corrigir ? 'Corrija ' : 'Alteração salva · ';
+            area.append(aviso(prefixo + lista.map(k => itens[k]).join(', ') + ' — ' + c.motivo));
+        }
+        if (c.historico?.length) area.append(historico(c));
         if (mensagem) area.append(aviso(mensagem));
         if (etapa < 2) {
             const form = formulario('rascunho');
@@ -190,7 +217,7 @@ export function cadastro(signal, aprovado) {
             if (c.pendencias.length) area.append(aviso(faltam(c.pendencias), 'erro'));
             for (const i of [0,1,2]) area.append(botao('Editar · ' + etapas[i], () => ir(i)));
             const enviar = formulario('protocolar');
-            envio(enviar, 'Enviar para análise', async () => {
+            envio(enviar, c.estado === 'CORRECAO' ? 'Reenviar para análise' : 'Enviar para análise', async () => {
                 await api('meu/enviar', signal, { method: 'POST', body: { revisao: c.revisao } });
                 atualizar();
             });
@@ -212,13 +239,23 @@ export function cadastro(signal, aprovado) {
     return alvo;
 }
 
-function detalhe(c, signal, atualizar) {
-    const area = el('article', {}, el('h3', {}, c.nomeProfissional + ' · Revisão ' + c.revisao));
+function detalhe(c, signal, atualizar, abrir) {
+    const area = el('article', {}, el('h3', {}, (c.nomeProfissional || 'Cadastro #' + c.usuarioId) +
+        (c.revisao ? ' · Revisão ' + c.revisao : '')), el('p', {}, 'Situação atual · ' + estados[c.estado]));
+    if (c.legado) area.append(aviso(c.semFicha ? 'Registro legado sem cópia da ficha enviada.' :
+        'Envio anterior ao versionamento. A data original não está disponível.'));
+    if (c.motivo) area.append(aviso([...(c.itens || []).map(i => itens[i]), c.motivo].join(' · ')));
+    if (c.historico?.length) area.append(historico(c, abrir));
+    if (c.semFicha) return area;
+    if (c.enviadoEm) area.append(el('p', {}, 'Enviado em ' + data(c.enviadoEm)));
     area.append(resumo(c));
-    area.append(aviso(c.assinaturaValida ? 'Assinatura válida · ' + data(c.assinadoEm) :
-        c.assinadoEm ? 'Assinatura anterior · ' + data(c.assinadoEm) : 'Sem comprovante vigente.'));
-    if (c.motivo) area.append(el('p', {}, c.motivo));
-    if (c.estado !== 'ENVIADO') return area;
+    const estadoAssinatura = c.assinaturaValida ? 'Assinatura válida' :
+        c.comprovanteDisponivel ? 'Assinatura de versão anterior' : 'Comprovante indisponível';
+    area.append(aviso(estadoAssinatura + (c.assinadoEm ? ' · ' + data(c.assinadoEm) : '')));
+    if (c.comprovanteId) area.append(el('p', {}, 'Comprovante ' + c.comprovanteId + ' · Revisão ' + c.revisao));
+    if (c.versaoTermos) area.append(el('p', {}, 'Termos aceitos · ' + c.versaoTermos));
+    if (c.versaoAviso) area.append(el('p', {}, 'Aviso de privacidade · ' + c.versaoAviso));
+    if (c.estado !== 'ENVIADO' || c.atual === false) return area;
     const base = 'revisoes/' + c.usuarioId;
     for (const tipo of c.arquivos) {
         const alvo = el('div');
@@ -234,12 +271,19 @@ function detalhe(c, signal, atualizar) {
     const form = formulario('decisao');
     const decisao = opcoes({ '': 'Escolha a decisão', CORRECAO: 'Pedir correção', APROVADO: 'Aprovar', RECUSADO: 'Recusar' }, 'Decisão');
     const item = opcoes({ '': 'Item a corrigir', ...itens }, 'Item a corrigir');
-    form.append(decisao, item);
+    const adicionais = el('div', { class: 'acoes' });
+    const adicionar = botao('Adicionar outro item', () => {
+        if (adicionais.childElementCount < Object.keys(itens).length - 1)
+            adicionais.append(opcoes({ '': 'Remover seleção', ...itens }, 'Outro item a corrigir'));
+    });
+    form.append(decisao, item, adicionais, adicionar);
     campo(form, 'motivo', 'Motivo para o candidato (obrigatório em correção ou recusa)', { type: 'textarea', maxlength: 500 });
     envio(form, 'Registrar decisão', async dados => {
         if (!decisao.value) throw new Error('Escolha a decisão.');
+        const escolhidos = [item, ...adicionais.querySelectorAll('select')].map(n => n.value).filter(Boolean);
+        if (decisao.value === 'CORRECAO' && !escolhidos.length) throw new Error('Selecione os itens para correção.');
         if (!await confirmarAcao(decisao.selectedOptions[0].textContent + '?', c.nomeProfissional + ' · Revisão ' + c.revisao, signal)) return;
-        await api(base + '/decisao', signal, { method: 'POST', body: { estado: decisao.value, revisao: c.revisao, item: item.value, motivo: dados.get('motivo') } });
+        await api(base + '/decisao', signal, { method: 'POST', body: { estado: decisao.value, revisao: c.revisao, itens: escolhidos, motivo: dados.get('motivo') } });
         globalThis.dispatchEvent(new Event('admin-usuarios-alterados'));
         globalThis.dispatchEvent(new Event('cadastro-decidido'));
         atualizar();
@@ -257,8 +301,12 @@ export function fila(signal) {
         const atual = AbortSignal.any([signal, controle.signal]);
         ficha.replaceChildren();
         carregar(lista, atual, () => api('revisoes?estado=' + filtro.value + '&pagina=' + pagina, atual), r => {
-            const linhas = r.dados.map(c => c.estado === 'RASCUNHO' ? el('p', {}, c.nomeProfissional + ' · Ainda não enviado') : botao(c.nomeProfissional + ' · #' + c.usuarioId, () =>
-                carregar(ficha, atual, () => api('revisoes/' + c.usuarioId, atual), d => detalhe(d, atual, atualizar))));
+            const linhas = r.dados.map(c => {
+                if (c.estado === 'RASCUNHO') return el('p', {}, 'Cadastro #' + c.usuarioId + ' · Ainda não enviado');
+                const abrir = revisao => carregar(ficha, atual, () => api('revisoes/' + c.usuarioId +
+                    (revisao ? '?revisao=' + revisao : ''), atual), d => detalhe(d, atual, atualizar, abrir));
+                return botao((c.nomeProfissional || 'Cadastro legado') + ' · #' + c.usuarioId, () => abrir());
+            });
             if (!linhas.length) linhas.push(el('p', {}, 'Nenhum cadastro nesta situação.'));
             if (pagina > 1) linhas.push(botao('Anterior', () => { pagina--; atualizar(); }));
             if (r.mais) linhas.push(botao('Próxima', () => { pagina++; atualizar(); }));

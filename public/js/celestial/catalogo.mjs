@@ -11,7 +11,7 @@ export function catalogo(signal) {
             el('div', { class: 'reader-top' }, t.foto ? el('img', { class: 'avatar', alt: '', src: t.foto, width: 56, height: 56 }) : el('span', { class: 'avatar', 'aria-hidden': 'true' }, String(t.nome || '?').trim().slice(0, 1).toUpperCase()),
                 el('span', { class: 'availability' }, t.disponivel ? 'Disponível' : 'Indisponível no momento')),
             el('h3', {}, t.nome), el('p', { class: 'specialty' }, t.especialidade || 'Leitura de tarot'),
-            el('details', {}, el('summary', {}, 'Conheça o profissional'), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.'), t.experiencia ? el('p', {}, t.experiencia) : null, t.baralhos ? el('p', {}, 'Baralhos utilizados • ' + t.baralhos) : null),
+            el('details', {}, el('summary', {}, 'Conheça o profissional'), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.'), t.experiencia ? el('p', { class: 'bio experiencia' }, t.experiencia) : null, t.baralhos ? el('p', {}, 'Baralhos utilizados • ' + t.baralhos) : null),
             el('div', { class: 'reader-bottom' }, el('span', {}, el('strong', {}, dinheiro(t.valorMinuto)), ' / minuto'), el('span', { 'aria-hidden': 'true' }, '✧')),
             link('Ver detalhes e agendamento', '#/profissional/' + t.id, 'button button-outline button-small reader-booking')
         )));

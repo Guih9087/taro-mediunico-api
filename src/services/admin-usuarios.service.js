@@ -1,7 +1,14 @@
 'use strict';
-const { profissionais, incluirNome, nomeProfissional } = require('./perfis.service');
+const { profissionais, nomeProfissional } = require('./perfis.service');
 const { erroHttp, idPositivo, apenasCampos } = require('../utils/validacao');
 
+const incluirNome = { cadastroProfissional: { select: { nomeProfissional: true, estado: true } } };
+// A gestão genérica de contas não é um canal de revisão de candidaturas.
+function protegerRascunho(u) {
+    if (!['CORRECAO', 'RASCUNHO'].includes(u.cadastroProfissional?.estado)) return u;
+    return { ...u, nome: '', cadastroProfissional: null, perfilTarologo: { ...u.perfilTarologo,
+        especialidade: '', bio: '', valorMinutoCentavos: 0, valorConsultaCentavos: 0 } };
+}
 const estados = { CLIENTE: ['ATIVO', 'BLOQUEADO'], TAROLOGO: ['PENDENTE', 'APROVADO', 'BLOQUEADO', 'INATIVO'] };
 function conferirTipo(tipo) { if (!Object.hasOwn(estados, tipo)) throw erroHttp(400, 'Perfil não gerenciável por estas ações.'); }
 function filtros(query, tipo) {
@@ -53,7 +60,7 @@ function whereUsuarios(tipo, f) {
     if (f.busca) {
         const literal = f.busca.replace(/[\\%_]/g, '\\$&');
         where.OR = [{ nome: { contains: literal } }, { email: { contains: literal } }];
-        if (tipo === 'TAROLOGO') where.OR.push({ cadastroProfissional: { nomeProfissional: { contains: literal } } });
+        if (tipo === 'TAROLOGO') where.OR.push({ cadastroProfissional: { estado: { notIn: ['CORRECAO', 'RASCUNHO'] }, nomeProfissional: { contains: literal } } });
         if (/^[0-9]+$/.test(f.busca) && Number(f.busca) > 0 && Number(f.busca) <= 2147483647) where.OR.push({ id: Number(f.busca) });
     }
     return where;
@@ -66,7 +73,7 @@ async function listarMySQL(banco, tipo, f) {
         const dados = await tx.usuario.findMany({ where, select: { ...selecao,
             ...(tipo === 'TAROLOGO' ? { ...incluirNome, perfilTarologo: { select: { status: true, especialidade: true } } } : {}) },
         orderBy: { id: 'asc' }, skip: (f.pagina - 1) * f.limite, take: f.limite });
-        return pagina(dados.map(u => resumo(u, tipo)), total, f);
+        return pagina(dados.map(u => resumo(protegerRascunho(u), tipo)), total, f);
     }, { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 10000 });
 }
 function conferirEstado(u, tipo, dados) {
@@ -105,7 +112,7 @@ async function alterarMySQL(banco, ator, id, tipo, dados) {
             if (atualizacao.count !== 1) throw erroHttp(409, 'Cadastro alterado por outra operação.');
         }
         const usuario = await tx.usuario.findFirst({ where, select });
-        return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario };
+        return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario: protegerRascunho(usuario) };
     });
 }
 const aprovadosAntesDoBloqueio = new WeakSet();
@@ -124,4 +131,4 @@ function alterarMemoria(lista, ator, id, tipo, dados) {
     }
     return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario };
 }
-module.exports = { filtros, mudanca, resumo, statusAtual, listarMemoria, listarMySQL, whereUsuarios, alterarMemoria, alterarMySQL, idPositivo };
+module.exports = { incluirNome, protegerRascunho, filtros, mudanca, resumo, statusAtual, listarMemoria, listarMySQL, whereUsuarios, alterarMemoria, alterarMySQL, idPositivo };

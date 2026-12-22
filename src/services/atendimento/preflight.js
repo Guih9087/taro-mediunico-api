@@ -52,7 +52,7 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         if (!completo) throw new Error('CONFIGURACAO_MESA_INCOMPATIVEL');
         await require('../../db/estrutura-mesa').verificarEstrutura(prisma, { cadastro: true, banco: 'taromediunico_dev' });
         // As mesmas verificações financeiras continuam sobre as onze tabelas originais.
-        const novas = new Set(['acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
+        const novas = new Set(['envioprofissional','orientacaoprofissional','acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
         estrutura = Object.fromEntries(Object.entries(estrutura).map(([k,v]) => [k,
             k === 'historico' ? v.slice(0,2) : v.filter(x => !novas.has((k === 'tabelas' ? x.nome : x.tabela).toLowerCase()))]));
     }
@@ -89,7 +89,7 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         const [politicas] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM AtendimentoConsulta a JOIN Consulta c ON c.id=a.idConsulta WHERE a.politicaVersao<>'TEMPO_V1' OR c.criadoEm<${new Date(inicioPolitica)}`;
         if (Number(politicas?.quantidade) !== 0) throw new Error('MARCO_POLITICA_INCOMPATIVEL');
     }
-    return { banco: r.banco, migrations: mesa ? 5 : estrutura.historico.length, tabelasAplicacao: mesa ? 21 : nomes.length - 1, legadosAtivos: 0 };
+    return { banco: r.banco, migrations: mesa ? 6 : estrutura.historico.length, tabelasAplicacao: mesa ? 23 : nomes.length - 1, legadosAtivos: 0 };
 }
 // No modo inativo, não abrir a aplicação antiga sobre atendimentos protegidos.
 async function verificarInativo(prisma) {
