@@ -19,25 +19,29 @@
     "db:seed": "node --env-file=.env prisma/seed.js",
     "db:check": "node --env-file=.env scripts/verificar-mysql.js",
     "db:admin": "node --env-file=.env scripts/criar-admin.js",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "test:cadastro": "node tests/mysql-real/cadastro.cjs",
+    "test:cadastro:ui": "node tests/mysql-real/cadastro.cjs --browser"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@prisma/client": "6.19.3",
     "bcryptjs": "^3.0.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "pngjs": "7.0.0",
     "socket.io": "^4.8.3",
     "swagger-ui-express": "^5.0.1",
-    "@prisma/client": "6.19.3",
     "three": "0.187.0"
   },
   "engines": {
     "node": ">=20.12.0"
   },
   "devDependencies": {
+    "playwright-core": "1.66.0",
     "prisma": "6.19.3"
   }
 }

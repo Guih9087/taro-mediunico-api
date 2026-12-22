@@ -38,6 +38,9 @@ enum TipoMovimento {
 }
 
 model Usuario {
+  acessoConta AcessoConta?
+  cadastroProfissional CadastroProfissional?
+  revisoesProfissionais EventoProfissional[]
   operacoesMesaAstral OperacaoMesaAstral[]
   presencasAtendimento PresencaAtendimento[]
   eventosAtendimento EventoAtendimento[]
@@ -343,4 +346,80 @@ model OperacaoMesaAstral {
   @@unique([idConsulta, revisao])
   @@index([publicadoEm, idConsulta, revisao])
   @@index([idAtor])
+}
+
+// Cadastro profissional. Nenhum campo privado fica em Usuario ou PerfilTarologo.
+enum EstadoCadastro {
+  RASCUNHO
+  ENVIADO
+  CORRECAO
+  APROVADO
+  RECUSADO
+}
+
+model CadastroProfissional {
+  usuarioId Int @id
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  estado EstadoCadastro @default(RASCUNHO)
+  revisao Int @default(1)
+  legado Boolean @default(false)
+  nomeCompleto String? @db.VarChar(150)
+  nomeProfissional String @db.VarChar(100)
+  apresentacao String @db.Text
+  experiencia String? @db.Text
+  baralhos String? @db.VarChar(400)
+  emailVerificado String? @db.VarChar(254)
+  verificadoEm DateTime?
+  desafio Json?
+  assinaturaId String? @db.Char(36)
+  item String? @db.VarChar(30)
+  motivo String? @db.VarChar(500)
+  corrigido Boolean @default(false)
+  atualizadoEm DateTime @default(now())
+  arquivos ArquivoProfissional[]
+  assinaturas AssinaturaProfissional[]
+  eventos EventoProfissional[]
+  @@index([estado, atualizadoEm])
+}
+
+model ArquivoProfissional {
+  usuarioId Int
+  cadastro CadastroProfissional @relation(fields: [usuarioId], references: [usuarioId], onDelete: Restrict, onUpdate: Restrict)
+  tipo String @db.VarChar(12)
+  conteudo Bytes? @db.MediumBlob
+  hash String? @db.Char(64)
+  @@id([usuarioId, tipo])
+}
+
+model AssinaturaProfissional {
+  id String @id @db.Char(36)
+  usuarioId Int
+  cadastro CadastroProfissional @relation(fields: [usuarioId], references: [usuarioId], onDelete: Restrict, onUpdate: Restrict)
+  assinadoEm DateTime
+  comprovante Json?
+  @@index([usuarioId, assinadoEm])
+}
+
+model EventoProfissional {
+  id Int @id @default(autoincrement())
+  usuarioId Int
+  cadastro CadastroProfissional @relation(fields: [usuarioId], references: [usuarioId], onDelete: Restrict, onUpdate: Restrict)
+  revisorId Int
+  revisor Usuario @relation(fields: [revisorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  revisao Int
+  acao String @db.VarChar(32)
+  criadoEm DateTime @default(now())
+  @@index([usuarioId, revisao, revisorId])
+  @@index([revisorId])
+}
+
+model AcessoConta {
+  usuarioId           Int      @id
+  usuario             Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  celularInformado    String?  @db.VarChar(14)
+  celular             String?  @unique @db.VarChar(14)
+  celularVerificadoEm DateTime?
+  emailVerificadoEm   DateTime?
+  versaoSessao        Int      @default(0)
+  desafios            Json?
 }

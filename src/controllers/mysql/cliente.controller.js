@@ -1,7 +1,7 @@
 'use strict';
 const bcrypt = require('bcryptjs');
 const { prisma } = require('../../db/client');
-const { erroHttp, idPositivo, texto, emailValido, senhaValida, apenasCampos } = require('../../utils/validacao');
+const { erroHttp, idPositivo, texto, emailValido, celularValido, senhaValida, apenasCampos } = require('../../utils/validacao');
 const { clientePublico, excecaoBanco } = require('../../db/helpers');
 
 async function listarClientes(req, res, next) {
@@ -12,26 +12,28 @@ async function listarClientes(req, res, next) {
 }
 async function criarCliente(req, res, next) {
     try {
-        apenasCampos(req.body, ['nome', 'email', 'senha']);
+        apenasCampos(req.body, ['nome', 'email', 'celular', 'senha']);
         const nome = texto(req.body.nome, 'Nome', 100, true);
         const email = emailValido(req.body.email);
+        const celularInformado = celularValido(req.body.celular);
         const senha = bcrypt.hashSync(senhaValida(req.body.senha), 10);
-        const cliente = await prisma.usuario.create({ data: { nome, email, senha, tipo: 'CLIENTE' } });
-        res.status(201).json({ mensagem: 'Cliente criado com sucesso.', cliente: clientePublico(cliente) });
-    } catch (e) { next(excecaoBanco(e)); }
+        const cliente = await prisma.usuario.create({ data: { nome, email, senha, acessoConta: { create: { celularInformado } }, tipo: 'CLIENTE' } });
+        res.status(201).json({ mensagem: 'Cliente criado com sucesso.', cliente: { id: cliente.id, nome, saldo: 0 } });
+    } catch (e) {
+        next(e.code === 'P2002' ? erroHttp(409, 'Este e-mail não está disponível. Entre para continuar.') : excecaoBanco(e));
+    }
 }
 async function atualizarCliente(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         if (id !== req.usuario.id) throw erroHttp(403, 'Você só pode alterar sua própria conta.');
-        apenasCampos(req.body, ['nome', 'email', 'senha']);
-        const dados = {};
-        if (req.body.nome !== undefined) dados.nome = texto(req.body.nome, 'Nome', 100, true);
-        if (req.body.email !== undefined) dados.email = emailValido(req.body.email);
-        if (req.body.senha !== undefined) dados.senha = bcrypt.hashSync(senhaValida(req.body.senha), 10);
-        const atualizado = await prisma.usuario.update({ where: { id, tipo: 'CLIENTE', ativo: true }, data: dados });
+        apenasCampos(req.body, ['nome']);
+        const nome = texto(req.body.nome, 'Nome', 100, true);
+        const atualizado = await prisma.usuario.update({ where: { id, tipo: 'CLIENTE', ativo: true }, data: { nome } });
         res.json({ mensagem: 'Cliente atualizado com sucesso.', cliente: clientePublico(atualizado) });
-    } catch (e) { next(excecaoBanco(e)); }
+    } catch (e) {
+        next(excecaoBanco(e));
+    }
 }
 async function deletarCliente(req, res, next) {
     try {
@@ -39,7 +41,7 @@ async function deletarCliente(req, res, next) {
         const usuario = await prisma.usuario.findFirst({ where: { id, tipo: 'CLIENTE', ativo: true } });
         if (!usuario) throw erroHttp(404, 'Cliente não encontrado.');
         if (usuario.saldoCentavos !== 0) throw erroHttp(409, 'Cliente possui saldo; resolva-o antes de desativar a conta.');
-        const ativas = await prisma.consulta.count({ where: { idCliente: id, status: { in: ['AGENDADO', 'EM_ANDAMENTO'] } } });
+        const ativas = await prisma.consulta.count({ where: { OR: [{ idCliente: id }, { idTarologo: id }], status: { in: ['AGENDADO', 'EM_ANDAMENTO'] } } });
         if (ativas) throw erroHttp(409, 'Cliente possui consultas ativas.');
         await prisma.usuario.update({ where: { id }, data: { ativo: false } });
         require('../../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'CLIENTE', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });

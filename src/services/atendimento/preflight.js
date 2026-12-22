@@ -14,11 +14,14 @@ function modelosEsperados() {
 }
 function verificarClient(prisma, Prisma, { mesa = false } = {}) {
     const referencia = mesa ? 'prisma/candidatos/mesa-astral-v1/schema.prisma' : 'prisma/atendimento.schema.prisma';
-    if (Prisma?.prismaVersion?.client !== '6.19.3' || normal(ler('prisma/schema.prisma')) !== normal(ler(referencia))) {
+    const ativo = normal(ler('prisma/schema.prisma'));
+    const base = mesa ? ativo.split('// Cadastro profissional.')[0]
+        .replace('  acessoConta AcessoConta?\n  cadastroProfissional CadastroProfissional?\n  revisoesProfissionais EventoProfissional[]\n', '').trim() : ativo.trim();
+    if (Prisma?.prismaVersion?.client !== '6.19.3' || base !== normal(ler(referencia)).trim()) {
         throw new Error('SCHEMA_CLIENT_NAO_PROMOVIDO');
     }
     if (mesa) {
-        require('../mesa-astral/preflight-candidato').verificarClientCandidato(Prisma);
+        require('../mesa-astral/preflight-candidato').verificarClientCandidato(Prisma, true);
         for (const m of Prisma.dmmf.datamodel.models) if (!prisma[m.name[0].toLowerCase() + m.name.slice(1)]) throw new Error('CLIENT_INCOMPATIVEL');
     } else verificarModelos(prisma, Prisma);
 }
@@ -47,9 +50,9 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
     let estrutura = await lerEstrutura(prisma);
     if (mesa) {
         if (!completo) throw new Error('CONFIGURACAO_MESA_INCOMPATIVEL');
-        await require('../../db/estrutura-mesa').verificarEstrutura(prisma, { banco: 'taromediunico_dev' });
+        await require('../../db/estrutura-mesa').verificarEstrutura(prisma, { cadastro: true, banco: 'taromediunico_dev' });
         // As mesmas verificações financeiras continuam sobre as onze tabelas originais.
-        const novas = new Set(['mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
+        const novas = new Set(['acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
         estrutura = Object.fromEntries(Object.entries(estrutura).map(([k,v]) => [k,
             k === 'historico' ? v.slice(0,2) : v.filter(x => !novas.has((k === 'tabelas' ? x.nome : x.tabela).toLowerCase()))]));
     }
@@ -86,7 +89,7 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         const [politicas] = await prisma.$queryRaw`SELECT COUNT(*) AS quantidade FROM AtendimentoConsulta a JOIN Consulta c ON c.id=a.idConsulta WHERE a.politicaVersao<>'TEMPO_V1' OR c.criadoEm<${new Date(inicioPolitica)}`;
         if (Number(politicas?.quantidade) !== 0) throw new Error('MARCO_POLITICA_INCOMPATIVEL');
     }
-    return { banco: r.banco, migrations: mesa ? 3 : estrutura.historico.length, tabelasAplicacao: mesa ? 16 : nomes.length - 1, legadosAtivos: 0 };
+    return { banco: r.banco, migrations: mesa ? 5 : estrutura.historico.length, tabelasAplicacao: mesa ? 21 : nomes.length - 1, legadosAtivos: 0 };
 }
 // No modo inativo, não abrir a aplicação antiga sobre atendimentos protegidos.
 async function verificarInativo(prisma) {

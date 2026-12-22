@@ -36,7 +36,7 @@ test('Frontend: paginas locais, CSP, perfil proprio pendente e contratos de auto
         assert.equal((await fetch(base + '/node_modules/three/package.json')).status, 404);
         assert.equal((await pedir('/tarologos')).dados.length, 0);
         assert.equal((await pedir('/tarologos/meu-perfil')).status, 401);
-        const r = await pedir('/tarologos', 'POST', { nome: '<img src=x onerror=alert(1)>', email: 'profissional.front@example.test', senha: 'senha-sintetica-31', valorMinuto: 3.5 });
+        const r = await pedir('/tarologos', 'POST', { celular: '(11) 90000-0001', nome: '<img src=x onerror=alert(1)>', email: 'profissional.front@example.test', senha: 'senha-sintetica-31', valorMinuto: 3.5 });
         assert.equal(r.status, 201);
         const id = r.dados.tarologo.id;
         const login = await pedir('/auth/login', 'POST', { email: 'profissional.front@example.test', senha: 'senha-sintetica-31' });
@@ -49,7 +49,7 @@ test('Frontend: paginas locais, CSP, perfil proprio pendente e contratos de auto
         assert.equal((await pedir('/tarologos/' + id, 'PUT', { bio: 'Nova apresentação', disponivel: true }, login.dados.token)).status, 200);
         perfil = await pedir('/tarologos/meu-perfil', 'GET', undefined, login.dados.token);
         assert.equal(perfil.dados.bio, 'Nova apresentação'); assert.equal(perfil.dados.disponivel, true);
-        await pedir('/clientes', 'POST', { nome: 'Cliente visual', email: 'cliente.front@example.test', senha: 'senha-sintetica-31' });
+        await pedir('/clientes', 'POST', { celular: '(11) 90000-0001', nome: 'Cliente visual', email: 'cliente.front@example.test', senha: 'senha-sintetica-31' });
         const c = await pedir('/auth/login', 'POST', { email: 'cliente.front@example.test', senha: 'senha-sintetica-31' });
         assert.equal((await pedir('/tarologos/meu-perfil', 'GET', undefined, c.dados.token)).status, 403);
         assert.equal((await pedir('/admin/dashboard', 'GET', undefined, c.dados.token)).status, 403);
@@ -81,7 +81,7 @@ test('Perfil proprio MySQL: consulta somente identidade autenticada e remove sen
     const modulo = require('../src/db/client');
     const anterior = modulo.prisma;
     let filtro, resposta;
-    modulo.prisma = { usuario: { findFirst: async args => {
+    modulo.prisma = { cadastroProfissional: { findUnique: async () => null }, usuario: { findFirst: async args => {
         filtro = args;
         return { id: 7, nome: 'Profissional', email: 'perfil@example.test', senha: 'NUNCA_EXIBIR', perfilTarologo: {
             especialidade: 'Tarot', bio: '', valorConsultaCentavos: 5000, valorMinutoCentavos: 250, disponivel: false, status: 'PENDENTE'
@@ -90,7 +90,7 @@ test('Perfil proprio MySQL: consulta somente identidade autenticada e remove sen
     try {
         const { buscarMeuPerfil } = require('../src/controllers/mysql/tarologos.controller');
         await buscarMeuPerfil({ usuario: { id: 7 }, params: { id: 999 } }, { json: dados => { resposta = dados; } }, e => { throw e; });
-        assert.deepEqual(filtro.where, { id: 7, tipo: 'TAROLOGO', ativo: true });
+        assert.deepEqual(filtro.where, { id: 7, tipo: { in: ['CLIENTE','TAROLOGO'] }, perfilTarologo: { isNot: null }, ativo: true });
         assert.deepEqual(filtro.include, { perfilTarologo: true });
         assert.equal(resposta.id, 7); assert.equal(resposta.status, 'PENDENTE');
         assert.equal(resposta.senha, undefined); assert.equal(resposta.valorMinuto, 2.5);

@@ -51,7 +51,7 @@ test('Admin MySQL simulado: paginação usa snapshot, seleção mínima, filtro 
     assert.equal(argumentos.where.OR[0].nome.contains, 'a\\%\\_\\\\');
     assert.equal(argumentos.select.senha, undefined); assert.equal(argumentos.select.saldoCentavos, undefined);
     assert.deepEqual(gestao.whereUsuarios('TAROLOGO', gestao.filtros({ status: 'BLOQUEADO', busca: '23' }, 'TAROLOGO')),
-        { tipo: 'TAROLOGO', ativo: true, perfilTarologo: { is: { status: 'BLOQUEADO' } }, OR: [{ nome: { contains: '23' } }, { email: { contains: '23' } }, { id: 23 }] });
+        { tipo: { in: ['CLIENTE','TAROLOGO'] }, ativo: true, perfilTarologo: { is: { status: 'BLOQUEADO' } }, OR: [{ nome: { contains: '23' } }, { email: { contains: '23' } }, { cadastroProfissional: { nomeProfissional: { contains: '23' } } }, { id: 23 }] });
 });
 test('Admin: revogação desconecta apenas sockets do perfil e ID bloqueados', () => {
     const { registrarSessao, revogarSessoes } = require('../src/services/sessoes.service');
@@ -138,7 +138,7 @@ test('Admin HTTP memory: permissões, busca, bloqueio, sessões e preservação 
             assert.equal(tarologos.length, 2);
         });
         await t.test('Desativação legada memory é lógica, sem apagar usuário nem histórico', async () => {
-            const novo = (await api('/clientes', null, { nome: 'Sem saldo', email: 'sem.saldo@example.test', senha: 'senha-ficticia' }, 'POST')).body.cliente;
+            const novo = (await api('/clientes', null, { celular: '(11) 90000-0001', nome: 'Sem saldo', email: 'sem.saldo@example.test', senha: 'senha-ficticia' }, 'POST')).body.cliente;
             const quantidade = clientes.length;
             assert.equal((await api('/clientes/1', ta, null, 'DELETE')).status, 409);
             assert.equal((await api('/clientes/' + novo.id, ta, null, 'DELETE')).status, 200);
@@ -147,8 +147,8 @@ test('Admin HTTP memory: permissões, busca, bloqueio, sessões e preservação 
             assert.equal(consultas[0].id, 900); assert.equal(avaliacoes[0].id, 901);
         });
         await t.test('Tarólogo desativado permanece no histórico e não pode receber agendamento ou reativação incidental', async () => {
-            const novo = (await api('/tarologos', null, { nome: 'Perfil desativado', email: 'inativo@example.test', senha: 'senha-ficticia' }, 'POST')).body.tarologo;
-            assert.equal((await api('/admin/tarologos/' + novo.id + '/status', ta, { status: 'APROVADO' })).status, 200);
+            const novo = (await api('/tarologos', null, { celular: '(11) 90000-0001', nome: 'Perfil desativado', email: 'inativo@example.test', senha: 'senha-ficticia' }, 'POST')).body.tarologo;
+            assert.equal((await api('/admin/tarologos/' + novo.id + '/status', ta, { status: 'APROVADO' })).status, 409);
             const quantidade = tarologos.length;
             assert.equal((await api('/admin/tarologos/' + novo.id, ta, null, 'DELETE')).status, 200);
             assert.equal(tarologos.length, quantidade);

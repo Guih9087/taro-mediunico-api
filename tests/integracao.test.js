@@ -50,13 +50,13 @@ test('API: autenticação, perfis, carteira, agendamento e cancelamento', { skip
         assert.equal(catalogo.dados[0].senha, undefined);
         assert.equal(catalogo.dados[0].email, undefined);
         assert.equal((await api('/tarologos/2')).status, 404);
-        const ilegal = await api('/clientes', 'POST', { nome: 'Hacker', email: 'hacker@exemplo.com', senha: 'senha12345', saldo: 10000 });
+        const ilegal = await api('/clientes', 'POST', { celular: '(11) 90000-0001', nome: 'Hacker', email: 'hacker@exemplo.com', senha: 'senha12345', saldo: 10000 });
         assert.equal(ilegal.status, 400);
-        const cadastro = await api('/clientes', 'POST', { nome: 'Novo cliente', email: 'NOVO@exemplo.com', senha: 'senha12345' });
+        const cadastro = await api('/clientes', 'POST', { celular: '(11) 90000-0001', nome: 'Novo cliente', email: 'NOVO@exemplo.com', senha: 'senha12345' });
         assert.equal(cadastro.status, 201);
         assert.equal(cadastro.dados.cliente.saldo, 0);
         assert.equal(cadastro.dados.cliente.senha, undefined);
-        const duplicado = await api('/tarologos', 'POST', { nome: 'Duplicado', email: 'novo@exemplo.com', senha: 'senha12345' });
+        const duplicado = await api('/tarologos', 'POST', { celular: '(11) 90000-0001', nome: 'Duplicado', email: 'novo@exemplo.com', senha: 'senha12345' });
         assert.equal(duplicado.status, 409);
         const loginCliente = await api('/auth/login', 'POST', { email: 'cliente.demo@exemplo.test', senha: 'demo12345' });
         const loginTarologo = await api('/auth/login', 'POST', { email: 'astra@taro.com', senha: 'demo12345' });

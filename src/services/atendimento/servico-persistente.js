@@ -45,7 +45,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
             throw erroHttp(403, 'Participante não autorizado.');
         }
         const u = await tx.usuario.findUnique({ where: { id: ator.id }, include: { perfilTarologo: true } });
-        if (!u?.ativo || u.tipo !== ator.tipo || (u.tipo === 'TAROLOGO' && u.perfilTarologo?.status !== 'APROVADO')) {
+        if (!require('../perfis.service').participa(u, ator.tipo, c)) {
             throw erroHttp(403, 'Conta indisponível para atendimento.');
         }
     }

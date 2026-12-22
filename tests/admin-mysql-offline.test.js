@@ -116,8 +116,8 @@ test('Admin MySQL simulado: estatísticas consultam contas ativas e convertem o 
     let soma = 12575;
     modulo.prisma = {
         usuario: { async count({ where }) {
-            assert.deepEqual(where, { tipo: where.tipo, ativo: true });
-            assert.ok(['CLIENTE', 'TAROLOGO'].includes(where.tipo));
+            assert.deepEqual(where, where.tipo === 'CLIENTE' ? { tipo: 'CLIENTE', ativo: true } :
+                { tipo: { in: ['CLIENTE','TAROLOGO'] }, perfilTarologo: { isNot: null }, ativo: true });
             return where.tipo === 'CLIENTE' ? 3 : 2;
         } },
         consulta: { async aggregate(args) {

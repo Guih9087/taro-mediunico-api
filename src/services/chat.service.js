@@ -1,4 +1,5 @@
 'use strict';
+const { incluirNome, nomeProfissional } = require('./perfis.service');
 const { verificarToken } = require('../middlewares/auth.middlewares');
 const { usandoMySQL, prisma } = require('../db/client');
 const { idPositivo } = require('../utils/validacao');
@@ -8,6 +9,13 @@ const { registrarTransmissor } = require('./consulta-eventos.service');
 const { obterAtendimento } = require('./atendimento/runtime');
 const historicosMemory = new Map();
 let proximaMensagem = 1;
+
+async function autenticarSala(token, banco) {
+    const usuario = await verificarToken(token, banco);
+    if (usuario.tipo === 'TAROLOGO' && usuario.statusProfissional !== 'APROVADO')
+        throw new Error('Perfil indisponível para atendimento.');
+    return usuario;
+}
 
 async function autorizarConsulta(usuario, idConsulta, banco = prisma) {
     const id = idPositivo(idConsulta, 'ID da consulta');
@@ -48,7 +56,7 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
         let enviando = false;
         let entrando = false;
         const identidade = () => ({ id: socket.usuario.id, tipo: socket.usuario.tipo });
-        const validarIdentidade = banco => verificarToken(socket.token, banco);
+        const validarIdentidade = banco => autenticarSala(socket.token, banco);
         socket.once('disconnect', () => { obterAtendimento()?.sair(socket.id).catch(() => {}); });
         const comConsulta = async (id, executar, escrita = false) => {
             exigirPronto();
@@ -56,7 +64,7 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
                 const protegido = obterAtendimento();
                 if (protegido && !usandoMySQL) throw new Error('Adaptador protegido indisponível.');
                 const protegida = protegido ? await protegido.autorizarSalaEmTransacao(banco, id, identidade(), escrita) : null;
-                const usuario = await verificarToken(socket.token, banco);
+                const usuario = await autenticarSala(socket.token, banco);
                 const consulta = protegida || await autorizarConsulta(usuario, id, banco);
                 if (!consulta || !socket.connected) throw new Error('Acesso negado à consulta.');
                 return executar({ banco, usuario, consulta });
@@ -77,14 +85,14 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
                 }
                 const resultado = await comConsulta(idConsulta, async ({ banco, consulta }) => {
                     const historico = usandoMySQL ? await banco.mensagem.findMany({ where: { idConsulta: consulta.id },
-                        orderBy: { id: 'desc' }, take: 100, include: { emissor: { select: { nome: true, tipo: true } } } })
+                        orderBy: { id: 'desc' }, take: 100, include: { emissor: { select: { nome: true, tipo: true, ...incluirNome } } } })
                         : null;
                     for (const sala of socket.rooms) if (sala.startsWith('consulta_') && sala !== `consulta_${consulta.id}`) await socket.leave(sala);
                     await socket.join(`consulta_${consulta.id}`);
                     if (!socket.connected || !['AGENDADO', 'EM_ANDAMENTO'].includes(consulta.status) || !socket.rooms.has(`consulta_${consulta.id}`)) throw new Error('Sala encerrada.');
                     return { id: consulta.id, historico: usandoMySQL ? historico.reverse().map(m => ({
-                        id: m.id, idConsulta: m.idConsulta, emissor: m.emissor.nome,
-                        idEmissor: m.idEmissor, tipoEmissor: m.emissor.tipo,
+                        id: m.id, idConsulta: m.idConsulta, emissor: m.idEmissor === consulta.idTarologo ? nomeProfissional(m.emissor) : m.emissor.nome,
+                        idEmissor: m.idEmissor, tipoEmissor: m.idEmissor === consulta.idTarologo ? 'TAROLOGO' : 'CLIENTE',
                         mensagem: m.mensagem, horario: m.criadoEm.toISOString()
                     })) : [...(historicosMemory.get(consulta.id) || [])] };
                 });

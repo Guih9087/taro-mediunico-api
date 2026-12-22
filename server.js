@@ -27,7 +27,12 @@ if (demoEnabled() && (process.env.HOST || '127.0.0.1') !== '127.0.0.1' && proces
 const app = express();
 app.disable('x-powered-by');
 app.use(cabecalhosSeguranca);
-app.use(express.json({ limit: '16kb' }));
+const json = express.json({ limit: '16kb' });
+app.use((req, res, next) => {
+    if (/^\/(cadastro|admin|auth|tarologos\/meu-perfil)(\/|$)/i.test(req.path)) res.set('Cache-Control', 'private, no-store');
+    if (/^\/cadastro\/meu\/arquivos\//i.test(req.path)) return next();
+    json(req, res, next);
+});
 app.use((req, res, next) => { try { exigirProntoAplicacao(); next(); } catch (e) { next(e); } });
 
 const server = http.createServer(app);
@@ -88,6 +93,7 @@ const threeBuild = path.dirname(require.resolve('three'));
 for (const arquivo of ['three.module.js', 'three.core.js']) {
     app.get('/vendor/three/' + arquivo, (req, res) => res.sendFile(path.join(threeBuild, arquivo)));
 }
+if (usandoMySQL) app.use('/cadastro', require('./src/routes/cadastro.routes').montar(prisma));
 app.use('/auth', require('./src/routes/auth.routes'));
 app.use('/clientes', require('./src/routes/cliente.routes'));
 app.use('/tarologos', require('./src/routes/tarologos.routes'));
@@ -100,7 +106,9 @@ if (!isProduction && process.env.DOCS_ENABLED !== 'false') {
     app.use('/docs', swaggerUi.serve, swaggerUi.setup(require('./src/swagger.json')));
 }
 const pastaPublica = path.join(__dirname, 'public');
-app.use(express.static(pastaPublica, { index: false, dotfiles: 'deny' }));
+app.use(express.static(pastaPublica, { index: false, dotfiles: 'deny', setHeaders(res, arquivo) {
+    if (/\.(?:html|m?js|css)$/i.test(arquivo)) res.set('Cache-Control', 'no-store');
+} }));
 app.use((req, res) => res.status(404).json({ mensagem: 'Rota não encontrada.' }));
 app.use(manipuladorDeErros);
 
@@ -109,6 +117,10 @@ if (require.main === module) {
     const host = process.env.HOST || '127.0.0.1';
     (async () => {
         await inicializarAplicacao();
+        if (usandoMySQL && require('./src/services/cadastro/fluxo').habilitado()) {
+            const parar = require('./src/routes/cadastro.routes').iniciarLimpeza(prisma);
+            server.once('close', parar);
+        }
         server.listen(porta, host, () => console.log(`TaroMediunico em http://${host}:${porta}`));
     })().catch(erro => {
         console.error(JSON.stringify({ evento: 'INICIALIZACAO_RECUSADA', codigo: erro.codigo === 'RECUPERACAO_BLOQUEADA' ? erro.codigo : 'BOOTSTRAP_RECUSADO',

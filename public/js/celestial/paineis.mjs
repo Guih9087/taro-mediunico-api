@@ -1,4 +1,6 @@
+import { cadastro, fila } from './cadastro.mjs';
 import { requisitar } from './api.mjs';
+import { trocarArea } from './auth.mjs';
 import { sessao } from './session.mjs';
 import { el, dinheiro, cabecalho, carregar, link, aviso } from './ui.mjs';
 import { consultas } from './consultas.mjs';
@@ -7,11 +9,47 @@ import { indicadores, gestao } from './admin.mjs';
 import { operacoesAgendamento } from './agendamento-operacao.mjs';
 
 export function painel(tipo, signal) {
-    const usuario = sessao.ler().usuario;
+    const alvo = el('div');
+    const anterior = sessao.ler();
+    carregar(alvo, signal, () => requisitar('/auth/sessao', { auth: true, signal }), usuario => {
+        if (sessao.ler()?.token !== anterior.token || tipo !== usuario.tipo) return aviso('Atualize a página para continuar.');
+        sessao.salvar({ token: anterior.token, usuario });
+        return conteudo(usuario, signal);
+    });
+    return alvo;
+}
+
+function alternar(usuario, signal) {
+    const cliente = usuario.tipo === 'CLIENTE';
+    const status = usuario.statusProfissional;
+    if (cliente && status === 'BLOQUEADO') return aviso('O perfil profissional está bloqueado. Sua área de cliente continua disponível.');
+    const acoes = { ENVIADO: 'Acompanhar análise', CORRECAO: 'Corrigir documentação', RECUSADO: 'Consultar decisão' };
+    const rotulo = !cliente ? 'Voltar à área de cliente' : !status ? 'Quero ser tarólogo' :
+        status === 'APROVADO' ? 'Entrar na área de tarólogo' : acoes[usuario.estadoCadastro] || 'Continuar cadastro profissional';
+    const retorno = el('div');
+    const botao = el('button', { class: 'button button-outline button-small', type: 'button', onClick: async () => {
+        botao.disabled = true;
+        try { await trocarArea(!cliente ? 'CLIENTE' : status ? 'TAROLOGO' : null, signal); }
+        catch (e) { if (!signal.aborted) retorno.replaceChildren(aviso(e.message, 'erro')); }
+        finally { botao.disabled = false; }
+    } }, rotulo);
+    return el('div', { class: 'area-switch' }, botao, retorno);
+}
+
+function conteudo(usuario, signal) {
+    const tipo = usuario.tipo;
     const cliente = tipo === 'CLIENTE', admin = tipo === 'ADMIN';
+    if (tipo === 'TAROLOGO' && usuario.statusProfissional === 'PENDENTE') {
+        const area = el('section', { class: 'shell candidatura' }, cadastro(signal, false));
+        if (usuario.cliente) area.append(alternar(usuario, signal));
+        area.append(link('Minha conta · Contatos e senha', '#/conta', 'text-link'));
+        return area;
+    }
     const titulo = admin ? 'Cuidando das conexões.' : `Olá, ${String(usuario.nome || 'você').split(' ')[0]}.`;
     const area = el('div', { class: 'dashboard-body' }, cabecalho(admin ? 'ADMINISTRAÇÃO' : cliente ? 'SEU ESPAÇO PESSOAL' : 'SEU ESPAÇO PROFISSIONAL', titulo,
         admin ? 'Acompanhe a plataforma e acolha novos profissionais.' : 'Cada encontro faz parte da sua jornada.'));
+    area.append(el('p', {}, link('Minha conta · Contatos e senha', '#/conta', 'text-link')));
+    if (usuario.cliente) area.append(alternar(usuario, signal));
     if (cliente) {
         const saldo = el('div', { class: 'balance-card' });
         let controleSaldo;
@@ -30,10 +68,11 @@ export function painel(tipo, signal) {
             aviso('Você tem um agendamento aguardando confirmação.'), link('Retomar a mesma solicitação', '#/agendar/' + pendencia.payload.idTarologo)) : null,
             el('section', { class: 'panel-section' }, el('div', { class: 'heading-row' }, el('h2', {}, 'Minhas consultas'), link('Explorar profissionais →', '#/catalogo', 'text-link')), consultas(signal))].filter(Boolean));
     } else if (admin) {
-        area.append(indicadores(signal), el('div', { class: 'admin-communities' },
+        area.append(indicadores(signal), fila(signal), el('div', { class: 'admin-communities' },
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Profissionais da comunidade'), gestao(signal)),
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Clientes da comunidade'), gestao(signal, 'CLIENTE'))));
     } else {
+        area.append(cadastro(signal, true));
         area.append(el('section', { class: 'panel-section' }, el('h2', {}, 'Próximos encontros'), consultas(signal)),
             el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)));
     }

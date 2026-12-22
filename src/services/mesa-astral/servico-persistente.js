@@ -20,11 +20,11 @@ function criarServicoPersistente({ prisma, autenticar, catalogoAtual = seleciona
         await validarExecucao(tx);
         if (locks.length !== 1) falhar('ACESSO_NEGADO', 'Consulta indisponível.');
         const identidade = await autenticar(ctx?.token, tx);
-        const u = await tx.usuario.findUnique({ where: { id: identidade.id }, include: { perfilTarologo: true } });
+        const conta = await tx.usuario.findUnique({ where: { id: identidade.id }, include: { perfilTarologo: true } });
         const c = await tx.consulta.findUnique({ where: { id: idConsulta } });
-        if (!u?.ativo || u.tipo !== identidade.tipo || !['CLIENTE', 'TAROLOGO'].includes(u.tipo) ||
-            u.tipo === 'TAROLOGO' && u.perfilTarologo?.status !== 'APROVADO' ||
-            (u.tipo === 'CLIENTE' ? c.idCliente : c.idTarologo) !== u.id) falhar('ACESSO_NEGADO', 'Participação não autorizada.');
+        if (!require('../perfis.service').participa(conta, identidade.tipo, c))
+            falhar('ACESSO_NEGADO', 'Participação não autorizada.');
+        const u = { id: conta.id, tipo: identidade.tipo };
         const atendimento = await tx.atendimentoConsulta.findUnique({ where: { idConsulta } });
         const bloqueada = atendimento?.estado === 'ENCERRADO';
         if (escrita && (u.tipo !== 'TAROLOGO' || c.status !== 'EM_ANDAMENTO' || bloqueada))

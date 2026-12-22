@@ -14,7 +14,7 @@ module.exports = (err, req, res, next) => {
         sucesso: false,
         status,
         ...(err.codigo === 'HORARIO_INDISPONIVEL' ? { codigo: err.codigo } : {}),
-        mensagem: status === 500 || (status >= 500 && isProduction)
+        mensagem: err.type === 'entity.parse.failed' ? 'JSON inválido.' : status === 500 || (status >= 500 && isProduction)
             ? 'Erro interno no servidor.' : (err.message || 'Erro interno no servidor.')
     });
 };

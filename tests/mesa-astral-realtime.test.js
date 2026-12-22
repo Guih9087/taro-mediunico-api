@@ -30,6 +30,7 @@ test('Mesa Socket.IO real: isolamento, permissões, cartas ocultas, ordem, repet
         await t.test('Requer JWT, sala autenticada e participação; configuração é anunciada na entrada', async () => {
             await assert.rejects(conectarSocket(base, 'invalido'));
             assert.equal((await prof.emitir('mesa_obter', { idConsulta: 7 })).ok, false);
+            assert.equal((await outroProf.emitir('entrar_sala', 8)).ok, false, 'profissional pendente');
             for (const s of [terceiro, admin, outroProf]) {
                 assert.equal((await s.emitir('entrar_sala', 7)).ok, false);
                 assert.equal((await s.emitir('mesa_obter', { idConsulta: 7 })).ok, false);

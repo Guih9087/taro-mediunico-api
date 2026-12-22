@@ -124,7 +124,7 @@ test('Estorno aceita exatamente o teto da carteira e preserva valorConsulta de r
 test('Migration contém os sete modelos, restrições manuais e nenhuma gestão de contas ou remoção', () => {
     const base = path.join(__dirname, '../prisma/migrations');
     const pastas = fs.readdirSync(base).filter(p => fs.statSync(path.join(base, p)).isDirectory());
-    assert.deepEqual(pastas, ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1']);
+    assert.deepEqual(pastas, ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta']);
     const sql = fs.readFileSync(path.join(base, pastas[0], 'migration.sql'), 'utf8');
     assert.equal((sql.match(/CREATE TABLE/g) || []).length, 7);
     assert.equal((sql.match(/ENGINE=InnoDB/g) || []).length, 7);
@@ -138,7 +138,7 @@ test('Migration contém os sete modelos, restrições manuais e nenhuma gestão 
     assert.match(sql, /CHAR\(64\) CHARACTER SET ascii COLLATE ascii_bin NOT NULL/);
     assert.match(sql, /UNIQUE INDEX `MovimentoCarteira_idConsulta_tipo_key`/);
     const modelos=require('@prisma/client').Prisma.dmmf.datamodel.models.map(m=>m.name);
-    assert.equal(modelos.length,16);
+    assert.equal(modelos.length,21);
     for(const [,tabela]of sql.matchAll(/CREATE TABLE `(\w+)`/g))assert.ok(modelos.includes(tabela));
     assert.equal(require('../src/db/client').prisma, null);
 });

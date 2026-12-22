@@ -14,6 +14,7 @@
 .sidebar nav { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 23px; margin-top: 23px; }
 .sidebar nav a { font-size: .78rem; color: var(--muted); }
 .sidebar nav a[aria-current] { color: var(--gold); }
+.area-switch { margin-block: 0 24px; }
 .dashboard-body { min-width: 0; }
 .dashboard-body h1 { font-size: clamp(2.3rem, 4vw, 3.3rem); }
 .dashboard-body h2 { font-size: 1.8rem; }
@@ -88,3 +89,32 @@
     .admin-reader { grid-template-columns: minmax(0, 1fr); }
 }
 @container comunidade (max-width: 340px) { .admin-filters { grid-template-columns: minmax(0, 1fr); } }
+
+.verificacao { display: grid; gap: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
+.verificacao details, .verificacao article { border: 1px solid #ab91be55; border-radius: 12px; padding: 1rem; }
+.verificacao summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+.verificacao details[open] summary { margin-bottom: 1rem; }
+.verificacao pre { white-space: pre-wrap; font: inherit; line-height: 1.6; }
+.verificacao .acoes { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.verificacao .check-field { display: flex; gap: .75rem; align-items: center; }
+.verificacao .check-field input { width: 1.3rem; height: 1.3rem; flex-shrink: 0; }
+.verificacao img { max-width: 100%; border-radius: 8px; }
+.verificacao select { max-width: 100%; background: #21172f; color: inherit; padding: .65rem; border-radius: 6px; }
+.verificacao h3, .verificacao p { margin: .5rem 0; }
+.verificacao .celestial-form { max-width: 44rem; margin-block: 1rem; }
+
+.candidatura { max-width: 46rem; padding-block: 1.5rem 4rem; display: grid; gap: 1rem; }
+.candidatura > div, .candidatura .celestial-form, .candidatura .field { min-width: 0; }
+.candidatura .panel-section { margin: 0; gap: .85rem; }
+.candidatura h1 { font-size: clamp(1.65rem, 4vw, 2.55rem); margin: 0; }
+.candidatura progress { width: 100%; height: .45rem; accent-color: var(--gold); }
+.candidatura .celestial-form { margin: 0; width: 100%; gap: .95rem; }
+.candidatura fieldset { border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.candidatura .check-field { min-height: 44px; }
+.candidatura input, .candidatura textarea { font-size: 1rem; max-width: 100%; }
+.candidatura .button { white-space: normal; }
+.candidatura .area-switch { margin: 0; }
+.candidatura .area-switch .button { width: 100%; }
+.resumo-candidatura { margin: 0; overflow-wrap: anywhere; }
+.resumo-candidatura dt { color: var(--gold); font-size: .9rem; }
+.resumo-candidatura dd { margin: .25rem 0 1rem; white-space: pre-wrap; }

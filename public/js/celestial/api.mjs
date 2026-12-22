@@ -3,7 +3,7 @@ import { sessao } from './session.mjs';
 export class ErroAPI extends Error {
     constructor(status, mensagem, codigo) { super(mensagem); this.status = status; this.codigo = codigo; }
 }
-export async function requisitar(caminho, { method = 'GET', body, auth = false, signal, idempotencyKey } = {}) {
+export async function requisitar(caminho, { method = 'GET', body, auth = false, signal, idempotencyKey, png, imagem = false } = {}) {
     if (!caminho.startsWith('/') || caminho.startsWith('//')) throw new Error('Destino de API inválido.');
     if (signal?.aborted) throw new DOMException('Operação interrompida.', 'AbortError');
     if (idempotencyKey !== undefined && (typeof idempotencyKey !== 'string' || !/^[\x21-\x7e]{1,191}$/.test(idempotencyKey))) throw new Error('Chave de operação inválida.');
@@ -18,10 +18,11 @@ export async function requisitar(caminho, { method = 'GET', body, auth = false, 
     const prazo = setTimeout(cancelar, 15000);
     try {
         const r = await fetch(caminho, { method, signal: controle.signal, credentials: 'same-origin', headers: {
-            accept: 'application/json', ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+            accept: imagem ? 'image/png' : 'application/json', ...(png ? { 'content-type': 'image/png' } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }),
             ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
             ...(atual ? { authorization: 'Bearer ' + atual.token } : {})
-        }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+        }, ...(png ? { body: png } : body === undefined ? {} : { body: JSON.stringify(body) }) });
+        if (r.ok && imagem && r.headers.get('content-type') === 'image/png') return r.blob();
         const dados = await r.json().catch(() => null);
         if (!r.ok) {
             if (r.status === 401 && auth) {

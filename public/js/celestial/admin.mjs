@@ -8,6 +8,8 @@ function confirmar(nome, acao, signal, perfil = 'profissional') {
         const cancelar = () => encerrar(false);
         dialog.append(el('p', { class: 'eyebrow' }, 'CONFIRMAR ALTERAÇÃO'), el('h2', { id: 'confirmar-titulo' }, `${acao} ${perfil}?`),
             el('p', {}, `Você vai ${acao.toLowerCase()} o cadastro de ${nome}.`),
+            acao === 'Bloquear' ? aviso(perfil === 'cliente' ? 'O bloqueio da conta impede o acesso a todas as áreas.' :
+                'O bloqueio profissional preserva a área de cliente, se houver.') : null,
             el('div', { class: 'actions' }, el('button', { class: 'button button-outline', type: 'button', onClick: cancelar }, 'Voltar'),
                 el('button', { class: 'button', type: 'button', onClick: () => encerrar(true) }, 'Confirmar')));
         dialog.addEventListener('cancel', e => { e.preventDefault(); cancelar(); });
@@ -67,7 +69,7 @@ export function gestao(signal, tipo = 'TAROLOGO') {
         if (!Array.isArray(pagina.dados) || !Number.isInteger(pagina.total)) throw new Error('Não foi possível interpretar a lista de usuários.');
         const lista = el('div', { class: 'admin-list', tabindex: 0, 'aria-label': 'Resultados de ' + plural }, pagina.dados.map(t => {
             const acoes = el('div', { class: 'actions admin-actions' });
-            for (const [status, texto] of cliente ? [['ATIVO', 'Desbloquear'], ['BLOQUEADO', 'Bloquear']] : [['APROVADO', 'Aprovar'], ['BLOQUEADO', 'Bloquear']]) {
+            for (const [status, texto] of cliente ? [['ATIVO', 'Desbloquear'], ['BLOQUEADO', 'Bloquear']] : t.status === 'BLOQUEADO' ? [['PENDENTE', 'Desbloquear para análise'], ['APROVADO', 'Restaurar aprovação anterior']] : [['BLOQUEADO', 'Bloquear']]) {
                 if (t.status === status) continue;
                 if (t.status === 'INATIVO') break;
                 acoes.append(el('button', { type: 'button', class: status === 'APROVADO' ? 'button button-small' : 'button button-outline button-small',
@@ -110,6 +112,7 @@ export function gestao(signal, tipo = 'TAROLOGO') {
         mensagem.replaceChildren(); atualizar();
     });
     signal.addEventListener('abort', () => controle?.abort(), { once: true });
+    if (!cliente) globalThis.addEventListener('cadastro-decidido', atualizar, { signal });
     atualizar(); return el('div', { 'data-admin-usuarios': tipo }, form, cliente ?
-        el('p', { class: 'field-hint' }, 'O bloqueio é reversível e impede login e operações autenticadas. Saldo e histórico são preservados.') : null, mensagem, alvo);
+        el('p', { class: 'field-hint' }, 'O bloqueio da conta impede o acesso a todas as áreas. Saldo e histórico são preservados.') : null, mensagem, alvo);
 }

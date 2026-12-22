@@ -6,9 +6,9 @@ export function profissional(signal) {
     const alvo = el('div');
     const atualizar = () => carregar(alvo, signal, () => requisitar('/tarologos/meu-perfil', { auth: true, signal }), p => {
         const form = el('form', { id: 'perfil-profissional', class: 'celestial-form profile-form' });
-        campo(form, 'nome', 'Nome profissional', { required: true, maxlength: 100, valor: p.nome });
+        if (!p.cadastroProfissional) campo(form, 'nome', 'Nome profissional', { required: true, maxlength: 100, valor: p.nome });
         campo(form, 'especialidade', 'Especialidade', { maxlength: 120, valor: p.especialidade || '' });
-        campo(form, 'bio', 'Apresentação', { type: 'textarea', maxlength: 2000, rows: 4, valor: p.bio || '' });
+        if (!p.cadastroProfissional) campo(form, 'bio', 'Apresentação', { type: 'textarea', maxlength: 2000, rows: 4, valor: p.bio || '' });
         campo(form, 'valorMinuto', 'Tarifa por minuto (R$)', { type: 'number', min: 0, max: 1000, step: '0.01', required: true, valor: p.valorMinuto });
         campo(form, 'valorConsulta', 'Valor de referência da consulta (R$)', { type: 'number', min: 0, max: 100000, step: '0.01', required: true, valor: p.valorConsulta });
         form.append(el('p', { class: 'field-hint' }, 'O valor dos agendamentos segue a tarifa por minuto multiplicada pela duração.'));
@@ -17,14 +17,14 @@ export function profissional(signal) {
             const atual = sessao.ler();
             if (!atual) throw new Error('Sua sessão terminou. Entre novamente.');
             const r = await requisitar('/tarologos/' + atual.usuario.id, { auth: true, method: 'PUT', body: {
-                nome: dados.get('nome').trim(), especialidade: dados.get('especialidade').trim(), bio: dados.get('bio').trim(),
+                ...(!p.cadastroProfissional ? { nome: dados.get('nome').trim(), bio: dados.get('bio').trim() } : {}), especialidade: dados.get('especialidade').trim(),
                 valorMinuto: Number(dados.get('valorMinuto')), valorConsulta: Number(dados.get('valorConsulta')), disponivel: dados.has('disponivel')
             } });
             if (sessao.ler()?.token === atual.token) sessao.salvar({ token: atual.token, usuario: { ...atual.usuario, nome: r.tarologo.nome } });
             mensagens.replaceChildren(aviso('Perfil atualizado com sucesso.', 'sucesso'));
         });
         return el('div', {}, el('div', { class: 'profile-summary' }, el('div', {}, el('h3', {}, p.nome), el('p', { class: 'muted' }, p.email)), selo(p.status)),
-            p.status === 'PENDENTE' ? aviso('Seu perfil está em análise. Você pode editar seus dados enquanto aguarda aprovação. Ele ainda não aparece no catálogo.') : null, form);
+            p.status === 'PENDENTE' ? aviso('Seu perfil ainda não aparece no catálogo. Confira a situação na seção de verificação.') : null, form);
     });
     atualizar(); return alvo;
 }

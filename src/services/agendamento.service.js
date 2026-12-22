@@ -10,11 +10,12 @@ async function agendar(prisma, idUsuario, body, chave) {
     idUsuario = idPositivo(idUsuario, 'ID do cliente');
     // Estrutura antes do replay; prazo/disponibilidade só para uma operação nova.
     const { id, inicio, fim, minutos } = dadosAgendamento(body, { exigirFuturo: false });
+    if (id === idUsuario) throw erroHttp(409, 'Você não pode agendar uma consulta consigo.');
     const identidade = identificarOperacao(idUsuario, chave, { id, inicio, minutos });
     return executarComIdempotencia(prisma, identidade, async tx => {
         validarInicioFuturo(inicio);
-        const tarologo = await tx.usuario.findFirst({ where: { id, tipo: 'TAROLOGO', ativo: true }, include: { perfilTarologo: true } });
-        if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
+        const tarologo = await tx.usuario.findFirst({ where: { id, ativo: true }, include: { perfilTarologo: true } });
+        if (!tarologo?.perfilTarologo || !['CLIENTE','TAROLOGO'].includes(tarologo.tipo)) throw erroHttp(404, 'Tarólogo não encontrado.');
         const perfil = tarologo.perfilTarologo;
         if (perfil?.status !== 'APROVADO' || !perfil.disponivel || perfil.valorMinutoCentavos < 1) {
             throw erroHttp(400, 'Este tarólogo não está disponível para consultas.');
@@ -22,7 +23,7 @@ async function agendar(prisma, idUsuario, body, chave) {
         const valorCentavos = calcularValorConsulta(perfil.valorMinutoCentavos, minutos);
         const conflito = await tx.consulta.findFirst({ where: {
             status: { in: ['AGENDADO', 'EM_ANDAMENTO'] },
-            OR: [{ idCliente: idUsuario }, { idTarologo: id }],
+            OR: [{ idCliente: idUsuario }, { idTarologo: id }, { idCliente: id }, { idTarologo: idUsuario }],
             dataHora: { lt: fim }, fimPrevisto: { gt: inicio }
         } });
         if (conflito) throw Object.assign(erroHttp(409, 'Já existe uma consulta neste intervalo de horário.'), { codigo: 'HORARIO_INDISPONIVEL' });

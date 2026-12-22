@@ -1,6 +1,8 @@
 # 🔮 TaroMediunico — Etapa 2: MySQL + Prisma
 
-> **Etapa atual 2.6.3:** [schema consolidado e primeira migration preparada para revisão](ETAPA2_6_3.md).
+> **Cadastro profissional no Ubuntu** — Consulte o [guia de simulação, revisão e retenção](docs/cadastro-profissional.md). O fluxo local usa MySQL 8.4.13 na porta 3307, cinco migrações e recuperação de acesso por e-mail e SMS simulados. As instruções históricas abaixo descrevem etapas anteriores.
+>
+> **Etapa 2.6.3** — [schema consolidado e primeira migration preparada para revisão](ETAPA2_6_3.md).
 > Nenhuma migration foi aplicada. Não executar comandos de aplicação ou seed nesta etapa.
 >
 > **Configuração local anterior:** siga [ETAPA2_5_1.md](ETAPA2_5_1.md) para MySQL84
@@ -145,7 +147,7 @@ Agendamento e cancelamento usam transações com isolamento **Serializable** e r
 
 - Código e schema preparados, mas **a execução real no MySQL depende da sua instalação local**; não foi possível verificar uma instância MySQL ou baixar Prisma no ambiente que produziu o ZIP. Verifique `npm audit` e os testes após instalar.
 - Sem integração de pagamentos (nada de saldo real ou gateway). Créditos de demonstração só no seed local.
-- Sem recuperação de senha, refresh token, auditoria abrangente, proteção distribuída contra brute force ou política definitiva de reembolso.
+- A recuperação de senha ainda depende de provedores reais em produção. Sem refresh token, auditoria abrangente, proteção distribuída contra brute force ou política definitiva de reembolso.
 - Chat mantém histórico e autoriza acesso por consulta, mas a regra de abrir sala enquanto o agendamento está futuro continua igual à Etapa 1 e deve ser revisada antes da publicação.
 - Não há interface completa do cliente/tarólogo/admin. `public/` é a página técnica de teste.
 - `npm test` executa **testes unitários + integração legado no modo memory**; o banco precisa de **validação manual real** descrita acima. Não trate `0 vulnerabilities` do npm como auditoria de segurança completa.

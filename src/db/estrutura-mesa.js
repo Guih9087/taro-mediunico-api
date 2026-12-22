@@ -10,15 +10,16 @@ function normalizarTipo(tipo) {
     for (const c of String(tipo)) { if (c === "'") literal = !literal; if (literal || c === "'") resultado += c; else if (!/\s/.test(c)) resultado += c.toLowerCase(); }
     return resultado;
 }
-function contrato() {
-    const schema = fs.readFileSync(path.join(raiz, 'prisma/candidatos/mesa-astral-v1/schema.prisma'), 'utf8');
+const cadeia = cadastro => cadastro ? [...NOMES, '20261216000000_cadastro_profissional', '20261221000000_acesso_conta'] : NOMES;
+function contrato(cadastro = false) {
+    const schema = fs.readFileSync(path.join(raiz, cadastro ? 'prisma/schema.prisma' : 'prisma/candidatos/mesa-astral-v1/schema.prisma'), 'utf8');
     const enums = new Map([...schema.matchAll(/^enum (\w+) \{([\s\S]*?)\n\}/gm)].map(m => [m[1], m[2].trim().split(/\s+/)]));
     const modelos = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)\n\}/gm)], colunas = [];
     for (const [, tabela, corpo] of modelos) for (const linha of corpo.split('\n')) {
         const m = /^\s*(\w+)\s+(\w+)(\?)?\s*(.*)$/.exec(linha); if (!m) continue;
-        const [, nome, t, opcional, atributos] = m; if (!['Int', 'BigInt', 'String', 'Boolean', 'Json', 'DateTime'].includes(t) && !enums.has(t)) continue;
+        const [, nome, t, opcional, atributos] = m; if (!['Int', 'BigInt', 'String', 'Boolean', 'Json', 'Bytes', 'DateTime'].includes(t) && !enums.has(t)) continue;
         const nativo = /@db\.(VarChar|Char|Text)\(?([0-9]*)\)?/.exec(atributos);
-        const tipo = { Int: 'int', BigInt: 'bigint', Boolean: 'tinyint(1)', Json: 'json', DateTime: 'datetime(3)' }[t] ||
+        const tipo = { Int: 'int', BigInt: 'bigint', Boolean: 'tinyint(1)', Json: 'json', Bytes: 'mediumblob', DateTime: 'datetime(3)' }[t] ||
             (enums.has(t) ? `enum(${enums.get(t).map(x => `'${x}'`).join(',')})` : nativo ? nativo[1].toLowerCase() + (nativo[2] ? `(${nativo[2]})` : '') : 'varchar(191)');
         let collation = t === 'String' || enums.has(t) ? (['MesaAstral','TiragemAstral','CartaTiragemAstral','PosicaoMesaAstral','OperacaoMesaAstral'].includes(tabela) ? 'utf8mb4_bin' : 'utf8mb4_unicode_ci') : null;
         if (tabela === 'OperacaoIdempotente' && ['escopo','chaveHash','payloadHash'].includes(nome) ||
@@ -29,7 +30,7 @@ function contrato() {
         colunas.push({ tabela: baixo(tabela), nome: baixo(nome), tipo, nulo: !!opcional, auto: atributos.includes('@default(autoincrement())'), collation, padrao });
     }
     const indices = [], fks = [], checks = [];
-    for (const nome of NOMES) {
+    for (const nome of cadeia(cadastro)) {
         const sql = fs.readFileSync(arquivoMigration(nome), 'utf8');
         for (const [, tabela, corpo] of sql.matchAll(/CREATE TABLE `(\w+)` \(([\s\S]*?)\n\)/g))
             for (const [, primario, unico, indice, campos] of corpo.matchAll(/^\s*(?:(PRIMARY KEY)|(?:(UNIQUE )?INDEX `([^`]+)`))\s*\(([^\n]+)\)/gm))
@@ -48,13 +49,13 @@ function contrato() {
     }
     return { tabelas: modelos.map(m => baixo(m[1])), colunas, indices, fks, checks };
 }
-async function verificarEstrutura(db, { vazio = false, banco = 'taromediunico_mesa_validacao' } = {}) {
+async function verificarEstrutura(db, { vazio = false, cadastro = false, banco = 'taromediunico_mesa_validacao' } = {}) {
     if (!['taromediunico_dev','taromediunico_mesa_validacao'].includes(banco)) throw new Error('BANCO_RECUSADO');
     const [identidade] = await db.$queryRaw`SELECT DATABASE() AS banco`;
     if (identidade.banco !== banco) throw new Error('DESTINO_RECUSADO');
-    const e = contrato(), exigir = (ok, codigo) => { if (!ok) throw new Error(codigo); };
+    const nomes = cadeia(cadastro), e = contrato(cadastro), exigir = (ok, codigo) => { if (!ok) throw new Error(codigo); };
     const historico = await db.$queryRaw`SELECT migration_name AS nome,checksum,finished_at AS fim,rolled_back_at AS revertida,applied_steps_count AS passos FROM _prisma_migrations ORDER BY migration_name`;
-    exigir(historico.length === 3 && historico.every((m, i) => m.nome === NOMES[i] && m.fim && !m.revertida && Number(m.passos) === 1 &&
+    exigir(historico.length === nomes.length && historico.every((m, i) => m.nome === nomes[i] && m.fim && !m.revertida && Number(m.passos) === 1 &&
         [fs.readFileSync(arquivoMigration(m.nome)), fs.readFileSync(arquivoMigration(m.nome), 'utf8').replace(/\r\n/g, '\n')].some(b => sha(b) === m.checksum)), 'HISTORICO_RECUSADO');
     const tabelas = await db.$queryRaw`SELECT TABLE_NAME AS nome,TABLE_TYPE AS tipo,ENGINE AS engine,TABLE_COLLATION AS collation FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE()`;
     exigir(JSON.stringify(tabelas.map(t => baixo(t.nome)).sort()) === JSON.stringify([...e.tabelas, '_prisma_migrations'].sort()) &&
@@ -86,6 +87,6 @@ async function verificarEstrutura(db, { vazio = false, banco = 'taromediunico_me
     if (vazio) for (const modelo of e.tabelas) {
         const [r] = await db.$queryRawUnsafe(`SELECT COUNT(*) AS n FROM \`${modelo}\``); exigir(Number(r.n) === 0, 'DADOS_INESPERADOS');
     }
-    return { tabelasAplicacao: 16, migrations: 3, colunas: e.colunas.length, indices: e.indices.length, fks: e.fks.length, checks: e.checks.length, checksEfetivos: true };
+    return { tabelasAplicacao: e.tabelas.length, migrations: nomes.length, colunas: e.colunas.length, indices: e.indices.length, fks: e.fks.length, checks: e.checks.length, checksEfetivos: true };
 }
 module.exports = { contrato, verificarEstrutura };

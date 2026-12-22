@@ -1,4 +1,5 @@
 'use strict';
+const { profissionais: filtroProfissional, incluirNome } = require('../../services/perfis.service');
 const { prisma } = require('../../db/client');
 const { tarologoPublico } = require('../../db/helpers');
 const { removerTarologo } = require('./tarologos.controller');
@@ -6,7 +7,7 @@ const { removerTarologo } = require('./tarologos.controller');
 async function indicadores() {
     const [totalClientes, totalTarologos, faturamento] = await Promise.all([
         prisma.usuario.count({ where: { tipo: 'CLIENTE', ativo: true } }),
-        prisma.usuario.count({ where: { tipo: 'TAROLOGO', ativo: true } }),
+        prisma.usuario.count({ where: { ...filtroProfissional, ativo: true } }),
         prisma.consulta.aggregate({ where: { status: 'FINALIZADO' }, _sum: { valorCentavos: true } })
     ]);
     return { totalClientes, totalTarologos, faturamentoGlobal: (faturamento._sum.valorCentavos || 0) / 100 };
@@ -31,8 +32,8 @@ async function painelAdmin(req, res, next) {
 }
 async function listarTodosTarologos(req, res, next) {
     try {
-        const lista = await prisma.usuario.findMany({ where: { tipo: 'TAROLOGO', ativo: true },
-            include: { perfilTarologo: true }, orderBy: { id: 'asc' } });
+        const lista = await prisma.usuario.findMany({ where: { ...filtroProfissional, ativo: true },
+            include: { perfilTarologo: true, ...incluirNome }, orderBy: { id: 'asc' } });
         res.json(lista.map(t => tarologoPublico(t, true)));
     } catch (e) { next(e); }
 }

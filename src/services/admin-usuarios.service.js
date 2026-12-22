@@ -1,4 +1,5 @@
 'use strict';
+const { profissionais, incluirNome, nomeProfissional } = require('./perfis.service');
 const { erroHttp, idPositivo, apenasCampos } = require('../utils/validacao');
 
 const estados = { CLIENTE: ['ATIVO', 'BLOQUEADO'], TAROLOGO: ['PENDENTE', 'APROVADO', 'BLOQUEADO', 'INATIVO'] };
@@ -19,7 +20,7 @@ function filtros(query, tipo) {
 }
 function mudanca(body, tipo) {
     conferirTipo(tipo);
-    apenasCampos(body, ['status', 'statusAnterior']);
+    apenasCampos(body, tipo === 'TAROLOGO' ? ['status','statusAnterior','revisao'] : ['status','statusAnterior']);
     const permitidos = estados[tipo].filter(s => s !== 'INATIVO');
     if (!permitidos.includes(body.status) || (body.statusAnterior !== undefined && !permitidos.includes(body.statusAnterior))) throw erroHttp(400, 'Status inválido.');
     return body;
@@ -27,7 +28,7 @@ function mudanca(body, tipo) {
 const statusAtual = (u, tipo) => tipo === 'CLIENTE' ? (u.ativo === false ? 'BLOQUEADO' : 'ATIVO') :
     (u.ativo === false ? 'INATIVO' : (u.perfilTarologo?.status ?? u.status));
 function resumo(u, tipo) {
-    return { id: u.id, nome: u.nome, email: u.email, tipo, ativo: u.ativo !== false,
+    return { id: u.id, nome: tipo === 'TAROLOGO' ? nomeProfissional(u) : u.nome, email: u.email, tipo, ativo: u.ativo !== false,
         status: statusAtual(u, tipo), criadoEm: u.criadoEm ?? null,
         ...(tipo === 'TAROLOGO' ? { especialidade: u.perfilTarologo?.especialidade ?? u.especialidade ?? '' } : {}) };
 }
@@ -44,7 +45,7 @@ function listarMemoria(lista, tipo, f) {
     return pagina(todos.slice((f.pagina - 1) * f.limite, f.pagina * f.limite).map(u => resumo(u, tipo)), todos.length, f);
 }
 function whereUsuarios(tipo, f) {
-    const where = { tipo };
+    const where = tipo === 'TAROLOGO' ? { ...profissionais } : { tipo };
     if (f.status !== 'TODOS') {
         where.ativo = tipo === 'CLIENTE' ? f.status === 'ATIVO' : f.status !== 'INATIVO';
         if (tipo === 'TAROLOGO' && f.status !== 'INATIVO') where.perfilTarologo = { is: { status: f.status } };
@@ -52,6 +53,7 @@ function whereUsuarios(tipo, f) {
     if (f.busca) {
         const literal = f.busca.replace(/[\\%_]/g, '\\$&');
         where.OR = [{ nome: { contains: literal } }, { email: { contains: literal } }];
+        if (tipo === 'TAROLOGO') where.OR.push({ cadastroProfissional: { nomeProfissional: { contains: literal } } });
         if (/^[0-9]+$/.test(f.busca) && Number(f.busca) > 0 && Number(f.busca) <= 2147483647) where.OR.push({ id: Number(f.busca) });
     }
     return where;
@@ -62,7 +64,7 @@ async function listarMySQL(banco, tipo, f) {
     return banco.$transaction(async tx => {
         const total = await tx.usuario.count({ where });
         const dados = await tx.usuario.findMany({ where, select: { ...selecao,
-            ...(tipo === 'TAROLOGO' ? { perfilTarologo: { select: { status: true, especialidade: true } } } : {}) },
+            ...(tipo === 'TAROLOGO' ? { ...incluirNome, perfilTarologo: { select: { status: true, especialidade: true } } } : {}) },
         orderBy: { id: 'asc' }, skip: (f.pagina - 1) * f.limite, take: f.limite });
         return pagina(dados.map(u => resumo(u, tipo)), total, f);
     }, { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 10000 });
@@ -79,24 +81,44 @@ async function alterarMySQL(banco, ator, id, tipo, dados) {
     const { transacaoSegura } = require('../db/helpers');
     return transacaoSegura(banco, async tx => {
         if (ator.tipo !== 'ADMIN' || !await tx.usuario.findFirst({ where: { id: ator.id, tipo: 'ADMIN', ativo: true }, select: { id: true } })) throw erroHttp(403, 'Administrador indisponível.');
-        const select = { ...selecao, ...(tipo === 'TAROLOGO' ? { perfilTarologo: true } : {}) };
-        const u = await tx.usuario.findFirst({ where: { id, tipo }, select });
+        const select = { ...selecao, ...(tipo === 'TAROLOGO' ? { ...incluirNome, perfilTarologo: true } : {}) };
+        const where = tipo === 'CLIENTE' ? { id, tipo } : { id };
+        const u = await tx.usuario.findFirst({ where, select });
+        if (tipo === 'TAROLOGO' && (!u?.perfilTarologo || u.tipo === 'ADMIN'))
+            throw erroHttp(404, 'Usuário não encontrado para este perfil.');
         const anterior = conferirEstado(u, tipo, dados);
-        if (anterior !== dados.status) {
+        if (tipo === 'TAROLOGO' && dados.status === 'APROVADO' && anterior === 'APROVADO' && dados.revisao !== undefined)
+            throw erroHttp(409, 'Esta revisão já foi decidida.');
+        let aprovadoNaFila = false;
+        if (tipo === 'TAROLOGO' && dados.status === 'APROVADO' && anterior !== 'APROVADO') {
+            const cadastro = await tx.cadastroProfissional.findUnique({ where: { usuarioId: id }, select: { estado: true } });
+            // Restaurar um perfil já aprovado não é uma primeira aprovação.
+            if (cadastro?.estado !== 'APROVADO' || dados.revisao !== undefined) {
+                await require('./cadastro/fluxo').decidir(tx, ator, id, { estado: 'APROVADO', revisao: dados.revisao });
+                aprovadoNaFila = true;
+            }
+        }
+        if (anterior !== dados.status && !aprovadoNaFila) {
             const atualizacao = tipo === 'CLIENTE'
                 ? await tx.usuario.updateMany({ where: { id, tipo: 'CLIENTE', ativo: u.ativo }, data: { ativo: dados.status === 'ATIVO' } })
                 : await tx.perfilTarologo.updateMany({ where: { usuarioId: id, status: anterior }, data: { status: dados.status } });
             if (atualizacao.count !== 1) throw erroHttp(409, 'Cadastro alterado por outra operação.');
         }
-        const usuario = await tx.usuario.findFirst({ where: { id, tipo }, select });
+        const usuario = await tx.usuario.findFirst({ where, select });
         return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario };
     });
 }
+const aprovadosAntesDoBloqueio = new WeakSet();
 function alterarMemoria(lista, ator, id, tipo, dados) {
     conferirTipo(tipo);
     if (ator.tipo !== 'ADMIN') throw erroHttp(403, 'Permissão administrativa obrigatória.');
     const usuario = lista.find(u => u.id === id);
     const anterior = conferirEstado(usuario, tipo, dados);
+    if (tipo === 'TAROLOGO') {
+        if (anterior === 'APROVADO') aprovadosAntesDoBloqueio.add(usuario);
+        if (dados.status === 'APROVADO' && !aprovadosAntesDoBloqueio.has(usuario))
+            throw erroHttp(409, 'A primeira aprovação exige a fila documental no MySQL.');
+    }
     if (anterior !== dados.status) {
         if (tipo === 'CLIENTE') usuario.ativo = dados.status === 'ATIVO'; else usuario.status = dados.status;
     }

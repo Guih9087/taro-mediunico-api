@@ -7,7 +7,7 @@ async function ambiente(){
     const prisma={usuario:{findUnique:async()=>{estado.raiz++;return estado.usuario;}},async $transaction(fn,options){
         estado.tentativas++;assert.equal(options.isolationLevel,'Serializable');const antes=structuredClone(estado.mensagens);
         const tx={usuario:{findUnique:async()=>{estado.authTx++;return estado.usuario;}},consulta:{findUnique:async()=>estado.consulta},mensagem:{
-            findMany:async args=>{assert.deepEqual(args.where,{idConsulta:7});assert.equal(args.take,100);assert.deepEqual(args.include.emissor.select,{nome:true,tipo:true});return [...estado.mensagens].reverse().map(m=>({...m,emissor:{nome:'Cliente',tipo:'CLIENTE'}}));},
+            findMany:async args=>{assert.deepEqual(args.where,{idConsulta:7});assert.equal(args.take,100);assert.deepEqual(args.include.emissor.select,{nome:true,tipo:true,cadastroProfissional:{select:{nomeProfissional:true}}});return [...estado.mensagens].reverse().map(m=>({...m,emissor:{nome:'Cliente',tipo:'CLIENTE'}}));},
             create:async({data})=>{const m={id:estado.mensagens.length+1,...data,criadoEm:new Date()};estado.mensagens.push(m);return m;}}};
         try{const r=await fn(tx);if(estado.falha){const tipo=estado.falha;estado.falha=null;throw tipo==='P2034'?Object.assign(new Error('deadlock sintético'),{code:'P2034'}):new Error('SEGREDO_INTERNO_NAO_EXIBIR');}return r;}
         catch(e){estado.mensagens=antes;throw e;}

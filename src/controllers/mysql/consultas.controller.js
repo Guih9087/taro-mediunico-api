@@ -1,4 +1,5 @@
 'use strict';
+const { incluirNome, nomeProfissional } = require('../../services/perfis.service');
 const { prisma } = require('../../db/client');
 const { erroHttp, idPositivo } = require('../../utils/validacao');
 const { consultaPublica, transacaoSegura, excecaoBanco } = require('../../db/helpers');
@@ -25,8 +26,8 @@ async function listarMinhasConsultas(req, res, next) {
     try {
         const where = req.usuario.tipo === 'CLIENTE' ? { idCliente: req.usuario.id } : { idTarologo: req.usuario.id };
         const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' },
-            include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true } } } });
-        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: c.tarologo.nome,
+            include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true, tipo: true, ...incluirNome } } } });
+        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: nomeProfissional(c.tarologo),
             ...(obterAtendimento() ? { protecaoAtendimento: true } : {}),
             mesaPersistente: !!require('../../services/mesa-astral/runtime').obterMesa() })));
     } catch (e) { next(e); }
@@ -48,16 +49,16 @@ async function alterarStatusConsulta(req, res, next) {
         const atualizada = await transacaoSegura(prisma, async tx => {
             const consulta = await tx.consulta.findUnique({ where: { id } });
             if (!consulta) throw erroHttp(404, 'Consulta não encontrada.');
-            const cliente = req.usuario.tipo === 'CLIENTE' && req.usuario.id === consulta.idCliente;
-            const tarologo = req.usuario.tipo === 'TAROLOGO' && req.usuario.id === consulta.idTarologo;
+            const atual = await validarIdentidade(req)(tx);
+            if (atual.tipo === 'TAROLOGO' && atual.statusProfissional !== 'APROVADO') throw erroHttp(403, 'Tarólogo indisponível.');
+            const cliente = atual.tipo === 'CLIENTE' && atual.id === consulta.idCliente;
+            const tarologo = atual.tipo === 'TAROLOGO' && atual.id === consulta.idTarologo;
             if (!cliente && !tarologo) throw erroHttp(403, 'Você não participa desta consulta.');
             if (status === 'CANCELADO' && consulta.status === 'AGENDADO') {
                 const atualizacao = await tx.consulta.updateMany({ where: { id, status: 'AGENDADO' }, data: { status: 'CANCELADO' } });
                 if (!atualizacao.count) throw erroHttp(409, 'Consulta já alterada.');
                 await estornarConsulta(tx, consulta);
             } else if (status === 'EM_ANDAMENTO' && consulta.status === 'AGENDADO' && tarologo) {
-                const perfil = await tx.perfilTarologo.findUnique({ where: { usuarioId: req.usuario.id } });
-                if (perfil?.status !== 'APROVADO') throw erroHttp(403, 'Tarólogo indisponível.');
                 if (Date.now() < consulta.dataHora.getTime()) throw erroHttp(409, 'Aguarde o horário agendado.');
                 const atualizado = await tx.consulta.updateMany({ where: { id, status: 'AGENDADO' }, data: { status: 'EM_ANDAMENTO' } });
                 if (!atualizado.count) throw erroHttp(409, 'Consulta já alterada.');

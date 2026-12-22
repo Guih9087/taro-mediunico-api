@@ -26,6 +26,7 @@ function agendarConsulta(req, res, next) {
         }
         const tarologo = tarologos.find(t => t.id === id && t.ativo !== false);
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
+        if (tarologo.clienteId === req.usuario.id) throw erroHttp(409, 'Você não pode agendar uma consulta consigo.');
         if (tarologo.status !== 'APROVADO' || !tarologo.disponivel) {
             throw erroHttp(400, 'Este tarólogo não está disponível para consultas.');
         }
@@ -35,7 +36,8 @@ function agendarConsulta(req, res, next) {
         if (!cliente) throw erroHttp(404, 'Cliente não encontrado.');
         const conflito = consultas.some(c => {
             if (!['AGENDADO', 'EM_ANDAMENTO'].includes(c.status)) return false;
-            if (c.idTarologo !== id && c.idCliente !== cliente.id) return false;
+            if (c.idTarologo !== id && c.idCliente !== cliente.id && c.idCliente !== tarologo.clienteId &&
+                !tarologos.some(t => t.id === c.idTarologo && t.clienteId === cliente.id)) return false;
             const cInicio = new Date(c.dataHora);
             const cFim = new Date(cInicio.getTime() + c.duracaoMinutos * 60_000);
             return inicio < cFim && fim > cInicio;

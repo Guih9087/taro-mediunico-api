@@ -3,7 +3,7 @@
 const bcrypt = require('bcryptjs');
 const { demoEnabled } = require('../config');
 const {
-    erroHttp, idPositivo, texto, emailValido, senhaValida, publicoTarologo, moedaEmCentavos, apenasCampos
+    erroHttp, idPositivo, texto, emailValido, celularValido, senhaValida, publicoTarologo, moedaEmCentavos, apenasCampos
 } = require('../utils/validacao');
 
 const tarologos = demoEnabled() ? [
@@ -18,7 +18,7 @@ const tarologos = demoEnabled() ? [
         valorConsulta: 120, valorMinuto: 4, disponivel: true, status: 'PENDENTE', tipo: 'TAROLOGO'
     }
 ] : [];
-let proximoId = tarologos.length + 1;
+
 
 function buscarMeuPerfil(req, res, next) {
     const t = tarologos.find(t => t.id === req.usuario.id);
@@ -40,14 +40,15 @@ function buscarTarologo(req, res, next) {
 
 function criarTarologo(req, res, next) {
     try {
-        apenasCampos(req.body, ['nome', 'email', 'senha', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto']);
+        apenasCampos(req.body, ['nome', 'email', 'celular', 'senha', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto']);
         const nome = texto(req.body.nome, 'Nome', 100, true);
         const email = emailValido(req.body.email);
+        const celularInformado = celularValido(req.body.celular);
         const senha = senhaValida(req.body.senha);
         const { encontrarPorEmail } = require('../services/usuarios.service');
-        if (encontrarPorEmail(email)) throw erroHttp(409, 'E-mail já cadastrado.');
+        if (encontrarPorEmail(email)) throw erroHttp(409, 'Este e-mail não está disponível. Entre para continuar.');
         const novoTarologo = {
-            id: proximoId++, nome, email,
+            id: require('../services/usuarios.service').proximoId(), nome, email, acessoConta: { celularInformado },
             senha: bcrypt.hashSync(senha, 10),
             especialidade: texto(req.body.especialidade ?? '', 'Especialidade', 120),
             bio: texto(req.body.bio ?? '', 'Biografia', 2000),
@@ -58,7 +59,7 @@ function criarTarologo(req, res, next) {
         tarologos.push(novoTarologo);
         res.status(201).json({
             mensagem: 'Cadastro realizado com sucesso! Aguarde aprovação do administrador.',
-            tarologo: publicoTarologo(novoTarologo, true)
+            tarologo: publicoTarologo(novoTarologo)
         });
     } catch (erro) { next(erro); }
 }
@@ -67,10 +68,12 @@ function atualizarTarologo(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         if (req.usuario.id !== id) throw erroHttp(403, 'Você só pode alterar seu próprio perfil.');
-        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel', 'senha']);
+        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel']);
         const tarologo = tarologos.find(t => t.id === id);
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
-        const { nome, especialidade, bio, valorConsulta, valorMinuto, disponivel, senha } = req.body;
+        if (tarologo.clienteId && tarologo.status !== 'APROVADO')
+            throw erroHttp(403, 'Aguarde a aprovação profissional.');
+        const { nome, especialidade, bio, valorConsulta, valorMinuto, disponivel } = req.body;
         if (nome !== undefined) tarologo.nome = texto(nome, 'Nome', 100, true);
         if (especialidade !== undefined) tarologo.especialidade = texto(especialidade, 'Especialidade', 120);
         if (bio !== undefined) tarologo.bio = texto(bio, 'Biografia', 2000);
@@ -80,7 +83,6 @@ function atualizarTarologo(req, res, next) {
             if (typeof disponivel !== 'boolean') throw erroHttp(400, 'Disponibilidade inválida.');
             tarologo.disponivel = disponivel;
         }
-        if (senha !== undefined) tarologo.senha = bcrypt.hashSync(senhaValida(senha), 10);
         return res.json({ mensagem: 'Tarólogo atualizado com sucesso.', tarologo: publicoTarologo(tarologo, true) });
     } catch (erro) { next(erro); }
 }
@@ -94,7 +96,8 @@ function removerTarologo(req, res, next) {
         if (consultas.some(c => c.idTarologo === id && ['AGENDADO', 'EM_ANDAMENTO'].includes(c.status))) {
             throw erroHttp(409, 'Tarólogo possui consultas ativas.');
         }
-        tarologos[index].ativo = false;
+        if (tarologos[index].clienteId) tarologos[index].status = 'BLOQUEADO';
+        else tarologos[index].ativo = false;
         require('../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'TAROLOGO', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
         return res.json({ mensagem: `Tarólogo com ID ${id} desativado (histórico preservado).` });
     } catch (erro) { next(erro); }

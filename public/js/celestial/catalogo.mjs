@@ -1,3 +1,4 @@
+import { sessao, destinoPerfil } from './session.mjs';
 import { requisitar } from './api.mjs';
 import { el, dinheiro, carregar, vazio, link } from './ui.mjs';
 
@@ -7,10 +8,10 @@ export function catalogo(signal) {
         if (!Array.isArray(dados)) throw new Error('Não foi possível interpretar o catálogo.');
         if (!dados.length) return vazio('Novos encontros estão por vir', 'Ainda não há profissionais aprovados no catálogo. Volte em breve.');
         return el('div', { class: 'cards-grid' }, dados.map(t => el('article', { class: 'reader-card' },
-            el('div', { class: 'reader-top' }, el('span', { class: 'avatar', 'aria-hidden': 'true' }, String(t.nome || '?').trim().slice(0, 1).toUpperCase()),
+            el('div', { class: 'reader-top' }, t.foto ? el('img', { class: 'avatar', alt: '', src: t.foto, width: 56, height: 56 }) : el('span', { class: 'avatar', 'aria-hidden': 'true' }, String(t.nome || '?').trim().slice(0, 1).toUpperCase()),
                 el('span', { class: 'availability' }, t.disponivel ? 'Disponível' : 'Indisponível no momento')),
             el('h3', {}, t.nome), el('p', { class: 'specialty' }, t.especialidade || 'Leitura de tarot'),
-            el('details', {}, el('summary', {}, 'Conheça o profissional'), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.')),
+            el('details', {}, el('summary', {}, 'Conheça o profissional'), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.'), t.experiencia ? el('p', {}, t.experiencia) : null, t.baralhos ? el('p', {}, 'Baralhos utilizados • ' + t.baralhos) : null),
             el('div', { class: 'reader-bottom' }, el('span', {}, el('strong', {}, dinheiro(t.valorMinuto)), ' / minuto'), el('span', { 'aria-hidden': 'true' }, '✧')),
             link('Ver detalhes e agendamento', '#/profissional/' + t.id, 'button button-outline button-small reader-booking')
         )));
@@ -19,6 +20,7 @@ export function catalogo(signal) {
 }
 
 export function inicio(signal) {
+    const usuario = sessao.ler()?.usuario;
     return el('div', {},
         el('section', { class: 'hero shell', 'aria-labelledby': 'hero-titulo' },
             el('div', { class: 'hero-copy' }, el('p', { class: 'eyebrow' }, 'TAROT · ESCUTA · AUTOCONHECIMENTO'),
@@ -46,5 +48,6 @@ export function inicio(signal) {
         el('section', { class: 'join-section shell section' }, el('span', { class: 'join-star', 'aria-hidden': 'true' }, '✺'),
             el('p', { class: 'eyebrow' }, 'PARA QUEM ACOLHE E ORIENTA'), el('h2', {}, 'Seu conhecimento pode', el('br'), 'iluminar uma conversa.'),
             el('p', { class: 'muted' }, 'Faça parte da comunidade de profissionais do TaroMediunico.'),
-            el('a', { href: '#/cadastro/tarologo', class: 'button button-outline' }, 'Quero ser tarólogo')));
+            link(usuario ? 'Ir ao meu espaço' : 'Quero ser tarólogo',
+                usuario ? '#' + destinoPerfil(usuario.tipo) : '#/cadastro/tarologo', 'button button-outline')));
 }

@@ -44,6 +44,21 @@ export function campo(form, nome, rotulo, { type = 'text', valor = '', ...attrs 
     const id = form.id + '-' + nome;
     const input = el(type === 'textarea' ? 'textarea' : 'input', { id, name: nome, ...(type === 'textarea' ? {} : { type }), ...attrs });
     input.value = valor;
+    if (type === 'password') {
+        const botao = el('button', { type: 'button', class: 'password-toggle', 'aria-controls': id });
+        const visibilidade = mostrar => {
+            input.type = mostrar ? 'text' : 'password';
+            botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+            botao.setAttribute('aria-pressed', String(mostrar));
+        };
+        visibilidade(false);
+        botao.addEventListener('click', () => visibilidade(input.type === 'password'));
+        form.addEventListener('reset', () => visibilidade(false));
+        form.addEventListener('submit', () => visibilidade(false));
+        form.append(el('div', { class: 'field' }, el('label', { for: id }, rotulo),
+            el('div', { class: 'password-box' }, input, botao)));
+        return input;
+    }
     const label = el('label', { class: type === 'checkbox' ? 'check-field' : 'field', for: id }, type === 'checkbox' ? input : el('span', {}, rotulo), type === 'checkbox' ? rotulo : input);
     form.append(label); return input;
 }
@@ -55,7 +70,7 @@ export function envio(form, texto, executar) {
         e.preventDefault();
         if (botao.disabled || !form.reportValidity()) return;
         botao.disabled = true; botao.textContent = 'Aguarde…'; form.setAttribute('aria-busy', 'true'); mensagens.replaceChildren();
-        try { await executar(new FormData(form), mensagens); }
+        try { await executar(new FormData(form), mensagens, e.submitter); }
         catch (erro) { mensagens.replaceChildren(aviso(erro.message || 'Não foi possível concluir.', 'erro')); }
         finally { botao.disabled = false; botao.textContent = texto; form.removeAttribute('aria-busy'); }
     });

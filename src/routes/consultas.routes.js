@@ -5,6 +5,8 @@ const consultas = usandoMySQL ? require('../controllers/mysql/consultas.controll
 const { autenticar, permitirPerfis } = require('../middlewares/auth.middlewares');
 router.use(autenticar, permitirPerfis('CLIENTE', 'TAROLOGO'));
 router.use((req, res, next) => {
+    if (req.usuario.tipo === 'TAROLOGO' && req.usuario.statusProfissional !== 'APROVADO')
+        return res.status(403).json({ mensagem: 'Aguarde a aprovação profissional para atender.' });
     if (!usandoMySQL && require('../services/atendimento/runtime').obterAtendimento()) {
         return res.status(503).json({ mensagem: 'Adaptador protegido indisponível neste modo.' });
     }

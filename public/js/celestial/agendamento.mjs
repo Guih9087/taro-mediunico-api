@@ -17,6 +17,7 @@ export function detalhesProfissional(id, signal) {
     carregar(alvo, signal, () => requisitar('/tarologos/' + id, { signal }), p => {
         const tipo = sessao.ler()?.usuario.tipo;
         return el('div', {}, ficha(p), el('div', { class: 'actions' }, link('Voltar ao catálogo', '#/catalogo', 'button button-outline'),
+            sessao.ler()?.usuario.idProfissional === id ? aviso('Este é seu perfil profissional.') :
             disponivelParaAgendar(p) && (!tipo || tipo === 'CLIENTE') ? link(tipo ? 'Agendar consulta' : 'Entrar e agendar', '#/agendar/' + id) :
                 el('p', { class: 'muted' }, tipo && tipo !== 'CLIENTE' ? 'O agendamento é exclusivo do perfil cliente.' : 'Escolha outro profissional disponível.')));
     });
@@ -30,6 +31,7 @@ const localInput = iso => {
 export function agendamento(id, signal) {
     const usuario = sessao.ler()?.usuario;
     if (usuario?.tipo !== 'CLIENTE') return aviso('Entre com uma conta de cliente para agendar.', 'erro');
+    if (usuario.idProfissional === id) return aviso('Você não pode agendar uma consulta consigo.', 'erro');
     const alvo = el('section', { class: 'shell section booking-page' });
     let nomeProfissional = 'Profissional #' + id, ultimoPayload;
     function concluido(registro, resposta) {

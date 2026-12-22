@@ -26,7 +26,8 @@ export function criarSessao(storage, agora = Date.now) {
         memoria = s; return s;
     };
     const salvar = ({ token, usuario }) => {
-        const s = { token, usuario: { id: usuario?.id, tipo: usuario?.tipo, nome: usuario?.nome, email: usuario?.email } };
+        const s = { token, usuario: { id: usuario?.id, tipo: usuario?.tipo, nome: usuario?.nome, email: usuario?.email,
+            ...(Number.isSafeInteger(usuario?.idProfissional) ? { idProfissional: usuario.idProfissional } : {}) } };
         if (!valida(s)) throw new Error('Não foi possível iniciar a sessão. Entre novamente.');
         memoria = s;
         try { storage?.setItem(chave, JSON.stringify(s)); } catch { /* Sem persistencia quando o navegador a bloqueia. */ }

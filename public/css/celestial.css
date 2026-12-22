@@ -113,6 +113,13 @@ input::placeholder, textarea::placeholder { color: #a08fad; }
 .field-hint { color: var(--muted); font-size: .74rem; margin: -5px 0 0; }
 .check-field { display: flex; align-items: center; gap: 12px; font-size: .85rem; }
 .check-field input { width: 20px; min-height: 20px; accent-color: var(--gold); }
+.account-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 5px; margin-bottom: 22px;
+    background: var(--night); border: 1px solid var(--line); border-radius: 13px; }
+.account-options a { display: grid; place-items: center; min-height: 54px; padding: 10px; border-radius: 9px;
+    color: var(--muted); font-size: .88rem; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; }
+.account-options a:hover { color: var(--gold); background: var(--surface-light); }
+.account-options a[aria-current] { color: var(--night); background: var(--gold); }
+.account-alt { display: block; margin: 0 0 24px; text-align: center; }
 .auth-switch { font-size: .8rem; text-align: center; color: var(--muted); margin: 24px 0 0; }
 .notice { border: 1px solid #8e7356; background: #b38c4912; border-radius: 6px; padding: 14px 18px; font-size: .85rem; color: var(--gold); }
 .notice-erro { border-color: #a95871; background: #ac355416; color: var(--error); }
@@ -146,10 +153,37 @@ input::placeholder, textarea::placeholder { color: #a08fad; }
     .steps { gap: 28px; }
     .auth-symbol { display: none; }
     .form-card { padding: 25px 20px; }
-    .auth-layout { gap: 20px; }
+    .auth-layout { gap: 20px; padding-top: 16px; }
+    .auth-intro { padding: 0; }
+    .auth-intro h1 { font-size: 2.2rem; margin-bottom: 0; }
+    .auth-intro .muted { display: none; }
+    .auth-layout .form-card { min-width: 0; }
+    .account-options a { font-size: .82rem; padding: 9px 4px; }
     .actions { gap: 18px; }
     .hero .actions { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.password-box { position: relative; }
+.password-box input { padding-right: 54px; }
+.password-toggle { position: absolute; inset: 2px 2px 2px auto; display: grid; place-items: center;
+    width: 46px; min-height: 44px; border: 0; border-radius: 5px; background: transparent; color: var(--gold); }
+.password-toggle:hover { background: var(--surface-light); }
+.password-toggle::before { content: ""; border: 1.7px solid currentColor;
+    border-radius: 80% 20% 80% 20%; transform: rotate(45deg); width: 17px; height: 17px;
+    background: radial-gradient(circle, currentColor 3.5px, transparent 4px); }
+.password-toggle[aria-pressed=true]::after { content: ""; position: absolute; width: 26px; height: 2px;
+    background: currentColor; box-shadow: 0 2px var(--night); transform: rotate(-45deg); }
+.forgot-link { font-size: .85rem; align-self: end; margin-top: -12px; }
+.account-page { max-width: 590px; overflow-wrap: anywhere; }
+.account-page h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin-block: 20px; }
+.account-page .form-card { margin: 18px 0; }
+.contact-row { padding-block: 20px; border-top: 1px solid var(--line); }
+.contact-row strong { color: var(--gold); font-size: .85rem; }
+.account-page .celestial-form { margin-block: 20px; }
+@media (max-width: 650px) {
+    .account-page input, .auth-layout input { font-size: 16px; }
+    .account-page .actions { flex-wrap: wrap; gap: 10px; }
 }

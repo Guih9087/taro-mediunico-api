@@ -26,7 +26,7 @@ test('Consultas HTTP memory: contratos visuais, idempotência e permissões, sem
             assert.equal((await api('/consultas', tc, payload, 'indisponivel')).status, 400); tarologos[0].disponivel = true;
             assert.equal((await api('/consultas', tc, { ...payload, idTarologo: 2 }, 'pendente')).status, 400);
             assert.equal((await api('/tarologos/2')).status, 404);
-            await api('/clientes', null, { nome: 'Cliente zero', email: 'zero.consulta@example.test', senha: 'ficticia-32' });
+            await api('/clientes', null, { celular: '11900000001', nome: 'Cliente zero', email: 'zero.consulta@example.test', senha: 'ficticia-32' });
             const zero = await login('zero.consulta@example.test', 'ficticia-32');
             assert.equal((await api('/consultas', zero, payload, 'sem-saldo')).status, 400);
             assert.equal((await api('/consultas', tc, { ...payload, duracaoMinutos: 9 }, 'invalida')).status, 400);
@@ -74,7 +74,7 @@ test('Consultas HTTP memory: contratos visuais, idempotência e permissões, sem
     } finally { await new Promise(r => io.close(r)); }
 });
 
-test('Listagem MySQL simulada: restringe participante e seleciona somente nome nas relações', async () => {
+test('Listagem MySQL simulada: restringe participante e seleciona apenas campos de identificação pública nas relações', async () => {
     const modulo = require('../src/db/client'), anterior = modulo.prisma; let argumentos, resposta;
     modulo.prisma = { consulta: { findMany: async args => {
         argumentos = args;
@@ -87,7 +87,7 @@ test('Listagem MySQL simulada: restringe participante e seleciona somente nome n
         for (const [tipo, where] of [['CLIENTE', { idCliente: 2 }], ['TAROLOGO', { idTarologo: 2 }]]) {
             await listarMinhasConsultas({ usuario: { tipo, id: 2 } }, { json: r => { resposta = r; } }, e => { throw e; });
             assert.deepEqual(argumentos.where, where); assert.deepEqual(argumentos.include.cliente, { select: { nome: true } });
-            assert.deepEqual(argumentos.include.tarologo, { select: { nome: true } }); assert.equal(resposta[0].nomeTarologo, 'Tarólogo');
+            assert.deepEqual(argumentos.include.tarologo, { select: { nome: true, tipo: true, cadastroProfissional: { select: { nomeProfissional: true } } } }); assert.equal(resposta[0].nomeTarologo, 'Tarólogo');
         }
     } finally { modulo.prisma = anterior; delete require.cache[caminho]; }
 });

@@ -1,4 +1,5 @@
 'use strict';
+const { nomeProfissional } = require('../services/perfis.service');
 const { Prisma } = require('@prisma/client');
 const { erroHttp } = require('../utils/validacao');
 
@@ -35,12 +36,18 @@ function clientePublico(u) {
 function tarologoPublico(u, incluirEmail = false) {
     const perfil = u.perfilTarologo;
     const retorno = {
-        id: u.id, nome: u.nome,
+        id: u.id, nome: nomeProfissional(u),
         especialidade: perfil.especialidade, bio: perfil.bio,
         valorConsulta: perfil.valorConsultaCentavos / 100,
         valorMinuto: perfil.valorMinutoCentavos / 100,
         disponivel: perfil.disponivel, status: perfil.status, tipo: 'TAROLOGO'
     };
+    const c = u.cadastroProfissional;
+    if (c?.estado === 'APROVADO') {
+        retorno.experiencia = c.experiencia;
+        retorno.baralhos = c.baralhos;
+        if (c.arquivos?.length) retorno.foto = '/tarologos/' + u.id + '/foto';
+    }
     if (incluirEmail) retorno.email = u.email;
     return retorno;
 }
