@@ -219,6 +219,11 @@ async function testar(db) {
         const incompleto = await enviar(a, 422);
         assert.match(incompleto.mensagem, /especialidades.*tarifa/);
         await salvar(a, dados);
+        if (process.argv.includes('--historico')) {
+            return await require('./historico.cjs')({ base, db, a, b, tc, admin, adm, outroAdm, saldo, historico, conta,
+                pedir, consultar, salvar, enviar, anexar, amostra, dados, confirmar, codigo, email, aceite,
+                textos: docs, alterarTextos: novos => { docs = novos; } });
+        }
         await enviar(a);
         const rev = (await consultar()).revisao;
         assert.equal((await pedir(tc,'/auth/sessao')).estadoCadastro, 'ENVIADO');

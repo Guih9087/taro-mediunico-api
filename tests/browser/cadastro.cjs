@@ -69,7 +69,8 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         assert.ok(posicao.y >= 0 && posicao.y + posicao.height < 812);
         assert.equal(await pessoa.locator('#perfil-profissional').count(), 0);
         console.log('OK primeiro campo visível em 375 × 812', comoCliente ? 'cliente' : 'direto');
-        const dados = { nomeCompleto: 'Nome Fictício', nomeProfissional: 'Lua Tela', apresentacao: 'Teste', experiencia: 'Simulação', especialidade: 'Carreira' };
+        const dados = { nomeCompleto: 'Nome Fictício', nomeProfissional: 'Lua Tela', apresentacao: 'Apresentação com acento.\n\nUma segunda linha.\n' + 'A'.repeat(350),
+            experiencia: 'Simulação com <strong>texto</strong>.\n\nExperiência em leituras.\n' + 'Ç'.repeat(420), especialidade: 'Carreira' };
         for (const [k, v] of Object.entries(dados)) await pessoa.fill('#rascunho-' + k, v);
         for (const id of ['petit-lenormand','tarot-marselha']) await pessoa.check('#baralho-' + id);
         await pessoa.click('#rascunho button[type=submit]');
@@ -131,7 +132,21 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         await pessoa.click('#enviar-documento button[type=submit]');
         await pessoa.getByText('Arquivo recebido.').waitFor();
         await submeter();
-        console.log('OK revisão, preços, baralhos, correção e reenvio');
+        await adm.getByText(/Termos aceitos · simulacao-/).waitFor();
+        await adm.getByText(/Aviso de privacidade · simulacao-/).waitFor();
+        await adm.getByText(/Comprovante .* · Revisão/).waitFor();
+        await adm.setViewportSize({width:375,height:812});
+        await adm.locator('.historico-candidatura summary').click();
+        await adm.locator('.historico-candidatura').getByText('Substitua a imagem').waitFor();
+        await adm.getByRole('button',{name:/Consultar revisão/}).click();
+        await adm.locator('.resumo-candidatura').getByText('Indisponível',{exact:true}).waitFor();
+        assert.equal(await adm.locator('#decisao').count(),0);
+        assert.equal(await adm.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+        await adm.locator('.historico-candidatura summary').click();
+        await adm.getByRole('button',{name:/Consultar revisão/}).click();
+        await adm.waitForSelector('#decisao');
+        await adm.setViewportSize({width:1280,height:800});
+        console.log('OK revisão, preços, baralhos, correção, reenvio, versões e histórico móvel');
         for (const nome of ['Documento','Selfie']) await adm.getByRole('button', { name: new RegExp('Examinar ' + nome) }).click();
         await adm.locator('.verificacao img').nth(1).waitFor();
         await adm.locator('#decisao select').first().selectOption('APROVADO');
@@ -141,6 +156,23 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         await pessoa.getByRole('button',{name:'Atualizar situação'}).click();
         await pessoa.locator('.verificacao strong').filter({ hasText: 'Aprovado' }).first().waitFor();
         await pessoa.waitForSelector('#perfil-profissional');
+        for (const movel of [false,true]) {
+            const publico = await pagina(movel);
+            const cartao = publico.locator('.reader-card').filter({hasText:dados.nomeProfissional});
+            await cartao.locator('summary').click();
+            for (const seletor of [cartao,publico.locator('.professional-detail')]) {
+                const textos = seletor.locator('p.bio');
+                await textos.last().waitFor();
+                assert.deepEqual(await textos.allTextContents(),[dados.apresentacao,dados.experiencia]);
+                assert.equal(await textos.locator('strong').count(),0);
+                assert.ok(await textos.evaluateAll(nos => nos.every(n => getComputedStyle(n).whiteSpace === 'pre-wrap' &&
+                    getComputedStyle(n).overflowWrap === 'anywhere' && n.innerText.includes('\n\n'))));
+                assert.equal(await publico.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
+                if (seletor === cartao) await cartao.locator('a.reader-booking').click();
+            }
+            await publico.close();
+        }
+        console.log('OK 15 · parágrafos, acentos, texto literal e largura de cartão e detalhes em 1280 e 375 px');
         if (comoCliente) {
             await pessoa.getByText('Voltar à área de cliente').click();
             await pessoa.getByText('Entrar na área de tarólogo').waitFor();
