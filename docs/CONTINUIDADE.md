@@ -1,17 +1,31 @@
 # Continuidade do Tarô Mediúnico
 
-**Etapa de 21/12/2026, retomada em 22/12/2026** · Branch `integracao/publicacao-taromediunico` · [PR #1](https://github.com/Guih9087/taro-mediunico-api/pull/1)
+**Preparação para desenvolvimento em nuvem · 23/12/2026** · Branch `integracao/publicacao-taromediunico` · [PR #1](https://github.com/Guih9087/taro-mediunico-api/pull/1)
 
-## Ponto de partida
+## Central administrativa de usuários · 22/12/2026
+
+A Central parte de `7e33105` e dispensa migração adicional. Em clone isolado no Ubuntu, passaram 484 testes e as verificações da Central com API e navegador. O [guia de ambiente](AMBIENTE-CLOUD.md) descreve a reprodução. A configuração do Codex Cloud continua pendente.
+
+Se o frontend apontar uma API MySQL sem os dados da ficha, confira a versão do processo em execução. No Ubuntu local, `taro abrir` pode manter o processo anterior. Após garantir que não há atendimento ativo, reinicie o serviço com `systemctl --user restart taro-api.service` e recarregue o painel.
+
+A aprovação manual informada pelo desenvolvedor ocorreu depois do registro de retomada abaixo. A situação descrita em 21/12 é histórica. Preserve a conta e a aprovação existentes e use dados fictícios para testar.
+
+- Nos cartões MySQL, o botão **Ver ficha completa**, a foto e a área de identificação abrem um diálogo. Bloquear e desbloquear continuam independentes. Em **Pedir correção**, cada seleção pode ser removida antes de registrar a decisão. O motivo é comum a todos os itens.
+- A ficha usa `/admin/usuarios/:id` e carrega resumo, dados e depois cada seção solicitada. Apenas administradores autenticados podem abrir uma ficha. Candidaturas e documentos exigem a habilitação de revisor. Cada consulta de contato, nome civil, arquivo ou comprovante exige uma finalidade. Os eventos `FICHA_*` não contam para aprovar na fila.
+- O log estruturado `ADMIN_FICHA` registra escopo e resultado sem conteúdo pessoal. Bloqueios permanecem no log `ADMIN_USUARIO_STATUS`. O extrato usa movimentos reais do banco selecionado, com créditos de demonstração identificados, e distingue débito, liquidação e estorno.
+- Execute `npm run test:central` com `MYSQL_HOME` apontando para a distribuição local de testes e Chrome disponível. O executor cria um MySQL descartável sem rede e usa contas sintéticas. A opção `-- --api` dispensa o navegador. Para salvar capturas, indique uma pasta local fora do repositório em `CAPTURAS_CENTRAL`.
+- Mantenha a aprovação visual antes da publicação em produção. As próximas decisões incluem persistência e retenção da auditoria por conta, histórico de segurança, experiência móvel em aparelho físico, Mercado Pago, comissões, saques e repasses. A ficha não cria registros para preencher lacunas históricas.
+
+## Ponto de partida da etapa anterior
 
 As cinco falhas da auditoria da candidatura foram corrigidas e têm cobertura permanente. A análise usa uma cópia dos dados de cada envio. O catálogo acompanha os preços e as especialidades atuais. O revisor pode consultar as revisões anteriores, os motivos e as versões assinadas. A simulação continua restrita ao desenvolvimento local. Consulte também o [guia de cadastro e retenção](cadastro-profissional.md).
 
 A etapa inclui o trabalho anterior que ainda estava fora do Git. Foram integrados cadastro profissional, documentos sintéticos, termos, revisão administrativa, conta compartilhada, troca de área, gestão de contatos e senha, recuperação simulada e ajustes móveis do formulário. As regras de cobrança e a identidade visual foram preservadas.
 
-## Como retomar em 22/12
+## Roteiro histórico de retomada anterior à aprovação manual
 
 1. Na instalação Ubuntu já migrada, confira `git status -sb` e `taro status`. Se os serviços estiverem desligados, use `taro abrir`. Uma API iniciada antes desta etapa precisa carregar o código novo antes de qualquer análise. Reabra a página para carregar os módulos atuais.
-2. A candidatura fictícia reservada para conferência está em **ENVIADO, revisão 9, perfil PENDENTE**. Em 21/12, consultas somente leitura antes e depois da migração confirmaram a mesma situação. Use **Acompanhar análise** para conferir o resumo. O envio é anterior ao versionamento. Não altere o cadastro para simular uma correção. A leitura administrativa de anexos gera eventos.
+2. Em 21/12, a candidatura reservada para conferência estava em **ENVIADO, revisão 9, perfil PENDENTE**. Consultas somente leitura antes e depois da migração confirmaram aquela situação. O envio era anterior ao versionamento. Não altere o cadastro para simular uma correção. A leitura administrativa de anexos gera eventos.
 3. Faça a jornada completa com outras contas fictícias em banco descartável. Peça dois ajustes, altere e desfaça um deles, saia e retorne. Confira a ficha, a busca e a fila em outra sessão. Somente **Reenviar para análise** deve mostrar as alterações. Reabra a revisão anterior pelo histórico e confirme que não possui decisão nem acesso a imagens novas.
 4. Após a aprovação, altere tarifa, referência e especialidades. Confira a ficha congelada, o catálogo, o saldo e as consultas da área pessoal. Repita a leitura de parágrafos e textos extensos no celular físico quando disponível.
 5. Em outra máquina, obtenha a branch de integração, instale as dependências com `npm ci` e configure o ambiente privado separadamente. A instalação validada usa Node 24, MySQL 8.4.13 e Prisma 6.19.3. Valide e gere o cliente com `npm run db:validate:offline` e `npm run db:generate:offline`. Verifique o destino, faça backup e aplique apenas as migrações pendentes com `npm run db:deploy` no contexto de migração. Confira `npm run db:check` com a configuração da API. O atalho `taro`, os serviços, credenciais e o banco local não acompanham o Git. Restaurar a mesma candidatura exige uma transferência privada do backup e a sexta migração se a cópia for anterior a ela.
