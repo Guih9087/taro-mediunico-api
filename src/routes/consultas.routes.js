@@ -1,22 +1,43 @@
-// src/routes/consultas.routes.js
-const express = require('express');
-const router = express.Router();
-const consultasController = require('../controllers/consultas.controller');
-const { autenticar } = require('../middlewares/auth.middlewares');
-
-// Importa o middleware e o schema
-const validar = require('../middlewares/validar.middleware');
-const { agendarConsultaSchema } = require('../schemas/consultas.schema');
-
-// A validação roda APÓS a autenticação e ANTES do controller
-router.post(
-    '/', 
-    autenticar, 
-    validar(agendarConsultaSchema), 
-    consultasController.agendarConsulta
-);
-
-router.get('/minhas', autenticar, consultasController.listarMinhasConsultas);
-router.patch('/:id/status', autenticar, consultasController.alterarStatusConsulta);
-
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const consultas = usandoMySQL ? require('../controllers/mysql/consultas.controller') : require('../controllers/consultas.controller');
+const { autenticar, permitirPerfis } = require('../middlewares/auth.middlewares');
+router.use(autenticar, permitirPerfis('CLIENTE', 'TAROLOGO'));
+router.use((req, res, next) => {
+    if (req.usuario.tipo === 'TAROLOGO' && req.usuario.statusProfissional !== 'APROVADO')
+        return res.status(403).json({ mensagem: 'Aguarde a aprovação profissional para atender.' });
+    if (!usandoMySQL && require('../services/atendimento/runtime').obterAtendimento()) {
+        return res.status(503).json({ mensagem: 'Adaptador protegido indisponível neste modo.' });
+    }
+    next();
+});
+router.post('/', permitirPerfis('CLIENTE'), consultas.agendarConsulta);
+router.get('/minhas', consultas.listarMinhasConsultas);
+// Histórico não entra na sala, não registra presença e não inicia tempo faturável.
+for (const [rota, historico] of [['/:id/mesa', false], ['/:id/mesa/historico', true]]) router.get(rota, async (req, res, next) => {
+    try {
+        const mesa = require('../services/mesa-astral/runtime').obterMesa();
+        if (!mesa) return res.status(503).json({ mensagem: 'Mesa persistente indisponível.' });
+        const contexto = { token: req.headers.authorization.replace(/^Bearer\s+/i, '') };
+        const id = require('../utils/validacao').idPositivo(req.params.id);
+        res.set('Cache-Control', 'no-store');
+        res.json(historico ? await mesa.historico(contexto, id, { cursor: req.query.cursor }) : await mesa.obter(contexto, id));
+    } catch (e) {
+        if (e.codigo) return res.status(e.codigo === 'ACESSO_NEGADO' ? 403 : 409).json({ mensagem: e.message });
+        next(e);
+    }
+});
+router.get('/:id/atendimento', async (req, res, next) => {
+    try {
+        const protegido = require('../services/atendimento/runtime').obterAtendimento();
+        if (!protegido) return res.json({ ativo: false });
+        if (!usandoMySQL) return res.status(503).json({ mensagem: 'Adaptador protegido indisponível neste modo.' });
+        const { verificarToken } = require('../middlewares/auth.middlewares');
+        const atendimento = await protegido.consultar(req.params.id, { id: req.usuario.id, tipo: req.usuario.tipo },
+            tx => verificarToken(req.headers.authorization.replace(/^Bearer\s+/i, ''), tx));
+        res.json({ ativo: true, atendimento });
+    } catch (e) { next(e); }
+});
+router.patch('/:id/status', consultas.alterarStatusConsulta);
 module.exports = router;

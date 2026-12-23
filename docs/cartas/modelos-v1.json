@@ -1,0 +1,209 @@
+{
+  "versaoManifesto": 1,
+  "natureza": "planejamento-documental-nao-executavel",
+  "estilo": "Vitral Celestial Ornamentado",
+  "ativarNaInterface": false,
+  "arquivosProduzidos": false,
+  "modelos": [
+    {
+      "ordem": 1,
+      "assetId": "lenormand-cavaleiro",
+      "cartaId": "lenormand-1",
+      "sistema": "petit-lenormand",
+      "nomeCanonico": "Cavaleiro",
+      "numero": 1,
+      "numeracao": "1",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/petit-lenormand/vitral-celestial-v1/mestres/lenormand-cavaleiro-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-cavaleiro-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 2,
+      "assetId": "lenormand-trevo",
+      "cartaId": "lenormand-2",
+      "sistema": "petit-lenormand",
+      "nomeCanonico": "Trevo",
+      "numero": 2,
+      "numeracao": "2",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/petit-lenormand/vitral-celestial-v1/mestres/lenormand-trevo-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-trevo-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 3,
+      "assetId": "lenormand-navio",
+      "cartaId": "lenormand-3",
+      "sistema": "petit-lenormand",
+      "nomeCanonico": "Navio",
+      "numero": 3,
+      "numeracao": "3",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/petit-lenormand/vitral-celestial-v1/mestres/lenormand-navio-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-navio-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 4,
+      "assetId": "lenormand-coracao",
+      "cartaId": "lenormand-24",
+      "sistema": "petit-lenormand",
+      "nomeCanonico": "Coração",
+      "numero": 24,
+      "numeracao": "24",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/petit-lenormand/vitral-celestial-v1/mestres/lenormand-coracao-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/lenormand-coracao-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 5,
+      "assetId": "marselha-o-mago",
+      "cartaId": "marselha-maior-01",
+      "sistema": "tarot-marselha",
+      "nomeCanonico": "O Mago",
+      "numero": 1,
+      "numeracao": "I",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/tarot-marselha/vitral-celestial-v1/mestres/marselha-o-mago-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-o-mago-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 6,
+      "assetId": "marselha-a-imperatriz",
+      "cartaId": "marselha-maior-03",
+      "sistema": "tarot-marselha",
+      "nomeCanonico": "A Imperatriz",
+      "numero": 3,
+      "numeracao": "III",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/tarot-marselha/vitral-celestial-v1/mestres/marselha-a-imperatriz-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-a-imperatriz-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 7,
+      "assetId": "marselha-o-sol",
+      "cartaId": "marselha-maior-19",
+      "sistema": "tarot-marselha",
+      "nomeCanonico": "O Sol",
+      "numero": 19,
+      "numeracao": "XVIIII",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/tarot-marselha/vitral-celestial-v1/mestres/marselha-o-sol-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-o-sol-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 8,
+      "assetId": "marselha-as-de-copas",
+      "cartaId": "marselha-copas-01",
+      "sistema": "tarot-marselha",
+      "nomeCanonico": "Ás de Copas",
+      "numero": 1,
+      "numeracao": "I",
+      "tipo": "frente",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/tarot-marselha/vitral-celestial-v1/mestres/marselha-as-de-copas-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/marselha-as-de-copas-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 9,
+      "assetId": "verso-baralho-cigano",
+      "cartaId": null,
+      "sistema": "petit-lenormand",
+      "nomeCanonico": "Verso — Baralho Cigano",
+      "numero": null,
+      "numeracao": null,
+      "tipo": "verso",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/petit-lenormand/vitral-celestial-v1/mestres/verso-baralho-cigano-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/petit-lenormand/vitral-celestial-v1/otimizadas/verso-baralho-cigano-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    },
+    {
+      "ordem": 10,
+      "assetId": "verso-tarot-marselha",
+      "cartaId": null,
+      "sistema": "tarot-marselha",
+      "nomeCanonico": "Verso — Tarot de Marselha",
+      "numero": null,
+      "numeracao": null,
+      "tipo": "verso",
+      "edicaoPlanejada": "vitral-celestial-v1",
+      "status": "planejado",
+      "mestrePlanejado": "artes/cartas/tarot-marselha/vitral-celestial-v1/mestres/verso-tarot-marselha-v1.svg",
+      "exportacaoPlanejada": "public/img/mesa-astral/tarot-marselha/vitral-celestial-v1/otimizadas/verso-tarot-marselha-v1.svg",
+      "formatoPlanejado": "image/svg+xml",
+      "dimensoesPlanejadas": {
+        "largura": 800,
+        "altura": 1240
+      },
+      "brief": "design-system.md#briefs-de-composicao"
+    }
+  ]
+}

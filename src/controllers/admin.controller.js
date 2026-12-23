@@ -1,112 +1,51 @@
-// src/controllers/admin.controller.js
+'use strict';
+
 const bcrypt = require('bcryptjs');
-const { tarologos } = require('./tarologos.controller');
+const { demoEnabled } = require('../config');
+const { publicoTarologo } = require('../utils/validacao');
+const { tarologos, removerTarologo } = require('./tarologos.controller');
 
-// Banco de dados temporário de Administradores
-let admins = [
-    {
-        id: 1,
-        nome: 'Administrador Master',
-        email: 'admin@taromediunico.com',
-        senha: bcrypt.hashSync('admin123', 10),
-        tipo: 'ADMIN'
-    }
-];
+// Administrador não tem cadastro público; bootstrap de desenvolvimento apenas por variáveis de ambiente.
+const admins = [];
+if (demoEnabled() && process.env.DEMO_ADMIN_EMAIL && process.env.DEMO_ADMIN_PASSWORD) {
+    if (process.env.DEMO_ADMIN_PASSWORD.length < 8) throw new Error('DEMO_ADMIN_PASSWORD deve ter ao menos 8 caracteres.');
+    admins.push({
+        id: 1, nome: 'Administrador de Desenvolvimento',
+        email: process.env.DEMO_ADMIN_EMAIL.trim().toLowerCase(),
+        senha: bcrypt.hashSync(process.env.DEMO_ADMIN_PASSWORD, 10), tipo: 'ADMIN'
+    });
+}
 
-const painelAdmin = (req, res, next) => {
-    try {
-        return res.json({
-            mensagem: 'Bem-vindo ao Painel Administrativo!',
-            estatisticas: {
-                statusSistema: 'Operacional',
-                usuarioLogado: req.usuario
-            }
-        });
-    } catch (error) {
-        next(error);
-    }
-};
+function indicadores(consultas) {
+    const { clientes } = require('./cliente.controller');
+    return {
+        totalClientes: clientes.filter(c => c.ativo !== false).length,
+        totalTarologos: tarologos.filter(t => t.ativo !== false).length,
+        faturamentoGlobal: consultas.filter(c => c.status === 'FINALIZADO').reduce((total, c) => total + c.valorTotal, 0)
+    };
+}
 
-const listarTodosTarologos = (req, res, next) => {
-    try {
-        return res.json(tarologos);
-    } catch (error) {
-        next(error);
-    }
-};
+function obterEstatisticas(_req, res) {
+    res.json(indicadores(require('./consultas.controller').consultas));
+}
 
-const alterarStatusTarologo = (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const { status } = req.body;
+function painelAdmin(req, res) {
+    const { consultas } = require('./consultas.controller');
+    const { totalClientes, totalTarologos, faturamentoGlobal } = indicadores(consultas);
+    res.json({ mensagem: 'Bem-vindo ao Painel Administrativo!', estatisticas: {
+        statusSistema: 'Operacional', usuarioLogado: req.usuario,
+        clientes: totalClientes, tarologos: totalTarologos, consultas: consultas.length,
+        valorConsultasFinalizadas: faturamentoGlobal
+    }});
+}
 
-        const tarologo = tarologos.find(t => t.id === Number(id));
+function listarTodosTarologos(req, res) {
+    res.json(tarologos.filter(t => t.ativo !== false).map(t => publicoTarologo(t, true)));
+}
 
-        if (!tarologo) {
-            const erro = new Error('Tarólogo não encontrado');
-            erro.status = 404;
-            throw erro;
-        }
-
-        if (!['APROVADO', 'BLOQUEADO', 'PENDENTE'].includes(status)) {
-            const erro = new Error('Status inválido. Use APROVADO, BLOQUEADO ou PENDENTE');
-            erro.status = 400;
-            throw erro;
-        }
-
-        tarologo.status = status;
-
-        return res.json({
-            mensagem: `Status do tarólogo ${tarologo.nome} alterado para ${status} com sucesso!`,
-            tarologo: tarologo
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-const deletarTarologo = (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const index = tarologos.findIndex(t => t.id === Number(id));
-
-        if (index === -1) {
-            const erro = new Error('Tarólogo não encontrado');
-            erro.status = 404;
-            throw erro;
-        }
-
-        const tarologoRemovido = tarologos.splice(index, 1);
-
-        return res.json({
-            mensagem: `Tarólogo ${tarologoRemovido[0].nome} removido do sistema com sucesso.`
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Nova função de estatísticas reais para o painel
-const obterEstatisticas = async (req, res, next) => {
-    try {
-        const estatisticas = {
-            totalClientes: 1, 
-            totalTarologos: tarologos.length, // Puxa do array real de tarólogos
-            faturamentoGlobal: 150.00 
-        };
-
-        return res.status(200).json(estatisticas);
-    } catch (erro) {
-        next(erro);
-    }
-};
-
-// Exporta todas as funções juntas corretamente
-module.exports = {
-    admins,
-    painelAdmin,
-    listarTodosTarologos,
-    alterarStatusTarologo,
-    deletarTarologo,
-    obterEstatisticas
-};
+const { criarGestao } = require('./admin-usuarios.controller');
+const profissionais = criarGestao('TAROLOGO', { lista: () => tarologos, apresentar: u => publicoTarologo(u, true) });
+const clientes = criarGestao('CLIENTE', { lista: () => require('./cliente.controller').clientes });
+module.exports = { admins, painelAdmin, obterEstatisticas, listarTodosTarologos, listarTarologosPaginados: profissionais.listar,
+    listarClientesPaginados: clientes.listar, alterarStatusCliente: clientes.alterar,
+    alterarStatusTarologo: profissionais.alterar, deletarTarologo: removerTarologo };

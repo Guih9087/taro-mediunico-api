@@ -1,19 +1,16 @@
-// src/routes/admin.routes.js
-
-const express = require('express');
-const router = express.Router();
-
-const adminController = require('../controllers/admin.controller');
+'use strict';
+const router = require('express').Router();
+const { usandoMySQL } = require('../db/client');
+const admin = usandoMySQL ? require('../controllers/mysql/admin.controller') : require('../controllers/admin.controller');
 const { autenticar, apenasAdmin } = require('../middlewares/auth.middlewares');
-
-// Todas as rotas abaixo requerem Token válido + Privilégio de ADMIN
+if (usandoMySQL) router.use('/usuarios/:id', require('./ficha.routes'));
 router.use(autenticar, apenasAdmin);
-router.get('/dashboard', autenticar, apenasAdmin, adminController.painelAdmin);
-
-// Gestão de Tarólogos pelo Admin
-router.get('/tarologos', adminController.listarTodosTarologos);
-router.patch('/tarologos/:id/status', adminController.alterarStatusTarologo);
-router.delete('/tarologos/:id', adminController.deletarTarologo);
-router.get('/estatisticas', autenticar, apenasAdmin, adminController.obterEstatisticas);
-
+router.get('/dashboard', admin.painelAdmin);
+router.get('/estatisticas', admin.obterEstatisticas);
+router.get('/tarologos', admin.listarTodosTarologos);
+router.get('/tarologos/paginados', admin.listarTarologosPaginados);
+router.get('/clientes', admin.listarClientesPaginados);
+router.patch('/clientes/:id/status', admin.alterarStatusCliente);
+router.patch('/tarologos/:id/status', admin.alterarStatusTarologo);
+router.delete('/tarologos/:id', admin.deletarTarologo);
 module.exports = router;

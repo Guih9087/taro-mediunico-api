@@ -1,143 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaroMediunico - Consultas de Tarot Online</title>
-    <link rel="stylesheet" href="css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#110d20">
+    <meta name="description" content="Encontre uma nova perspectiva. Conheça profissionais de tarot e acesse seu espaço no TaroMediunico.">
+    <title>TaroMediunico · Seu universo, novas perspectivas</title>
+    <link rel="icon" href="/img/oraculo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/celestial.css">
+    <link rel="stylesheet" href="/css/paineis.css">
+    <link rel="stylesheet" href="/css/central.css">
+    <link rel="stylesheet" href="/css/atendimento.css">
+    <link rel="stylesheet" href="/css/mesa-astral.css">
+    <link rel="stylesheet" href="/css/astral.css">
+    <script type="module" src="/js/celestial/app.mjs"></script>
+    <script type="module" src="/js/astral/background.mjs"></script>
 </head>
 <body>
-
-    <!-- Header / Navegação -->
-    <header class="navbar">
-        <div class="brand">🔮 TaroMediunico</div>
-        <div class="nav-actions">
-            <span id="usuario-info" class="hidden" style="color: var(--text-muted); font-size: 0.9rem;"></span>
-            <button id="btn-login" class="btn btn-primary" onclick="abrirModalLogin()">Entrar / Cadastrar</button>
-        </div>
+    <div id="astral-background" aria-hidden="true"></div>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header">
+        <a class="brand" href="#/inicio" aria-label="TaroMediunico, início"><span class="brand-star" aria-hidden="true">✧</span><span>Taro<span class="brand-gold">Mediunico</span><small>CONEXÕES QUE ILUMINAM</small></span></a>
+        <nav aria-label="Navegação principal" id="navegacao"></nav>
     </header>
-
-    <!-- Conteúdo Principal -->
-    <main class="main-container">
-
-        <!-- 1. TELA DO CLIENTE / VISITANTE (Catálogo de Tarólogos) -->
-        <section id="view-cliente" class="view-section">
-            <h2 class="section-title">Tarólogos Disponíveis para Consulta</h2>
-            <div id="grid-tarologos" class="tarologos-grid">
-                <p>Carregando tarólogos...</p>
-            </div>
-        </section>
-
-        <!-- 2. TELA DO TARÓLOGO (Dashboard de Atendimentos e Lucros) -->
-        <section id="view-tarologo" class="view-section hidden">
-    <h2 class="section-title">Painel de Monitoramento do Tarólogo</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Consultas Realizadas</p>
-            <h3 id="tarologo-consultas" style="font-size: 1.8rem; color: var(--primary); margin-top: 0.5rem;">0</h3>
-        </div>
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Lucro Acumulado</p>
-            <h3 id="tarologo-lucro" style="font-size: 1.8rem; color: var(--accent); margin-top: 0.5rem;">R$ 0,00</h3>
-        </div>
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Fila de Atendimento</p>
-            <h3 id="tarologo-fila" style="font-size: 1.8rem; color: #38bdf8; margin-top: 0.5rem;">0</h3>
-        </div>
-    </div>
-    <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Próximos Clientes na Fila</h3>
-    <div class="tarologo-card">
-        <p style="color: var(--text-muted);">Nenhum cliente aguardando no momento.</p>
-    </div>
-</section>
-
-        <!-- 3. TELA DO ADMINISTRADOR (Gestão Completa) -->
-        <section id="view-admin" class="view-section hidden">
-    <h2 class="section-title">Painel Administrativo - Gestão Geral</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Total de Clientes</p>
-            <h3 id="admin-total-clientes" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0.5rem;">0</h3>
-        </div>
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Total de Tarólogos</p>
-            <h3 id="admin-total-tarologos" style="font-size: 1.5rem; color: var(--text-main); margin-top: 0.5rem;">0</h3>
-        </div>
-        <div class="tarologo-card" style="padding: 1rem;">
-            <p style="color: var(--text-muted);">Faturamento Global</p>
-            <h3 id="admin-faturamento-global" style="font-size: 1.5rem; color: var(--accent); margin-top: 0.5rem;">R$ 0,00</h3>
-        </div>
-    </div>
-</section>
-
-    </main>
-
-<!-- Modal de Autenticação e Cadastro -->
-<div id="modal-login" class="modal-overlay hidden">
-    <div class="modal-content">
-        <button type="button" id="btn-fechar-modal" class="modal-close">✕</button>
-        <h3 id="modal-titulo" style="margin-bottom: 1.5rem;">Acessar a Plataforma</h3>
-        
-        <form id="form-login">
-            <!-- Campo de tipo de perfil visível APENAS no cadastro -->
-            <div class="form-group" id="grupo-tipo-cadastro" style="display: none;">
-                <label>Deseja se cadastrar como:</label>
-                <select id="cadastro-tipo" class="form-control">
-                    <option value="cliente">Cliente (Consultar Tarólogos)</option>
-                    <option value="tarologo">Tarólogo (Prestar Atendimentos)</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="grupo-nome" style="display: none;">
-                <label>Nome Completo</label>
-                <input type="text" id="cadastro-nome" class="form-control" placeholder="Seu nome">
-            </div>
-
-            <div class="form-group">
-                <label>E-mail</label>
-                <input type="email" id="login-email" class="form-control" placeholder="seu@email.com" required>
-            </div>
-
-            <div class="form-group">
-                <label>Senha</label>
-                <div class="password-container">
-                    <input type="password" id="login-senha" class="form-control" placeholder="Sua senha" required>
-                    <button type="button" id="btn-toggle-senha" class="btn-toggle-senha">👁️</button>
-                </div>
-            </div>
-
-            <button type="submit" id="btn-submit-auth" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Entrar</button>
-            
-            <p style="text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-                <span id="texto-alternancia">Não tem uma conta?</span> 
-                <a href="#" id="link-alternar-modo" style="color: var(--primary); text-decoration: none; font-weight: bold;">Cadastre-se</a>
-            </p>
-        </form>
-    </div>
-</div>
-
-    <!-- Modal Privada do Chat -->
-    <div id="modal-chat" class="modal-overlay hidden">
-        <div class="modal-content" style="max-width: 600px;">
-            <button class="modal-close" onclick="fecharModalChat()">✕</button>
-            <h3 style="margin-bottom: 1rem;">Consulta Ao Vivo</h3>
-            
-            <div class="chat-container">
-                <div id="chat-messages" class="chat-messages">
-                    <p style="color: var(--text-muted); text-align: center; font-size: 0.85rem;">
-                        Conexão segura estabelecida. Inicie o seu atendimento abaixo.
-                    </p>
-                </div>
-
-                <form id="form-chat-mensagem" class="chat-input-group">
-                    <input type="text" id="chat-input" class="form-control" placeholder="Digite sua mensagem..." required>
-                    <button type="submit" class="btn btn-primary">Enviar</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="js/app.js"></script>
+    <div id="aviso-global" role="status" aria-live="polite"></div>
+    <main id="conteudo" tabindex="-1"><p class="loading">Preparando seu espaço…</p></main>
+    <footer class="site-footer">
+        <a class="brand" href="#/inicio">✧ TaroMediunico</a>
+        <p>Um espaço de escuta, conexão e novas perspectivas.</p>
+        <p class="fine-print">Leituras são orientativas e não substituem acompanhamento médico, psicológico, jurídico ou financeiro.</p>
+        <span>© TaroMediunico · Feito para encontros com significado.</span>
+    </footer>
 </body>
 </html>
