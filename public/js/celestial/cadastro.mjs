@@ -1,5 +1,6 @@
 import { apresentacao, precos, valores } from './campos-profissionais.mjs';
 import { requisitar } from './api.mjs';
+import { listaCorrecoes } from './correcoes.mjs';
 import { el, campo, envio, aviso, carregar, dinheiro, data, confirmarAcao } from './ui.mjs';
 
 const estados = { RASCUNHO: 'Rascunho', ENVIADO: 'Enviado para análise', CORRECAO: 'Correção solicitada',
@@ -270,17 +271,11 @@ function detalhe(c, signal, atualizar, abrir) {
     }
     const form = formulario('decisao');
     const decisao = opcoes({ '': 'Escolha a decisão', CORRECAO: 'Pedir correção', APROVADO: 'Aprovar', RECUSADO: 'Recusar' }, 'Decisão');
-    const item = opcoes({ '': 'Item a corrigir', ...itens }, 'Item a corrigir');
-    const adicionais = el('div', { class: 'acoes' });
-    const adicionar = botao('Adicionar outro item', () => {
-        if (adicionais.childElementCount < Object.keys(itens).length - 1)
-            adicionais.append(opcoes({ '': 'Remover seleção', ...itens }, 'Outro item a corrigir'));
-    });
-    form.append(decisao, item, adicionais, adicionar);
-    campo(form, 'motivo', 'Motivo para o candidato (obrigatório em correção ou recusa)', { type: 'textarea', maxlength: 500 });
+    form.append(decisao);
+    const correcoes = listaCorrecoes(form, decisao, itens, signal);
     envio(form, 'Registrar decisão', async dados => {
         if (!decisao.value) throw new Error('Escolha a decisão.');
-        const escolhidos = [item, ...adicionais.querySelectorAll('select')].map(n => n.value).filter(Boolean);
+        const escolhidos = correcoes.valores();
         if (decisao.value === 'CORRECAO' && !escolhidos.length) throw new Error('Selecione os itens para correção.');
         if (!await confirmarAcao(decisao.selectedOptions[0].textContent + '?', c.nomeProfissional + ' · Revisão ' + c.revisao, signal)) return;
         await api(base + '/decisao', signal, { method: 'POST', body: { estado: decisao.value, revisao: c.revisao, itens: escolhidos, motivo: dados.get('motivo') } });
@@ -288,6 +283,7 @@ function detalhe(c, signal, atualizar, abrir) {
         globalThis.dispatchEvent(new Event('cadastro-decidido'));
         atualizar();
     });
+    correcoes.validar();
     area.append(form);
     return area;
 }

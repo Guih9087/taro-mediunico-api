@@ -21,6 +21,7 @@
     "db:admin": "node --env-file=.env scripts/criar-admin.js",
     "db:studio": "prisma studio",
     "test:cadastro": "node tests/mysql-real/cadastro.cjs",
+    "test:central": "node tests/mysql-real/cadastro.cjs --central",
     "test:cadastro:historico": "node tests/mysql-real/cadastro.cjs --historico",
     "test:cadastro:ui": "node tests/mysql-real/cadastro.cjs --browser"
   },

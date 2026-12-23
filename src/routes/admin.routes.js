@@ -3,6 +3,7 @@ const router = require('express').Router();
 const { usandoMySQL } = require('../db/client');
 const admin = usandoMySQL ? require('../controllers/mysql/admin.controller') : require('../controllers/admin.controller');
 const { autenticar, apenasAdmin } = require('../middlewares/auth.middlewares');
+if (usandoMySQL) router.use('/usuarios/:id', require('./ficha.routes'));
 router.use(autenticar, apenasAdmin);
 router.get('/dashboard', admin.painelAdmin);
 router.get('/estatisticas', admin.obterEstatisticas);

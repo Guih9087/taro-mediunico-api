@@ -13,7 +13,7 @@ const selecao = {
 };
 
 function itensSolicitados(body) {
-    const itens = body.itens ?? [body.item];
+    const itens = Object.hasOwn(body, 'itens') ? body.itens : [body.item];
     if (!Array.isArray(itens) || !itens.length || itens.length > permitidos.length || itens.some(i => !permitidos.includes(i)))
         throw erroHttp(422, 'Selecione os itens para correção.');
     return [...new Set(itens)];

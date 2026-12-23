@@ -71,9 +71,16 @@ async function listarMySQL(banco, tipo, f) {
     return banco.$transaction(async tx => {
         const total = await tx.usuario.count({ where });
         const dados = await tx.usuario.findMany({ where, select: { ...selecao,
-            ...(tipo === 'TAROLOGO' ? { ...incluirNome, perfilTarologo: { select: { status: true, especialidade: true } } } : {}) },
+            ...(tipo === 'TAROLOGO' ? { cadastroProfissional: { select: { ...incluirNome.cadastroProfissional.select,
+                arquivos: { where: { tipo: 'foto', hash: { not: null } }, select: { tipo: true } } } },
+                perfilTarologo: { select: { status: true, especialidade: true } } } : {}) },
         orderBy: { id: 'asc' }, skip: (f.pagina - 1) * f.limite, take: f.limite });
-        return pagina(dados.map(u => resumo(protegerRascunho(u), tipo)), total, f);
+        return pagina(dados.map(u => {
+            const item = resumo(protegerRascunho(u), tipo);
+            const foto = item.status === 'APROVADO' && u.cadastroProfissional?.estado === 'APROVADO' &&
+                u.cadastroProfissional.arquivos.length ? '/tarologos/' + u.id + '/foto' : null;
+            return { ...item, email: mascararEmail(item.email), foto, ficha: true };
+        }), total, f);
     }, { isolationLevel: 'RepeatableRead', maxWait: 5000, timeout: 10000 });
 }
 function conferirEstado(u, tipo, dados) {
@@ -115,6 +122,7 @@ async function alterarMySQL(banco, ator, id, tipo, dados) {
         return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario: protegerRascunho(usuario) };
     });
 }
+const mascararEmail = email => email ? email.slice(0, 1) + '•••@•••' : null;
 const aprovadosAntesDoBloqueio = new WeakSet();
 function alterarMemoria(lista, ator, id, tipo, dados) {
     conferirTipo(tipo);
@@ -131,4 +139,4 @@ function alterarMemoria(lista, ator, id, tipo, dados) {
     }
     return { anterior, atual: dados.status, alterado: anterior !== dados.status, usuario };
 }
-module.exports = { incluirNome, protegerRascunho, filtros, mudanca, resumo, statusAtual, listarMemoria, listarMySQL, whereUsuarios, alterarMemoria, alterarMySQL, idPositivo };
+module.exports = { incluirNome, protegerRascunho, mascararEmail, filtros, mudanca, resumo, statusAtual, listarMemoria, listarMySQL, whereUsuarios, alterarMemoria, alterarMySQL, idPositivo };

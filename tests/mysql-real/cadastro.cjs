@@ -99,7 +99,7 @@ async function testar(db) {
         const png = Buffer.isBuffer(body);
         const r = await fetch(base + rota, { method, headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}),
             'Content-Type': png ? 'image/png' : 'application/json' }, body: png ? body : JSON.stringify(body) });
-        if (rota.startsWith('/cadastro/')) assert.match(r.headers.get('cache-control'), /no-store/);
+        if (/^\/(cadastro|admin\/usuarios)\//.test(rota)) assert.match(r.headers.get('cache-control'), /no-store/);
         const resposta = r.headers.get('content-type')?.includes('image/png') ? Buffer.from(await r.arrayBuffer()) : await r.json();
         if (esperado) assert.equal(r.status, esperado, method + ' ' + rota + ' ' + r.status + ' ' + (resposta.mensagem || ''));
         return esperado ? resposta : r.status;
@@ -128,6 +128,9 @@ async function testar(db) {
         const credenciais = { email: 'c@example.test', senha };
         const conta = await db.usuario.update({ where: { id: 2 }, data: { saldoCentavos: 12345, senha: bcrypt.hashSync(senha, 10) } });
         const tc = await login(conta.email);
+        if (process.argv.includes('--central')) {
+            return await require('./central.cjs')({ base, db, pedir, senha, admin, adm, outroAdm, tc, login, docs });
+        }
         const saldo = await pedir(tc, '/clientes/saldo'), historico = await pedir(tc, '/consultas/minhas');
         assert.equal(saldo.saldo, 123.45);
         assert.equal(historico[0].id, 1);

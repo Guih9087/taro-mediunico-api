@@ -1,4 +1,5 @@
 import { requisitar } from './api.mjs';
+import { cartao } from './ficha-janela.mjs';
 import { el, dinheiro, selo, carregar, vazio, aviso, campo, data } from './ui.mjs';
 
 function confirmar(nome, acao, signal, perfil = 'profissional') {
@@ -64,9 +65,16 @@ export function gestao(signal, tipo = 'TAROLOGO') {
             if (!atual.aborted && filtrosAtuais.pagina > ultima) {
                 estado.pagina = filtrosAtuais.pagina = ultima; pagina = await pedir();
             }
+            if (!Array.isArray(pagina.dados) || !Number.isInteger(pagina.total)) throw new Error('Não foi possível interpretar a lista de usuários.');
+            // O modo em memória ainda usa o cartão simples. Uma API MySQL desatualizada
+            // também pode devolver esse formato, inclusive com o e-mail completo.
+            if (pagina.dados.some(t => t.ficha !== true)) {
+                const saude = await requisitar('/health', { signal: atual });
+                if (saude.persistencia !== 'memory')
+                    throw new Error('A API não enviou os dados da ficha administrativa. Confira a versão da API e tente novamente.');
+            }
             return pagina;
         }, pagina => {
-        if (!Array.isArray(pagina.dados) || !Number.isInteger(pagina.total)) throw new Error('Não foi possível interpretar a lista de usuários.');
         const lista = el('div', { class: 'admin-list', tabindex: 0, 'aria-label': 'Resultados de ' + plural }, pagina.dados.map(t => {
             const acoes = el('div', { class: 'actions admin-actions' });
             for (const [status, texto] of cliente ? [['ATIVO', 'Desbloquear'], ['BLOQUEADO', 'Bloquear']] : t.status === 'BLOQUEADO' ? [['PENDENTE', 'Desbloquear para análise'], ['APROVADO', 'Restaurar aprovação anterior']] : [['BLOQUEADO', 'Bloquear']]) {
@@ -89,6 +97,7 @@ export function gestao(signal, tipo = 'TAROLOGO') {
                         finally { alterando = false; botoes.forEach(b => { b.disabled = false; }); }
                     } }, texto));
             }
+            if (t.ficha) return cartao(t, acoes, signal);
             return el('article', { class: 'admin-reader' }, el('div', {}, el('h3', {}, t.nome), el('p', { class: 'muted' }, t.email),
                 el('p', {}, `ID #${t.id}`), el('p', { class: 'muted' }, t.criadoEm ? 'Cadastro: ' + data(t.criadoEm) : 'Cadastro sem data informada'),
                 cliente ? null : el('p', {}, t.especialidade || 'Especialidade não informada')), selo(t.status), acoes);
@@ -114,5 +123,6 @@ export function gestao(signal, tipo = 'TAROLOGO') {
     signal.addEventListener('abort', () => controle?.abort(), { once: true });
     if (!cliente) globalThis.addEventListener('cadastro-decidido', atualizar, { signal });
     atualizar(); return el('div', { 'data-admin-usuarios': tipo }, form, cliente ?
-        el('p', { class: 'field-hint' }, 'O bloqueio da conta impede o acesso a todas as áreas. Saldo e histórico são preservados.') : null, mensagem, alvo);
+        el('p', { class: 'field-hint' }, 'O bloqueio da conta impede o acesso a todas as áreas. Saldo e histórico são preservados.') :
+        el('p', { class: 'field-hint' }, 'O bloqueio profissional preserva o acesso à área de cliente, quando vinculada.'), mensagem, alvo);
 }
