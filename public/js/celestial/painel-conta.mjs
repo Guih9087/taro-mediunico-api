@@ -7,7 +7,7 @@ export function atalhos(itens) {
         if (!alvo) return;
         if (alvo.tagName==='DETAILS') alvo.open=true;
         const foco=alvo.querySelector('summary,h2,h3') || alvo;
-        foco.tabIndex=-1;
+        if (foco.tagName!=='SUMMARY') foco.tabIndex=-1;
         foco.focus({preventScroll:true});
         alvo.scrollIntoView({block:'start'});
     })));

@@ -17,7 +17,7 @@ export function notificacoes(signal) {
     const titulo=el('summary',{},el('span',{'aria-hidden':'true'},'🔔 '),'Notificações ',contador);
     const raiz=el('details',{class:'panel-section oferta avisos',id:'notificacoes'},titulo,mensagem,itens);
     const token=sessao.ler()?.token;
-    let pagina=1, temporizador, proximo, socket, fila, lendo=false;
+    let carregadaEm=0, pagina=1, temporizador, proximo, socket, fila, lendo=false;
     function atualizar() {
         clearTimeout(temporizador);
         if (!signal.aborted) temporizador=setTimeout(buscar,80);
@@ -40,6 +40,7 @@ export function notificacoes(signal) {
         try {
             const r=await requisitar('/auth/notificacoes?pagina='+pagina,{auth:true,signal:atual});
             if (atual.aborted || token!==sessao.ler()?.token) return;
+            carregadaEm=Date.now();
             clearTimeout(proximo);
             if (r.proxima) proximo=setTimeout(atualizar,Math.max(1000,Math.min(2147483647,Date.parse(r.proxima)-Date.now()+500)));
             contador.textContent='('+r.naoLidas+' não lidas)';
@@ -62,7 +63,7 @@ export function notificacoes(signal) {
         socket.io.on('reconnect',atualizar);
     }).catch(()=>{ /* A leitura por HTTP continua disponível. */ });
     window.addEventListener('focus',atualizar,{signal});
-    raiz.addEventListener('toggle',()=>{if(raiz.open) atualizar();});
+    raiz.addEventListener('toggle',()=>{if(raiz.open && Date.now()-carregadaEm>5000) atualizar();});
     signal.addEventListener('abort',()=>{clearTimeout(temporizador);clearTimeout(proximo);socket?.disconnect();},{once:true});
     return raiz;
 }

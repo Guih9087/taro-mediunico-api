@@ -52,3 +52,7 @@ GET /admin/relatorio usa transação de leitura. Filas atuais são separadas do 
 ## Ciclo 10 — Patrocinadores
 
 Migração 20261228050000_patrocinadores, 13ª da sequência, cria Patrocinador. PNG local reprocessado até 9 KiB, datas locais convertidas para UTC, fim exclusivo. Sem rastreamento. Revisar o destino editorialmente antes de ativar.
+
+## Ciclo 11 — Desempenho e responsividade
+
+Preservada a faixa focável da tiragem. Atalhos mantêm summary na ordem de Tab. Abrir avisos em até cinco segundos da última leitura evita nova consulta. Eventos e reconexões continuam atualizando o painel. Revisar contraste e toque também em dispositivos físicos.

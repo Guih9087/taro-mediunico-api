@@ -61,3 +61,7 @@ test:central passou com MySQL e Chromium após restauração. Testes cobrem esco
 ## Ciclo 10 — Patrocinadores
 
 498 testes Linux. Prisma validado e gerado, check e test:central aprovados. Corrigido verificador que tratava BLOB como MEDIUMBLOB. Testados ativação, janelas, isolamento, HTTPS, PNG, edição e projeção pública.
+
+## Ciclo 11 — Desempenho e responsividade
+
+node tests/mysql-real/cadastro.cjs --responsivo passou em 12 telas com MySQL. node tests/browser/responsivo.cjs passou na Mesa em memória com dois perfis. 320, 375, 390, 768, 1024, 1280 e 1920 px, Chromium com movimento reduzido. O teste inicial confundia cartas deslizáveis com excesso da página. Agora comprova o alcance de cada carta e mede a página separadamente.

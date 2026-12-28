@@ -52,7 +52,7 @@ export function calendario(id,signal,duracao,escolher) {
                     horarios.replaceChildren(el('strong',{},nome),...itens.map(({inicio,ocupado})=>{
                         const texto = new Date(inicio).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZoneName:'shortOffset'});
                         if (ocupado || !escolher) return el('span',{class:'badge'},texto+(ocupado?' · Ocupado':''));
-                        return botao(texto,()=>{escolher(inicio);painel.open=false;});
+                        return botao(texto,()=>{escolher(inicio);painel.open=false;painel.querySelector('summary').focus();});
                     }));
                 };
                 const dia = botao(nome+' · '+livres+' livres',abrir);

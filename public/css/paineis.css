@@ -135,3 +135,7 @@
 .patrocinio a { color:#edcb90; text-decoration:underline; }
 .patrocinio img { width:88px; height:44px; object-fit:contain; }
 #campanha { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-block:1rem; }
+#periodo, #campanha { grid-template-columns:repeat(auto-fit,minmax(min(100%, 185px),1fr)); }
+#campanha > :is(h3,div,button,.field:has(input[type=file])) { grid-column:1/-1; }
+#campanha .field, #periodo input, #campanha input { min-width:0; max-width:100%; }
+.dashboard-body :is(.appointment,.form-card,.metric,.seg-evento,.movimento) { overflow-wrap:anywhere; }
