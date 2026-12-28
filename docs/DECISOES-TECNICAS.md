@@ -44,3 +44,7 @@ Consultas sem grupo mantêm o contrato antigo. O extrato usa a identidade autent
 ## Ciclo 08 — Painel do tarólogo
 
 GET /tarologos/indicadores agrega consultas finalizadas pela mesma projeção da ficha. Valores cobrados ficam separados de ganhos líquidos e lacunas de medição são explícitas.
+
+## Ciclo 09 — Administração avançada
+
+GET /admin/relatorio usa transação de leitura. Filas atuais são separadas do período de consultas e eventos. Apenas acertos concluídos entram no valor cobrado. Corrigidos rótulos de perfis e valor contratado.

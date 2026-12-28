@@ -274,6 +274,15 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await form.waitFor({ state: 'detached' });
         assert.equal(await db.orientacaoProfissional.count({ where: { evento: { usuarioId: candidataNova.id } } }),1);
         assert.equal(await db.orientacaoProfissional.count({ where: { evento: { usuarioId: dupla.id } } }),1);
+        const painelRel = p.locator('#relatorio');
+        await painelRel.locator('summary').click();
+        await painelRel.locator('.metric').first().waitFor();
+        await painelRel.locator('[name=status]').selectOption('FINALIZADO');
+        await painelRel.locator('button[type=submit]').click();
+        await painelRel.locator('li').first().waitFor();
+        await semExcesso();
+        if (process.env.CAPTURAS_CICLOS) await painelRel.screenshot({path:require('node:path').join(process.env.CAPTURAS_CICLOS,'09-admin.png')});
+        await painelRel.locator('summary').click();
         const titular = await browser.newPage({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
         titular.setDefaultTimeout(12000);
         await titular.goto(base+'/index.html#/entrar');

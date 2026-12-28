@@ -7,6 +7,20 @@ module.exports = async function central(ctx) {
     const { db, pedir, admin, adm, outroAdm, tc, login } = ctx;
     const casos = await require('./central-dados.cjs')(ctx);
     const { dupla, editando, candidataNova, bloqueada, recebida, feita } = casos;
+    {
+        const rota='/admin/relatorio';
+        await pedir(tc,rota,undefined,403);
+        for (const q of ['limite=51','ordem=invalida','status=foo','inicio=2026','email=a']) await pedir(adm,rota+'?'+q,undefined,400);
+        const rel=await pedir(adm,rota+'?limite=2&ordem=asc');
+        assert.deepEqual(Object.keys(rel.itens[0]).sort(),['dataHora','duracaoMinutos','status']);
+        assert.equal(rel.total,await db.consulta.count());
+        assert.equal(rel.aprovados,await db.perfilTarologo.count({where:{status:'APROVADO',usuario:{ativo:true}}}));
+        assert.equal((await pedir(adm,rota+'?fim=2000-01-01T00:00:00.000Z')).total,0);
+        const fim=await pedir(adm,rota+'?status=FINALIZADO');
+        assert.equal(fim.total,await db.consulta.count({where:{status:'FINALIZADO'}}));
+        assert.ok(fim.itens.every(c=>c.status==='FINALIZADO'));
+        assert.deepEqual((await pedir(adm,rota+'?ordem=asc&pagina=2&limite=1')).itens,rel.itens.slice(1));
+    }
     const id = dupla.id, raiz = (i,rota) => '/admin/usuarios/' + i + '/' + rota;
     const motivo = { justificativa: 'AUDITORIA_INTERNA' };
     const ler = (rota, i = id, body, status = 200, token = adm) => pedir(token, raiz(i,rota), body, status);

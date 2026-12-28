@@ -1,5 +1,8 @@
 # Continuidade do Tarô Mediúnico
 
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 09](CICLO-09.md) validado. A seguir — Patrocinadores. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/02124c7910a2393f9b54df4f4707a4ac80b5aec2)
+
+
 **Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 08](CICLO-08.md) validado. A seguir — Administração avançada. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/dad9fe97a3c1912c59ee59bb493638073e6abffa)
 
 

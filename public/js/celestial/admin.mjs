@@ -27,8 +27,8 @@ export function indicadores(signal) {
         controle?.abort(); controle = new AbortController();
         return carregar(alvo, controle.signal, () => requisitar('/admin/dashboard', { auth: true, signal: controle.signal }), dados => {
         const e = dados.estatisticas || {};
-        return el('div', { class: 'metrics' }, [['Clientes ativos', e.clientes], ['Profissionais ativos', e.tarologos], ['Consultas', e.consultas],
-            ['Consultas finalizadas', typeof e.valorConsultasFinalizadas === 'number' ? dinheiro(e.valorConsultasFinalizadas) : undefined]]
+        return el('div', { class: 'metrics' }, [['Clientes ativos', e.clientes], ['Perfis em contas ativas', e.tarologos], ['Consultas', e.consultas],
+            ['Valor contratado · finalizadas', typeof e.valorConsultasFinalizadas === 'number' ? dinheiro(e.valorConsultasFinalizadas) : undefined]]
             .map(([titulo, valor]) => el('article', { class: 'metric' }, el('p', {}, titulo), el('strong', {}, valor === undefined ? 'Não informado' : valor))));
         });
     };
@@ -125,4 +125,49 @@ export function gestao(signal, tipo = 'TAROLOGO') {
     atualizar(); return el('div', { 'data-admin-usuarios': tipo }, form, cliente ?
         el('p', { class: 'field-hint' }, 'O bloqueio da conta impede o acesso a todas as áreas. Saldo e histórico são preservados.') :
         el('p', { class: 'field-hint' }, 'O bloqueio profissional preserva o acesso à área de cliente, quando vinculada.'), mensagem, alvo);
+}
+
+export function relatorio(signal) {
+    const form=el('form',{id:'periodo',class:'admin-filters'});
+    const alvo=el('div',{'aria-live':'polite'});
+    const painel=el('details',{class:'panel-section',id:'relatorio'},el('summary',{},'Relatório de atividade'),form,alvo);
+    campo(form,'inicio','De',{type:'date'});
+    campo(form,'fim','Até (inclusive)',{type:'date'});
+    const estados={TODAS:'Todas',AGENDADO:'Agendada',EM_ANDAMENTO:'Em andamento',FINALIZADO:'Finalizada',CANCELADO:'Cancelada'};
+    for (const [name,label,opts] of [['status','Situação',estados],['ordem','Ordem',{desc:'Recentes primeiro',asc:'Antigas primeiro'}]]) {
+        form.append(el('label',{class:'field'},label,el('select',{name},Object.entries(opts).map(([v,s])=>el('option',{value:v},s)))));
+    }
+    form.append(el('button',{type:'submit',class:'button'},'Aplicar filtros'));
+    let controle;
+    const cards=pares=>el('div',{class:'metrics'},pares.map(([k,v])=>el('article',{class:'metric'},el('p',{},k),el('strong',{},v))));
+    function buscar(p=1,q) {
+        controle?.abort();
+        controle=new AbortController();
+        const atual=AbortSignal.any([signal,controle.signal]);
+        if (!q) {
+            q=new URLSearchParams(new FormData(form));
+            for (const chave of ['inicio','fim']) {
+                if (!q.get(chave)) {q.delete(chave);continue;}
+                const d=new Date(q.get(chave)+'T00:00:00');
+                if (chave==='fim') d.setDate(d.getDate()+1);
+                q.set(chave,d.toISOString());
+            }
+        }
+        q.set('pagina',p);
+        carregar(alvo,atual,()=>requisitar('/admin/relatorio?'+q,{auth:true,signal:atual}),r=>{
+            if (!r.disponivel) return aviso('Relatório disponível com MySQL.');
+            const ir=(n,s)=>el('button',{class:'button button-outline',disabled:n<1||(n-1)*10>=r.total,onClick:()=>buscar(n,q)},s);
+            return el('div',{},el('h3',{},'Situação atual'),
+                cards([['Aprovados ativos',r.aprovados],['Perfis pendentes',r.pendentes],['Candidaturas em análise',r.candidaturas],['Denúncias abertas',r.denuncias]]),
+                el('h3',{},'Segurança no período'),cards([['Eventos críticos',r.criticos],['Acessos negados',r.negados]]),
+                el('h3',{},'Consultas por data agendada · '+r.total),
+                cards(Object.entries(r.situacoes).map(([k,v])=>[estados[k],v])),
+                el('p',{},r.acertos+' acertos concluídos'+(r.acertos?' · '+Math.round(r.tempoFaturavelMs/60000)+' min faturáveis · '+dinheiro(r.cobradoCentavos/100)+' cobrados':'')),
+                el('ul',{},r.itens.map(c=>el('li',{},data(c.dataHora)+' · '+estados[c.status]+' · '+c.duracaoMinutos+' min contratados'))),
+                el('div',{class:'actions'},ir(p-1,'Anterior'),'Página '+p,ir(p+1,'Seguinte')));
+        });
+    }
+    form.addEventListener('submit',e=>{e.preventDefault();buscar();});
+    painel.addEventListener('toggle',()=>painel.open?buscar():controle?.abort());
+    return painel;
 }

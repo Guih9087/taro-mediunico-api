@@ -53,3 +53,7 @@ Linux 496 aprovados. test:central validou a separação das consultas, o extrato
 ## Ciclo 08 — Painel do tarólogo
 
 test:central -- --api validou o acesso por perfil, 300 s medidos e 1375 centavos cobrados. test:cadastro:ui validou indicadores, agenda e troca de área.
+
+## Ciclo 09 — Administração avançada
+
+test:central passou com MySQL e Chromium após restauração. Testes cobrem escopo ADMIN, projeção sem dados pessoais, filtros inválidos, período vazio e paginação.
