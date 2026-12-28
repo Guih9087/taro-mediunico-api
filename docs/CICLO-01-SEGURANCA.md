@@ -6,3 +6,4 @@ Base publicada 85e6cfc. Existem JWT, versão global da conta, desconexão local,
 - PENDENTE 1.6 e 1.7 — Minha conta e aba Segurança, filtros e paginação.
 
 Próxima tarefa — revisar os contratos do banco e criar migração incremental. Preservar as regras financeiras e o histórico profissional.
+VALIDADO — estrutura de 25 modelos e 7 migrações. Base c267531 confirmada no GitHub. Próximo passo — conectar os serviços de eventos.

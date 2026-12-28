@@ -38,6 +38,9 @@ enum TipoMovimento {
 }
 
 model Usuario {
+  sessoes SessaoConta[]
+  eventosSeguranca EventoSeguranca[] @relation("Alvo")
+  atosAdmin EventoSeguranca[] @relation("Autor")
   acessoConta AcessoConta?
   cadastroProfissional CadastroProfissional?
   revisoesProfissionais EventoProfissional[]
@@ -448,4 +451,37 @@ model OrientacaoProfissional {
   evento EventoProfissional @relation(fields: [eventoId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   itens Json
   motivo String? @db.VarChar(500)
+}
+
+model SessaoConta {
+  id String @id @db.Char(36)
+  usuarioId Int
+  criadaEm DateTime @default(now())
+  atividade DateTime @default(now())
+  expiraEm DateTime
+  encerradaEm DateTime?
+  motivo String? @db.VarChar(32)
+  navegador String @db.VarChar(24)
+  sistema String @db.VarChar(24)
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([usuarioId, encerradaEm, expiraEm])
+  @@index([expiraEm])
+}
+
+model EventoSeguranca {
+  id Int @id @default(autoincrement())
+  usuarioId Int
+  administradorId Int?
+  criadoEm DateTime @default(now())
+  categoria String @db.VarChar(20)
+  tipo String @db.VarChar(64)
+  resultado String @db.VarChar(16)
+  gravidade String @db.VarChar(16)
+  motivo String? @db.VarChar(48)
+  usuario Usuario @relation("Alvo", fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  administrador Usuario? @relation("Autor", fields: [administradorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([usuarioId, criadoEm, id])
+  @@index([usuarioId, tipo, criadoEm])
+  @@index([administradorId, criadoEm])
+  @@index([criadoEm])
 }

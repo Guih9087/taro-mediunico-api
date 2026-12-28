@@ -8,11 +8,12 @@ test('Schema promovido: 16 modelos e onze originais sem mudanças em suas coluna
     const ativo = ler('prisma/atendimento.schema.prisma'), candidato = ler(caminho + 'schema.prisma');
     assert.equal([...ativo.matchAll(/^model /gm)].length, 11);
     assert.equal(ler('prisma/schema.prisma').split('// Cadastro profissional.')[0]
+        .replace('  sessoes SessaoConta[]\n  eventosSeguranca EventoSeguranca[] @relation("Alvo")\n  atosAdmin EventoSeguranca[] @relation("Autor")\n', '')
         .replace('  acessoConta AcessoConta?\n  cadastroProfissional CadastroProfissional?\n  revisoesProfissionais EventoProfissional[]\n', '').trim(), candidato.trim());
     assert.equal([...candidato.matchAll(/^model /gm)].length, 16);
     assert.equal(candidato, montarSchema().replace(/\r\n/g, '\n'));
     assert.equal(candidato.replace('  operacoesMesaAstral OperacaoMesaAstral[]\n', '').replace('  mesaAstral MesaAstral?\n', '').split('// Cinco modelos novos;')[0].trim(), ativo.trim());
-    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', 'migration_lock.toml']);
+    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', 'migration_lock.toml']);
     assert.equal(ler('prisma/migrations/20261114000000_mesa_astral_v1/migration.sql'), ler(caminho + 'migrations/20261114000000_mesa_astral_v1/migration.sql'));
 });
 test('Migration candidata altera somente as cinco entidades novas e preserva histórico com RESTRICT', () => {
