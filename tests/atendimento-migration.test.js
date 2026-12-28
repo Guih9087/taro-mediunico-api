@@ -23,13 +23,17 @@ test('Migration preparada: quatro tabelas aditivas, sete FKs RESTRICT, dezesseis
 
 test('Schema promovido: 25 modelos preservam as colunas financeiras e das sete tabelas iniciais', () => {
     assert.equal(modelos(ativo).length, 25); assert.equal(modelos(candidato).length, 11);
+    const origem = ativo.replace('model PerfilTarologo {\n  oferta Json?\n', 'model PerfilTarologo {\n');
+    assert.notEqual(origem,ativo);
+    assert.equal(ler('prisma/migrations/20261228000000_oferta/migration.sql').trim(),
+        'ALTER TABLE `PerfilTarologo` ADD COLUMN `oferta` JSON NULL;');
     for (const m of modelos(candidato).filter(m => !['Usuario','Consulta'].includes(m[1])))
-        assert.equal(modelos(ativo).find(a => a[1] === m[1])[2].replace(/\r/g,''), m[2].replace(/\r/g,''));
+        assert.equal(modelos(origem).find(a => a[1] === m[1])[2].replace(/\r/g,''), m[2].replace(/\r/g,''));
     const inicial=ler('prisma/migrations/20261110000000_inicial/migration.sql');
     const tabelas=[...inicial.matchAll(/CREATE TABLE `(\w+)` \(([\s\S]*?)\n\)/g)];
     assert.equal(tabelas.length,7);
     for(const [,nome,ddl] of tabelas){
-        const corpo=modelos(ativo).find(m=>m[1]===nome)[2];
+        const corpo=modelos(origem).find(m=>m[1]===nome)[2];
         const campos=corpo.split('\n').map(l=>/^\s*(\w+)\s+(Int|String|Boolean|DateTime|Json|TipoUsuario|StatusTarologo|StatusConsulta|TipoMovimento|EstadoOperacaoIdempotente)\b(\?)?\s*(.*)$/.exec(l)).filter(Boolean);
         const colunas=[...ddl.matchAll(/^\s*`(\w+)` (\w+)(?:\(([^\n]*?)\))?([^\n]*)/gm)];
         assert.deepEqual(campos.map(f=>f[1]).sort(),colunas.map(c=>c[1]).sort(),nome);

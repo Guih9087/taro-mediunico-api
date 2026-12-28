@@ -69,12 +69,13 @@ function atualizarTarologo(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         if (req.usuario.id !== id) throw erroHttp(403, 'Você só pode alterar seu próprio perfil.');
-        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel']);
+        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel', 'oferta']);
         const tarologo = tarologos.find(t => t.id === id);
         if (!tarologo) throw erroHttp(404, 'Tarólogo não encontrado.');
         if (tarologo.clienteId && tarologo.status !== 'APROVADO')
             throw erroHttp(403, 'Aguarde a aprovação profissional.');
         const { nome, especialidade, bio, valorConsulta, valorMinuto, disponivel } = req.body;
+        if ('oferta' in req.body) tarologo.oferta = require('../services/oferta').validar(req.body.oferta);
         if (nome !== undefined) tarologo.nome = texto(nome, 'Nome', 100, true);
         if (especialidade !== undefined) tarologo.especialidade = texto(especialidade, 'Especialidade', 120);
         if (bio !== undefined) tarologo.bio = texto(bio, 'Biografia', 2000);

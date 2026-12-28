@@ -37,7 +37,7 @@ function tarologoPublico(u, incluirEmail = false) {
     const perfil = u.perfilTarologo;
     const retorno = {
         id: u.id, nome: nomeProfissional(u),
-        especialidade: perfil.especialidade, bio: perfil.bio,
+        ...(perfil.oferta && { oferta:perfil.oferta }), especialidade: perfil.especialidade, bio: perfil.bio,
         valorConsulta: perfil.valorConsultaCentavos / 100,
         valorMinuto: perfil.valorMinutoCentavos / 100,
         disponivel: perfil.disponivel, status: perfil.status, tipo: 'TAROLOGO'

@@ -27,7 +27,7 @@ function versao(c, revisao, enviadoEm) {
     const { especialidade, valorMinutoCentavos, valorConsultaCentavos } = c.usuario.perfilTarologo;
     const textos = c.assinaturas.find(a => a.id === assinaturaId)?.comprovante?.textos;
     return { usuarioId, revisao, enviadoEm,
-        perfil: { nomeProfissional, apresentacao, experiencia, baralhos, especialidade, valorMinutoCentavos, valorConsultaCentavos },
+        perfil: { ...(c.usuario.perfilTarologo.oferta && { oferta:c.usuario.perfilTarologo.oferta }), nomeProfissional, apresentacao, experiencia, baralhos, especialidade, valorMinutoCentavos, valorConsultaCentavos },
         arquivos: Object.fromEntries(c.arquivos.map(a => [a.tipo, a.hash])),
         assinaturaId, versaoTermos: textos?.termos.versao ?? null, versaoAviso: textos?.aviso.versao ?? null };
 }

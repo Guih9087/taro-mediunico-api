@@ -67,6 +67,7 @@ model Usuario {
 }
 
 model PerfilTarologo {
+  oferta Json?
   usuarioId             Int            @id
   usuario               Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   especialidade         String         @default("") @db.VarChar(120)

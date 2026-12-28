@@ -8,7 +8,7 @@ const { pagina, opcao } = require('./filtros');
 function perfil(p) {
     if (!p) return null;
     const { nomeProfissional, apresentacao, experiencia, baralhos, especialidade, valorMinutoCentavos, valorConsultaCentavos } = p;
-    return { nomeProfissional, apresentacao, experiencia, baralhos, especialidade, valorMinutoCentavos, valorConsultaCentavos };
+    return { oferta:p.oferta, nomeProfissional, apresentacao, experiencia, baralhos, especialidade, valorMinutoCentavos, valorConsultaCentavos };
 }
 function publicado(e) {
     return e && { revisao: e.revisao, enviadoEm: e.enviadoEm, perfil: perfil(e.perfil), expurgadoEm: e.expurgadoEm };

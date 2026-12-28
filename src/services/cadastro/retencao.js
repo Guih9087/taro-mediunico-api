@@ -52,6 +52,9 @@ async function expurgar(banco, prazos, agora = new Date()) {
                     }
                     await tx.orientacaoProfissional.updateMany({ where: { evento: { usuarioId }, motivo: { not: null } },
                         data: { motivo: null } });
+                    if (!prazos[c.estado]) await tx.perfilTarologo.updateMany({
+                        where: { usuarioId, status:'PENDENTE', oferta: {not: Prisma.DbNull} }, data:{oferta:Prisma.DbNull}
+                    });
                     const nomeInicial = c.usuario.tipo === 'CLIENTE' ? '' : c.usuario.nome;
                     if (!prazos[c.estado] && (c.estado !== 'RASCUNHO' || c.experiencia || c.baralhos || c.apresentacao || c.nomeProfissional !== nomeInicial))
                         Object.assign(data, { estado: 'RASCUNHO', nomeProfissional: nomeInicial, experiencia: null, baralhos: null, apresentacao: '', corrigido: false });

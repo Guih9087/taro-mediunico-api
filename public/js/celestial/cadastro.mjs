@@ -1,3 +1,4 @@
+import { editarOferta, lerOferta } from './oferta.mjs';
 import { apresentacao, precos, valores } from './campos-profissionais.mjs';
 import { requisitar } from './api.mjs';
 import { listaCorrecoes } from './correcoes.mjs';
@@ -122,14 +123,15 @@ function perfil(form, c) {
             id: 'baralho-' + id, checked: marcados.length > 0 }), nome));
     }
     form.append(grupo);
+    editarOferta(form,c.oferta);
     campo(form, 'outros', 'Outros baralhos (opcional)', { valor: [...anteriores].join(', '), maxlength: 400 });
     campo(form, 'nomeCompleto', campos.nomeCompleto, { valor: c.nomeCompleto || '', maxlength: 150 });
     form.append(el('small', {}, 'O nome civil fica privado. Alterá-lo exige nova assinatura e novo envio dos documentos.'));
 }
 function lerPerfil(dados) {
-    const { baralho, outros, ...valores } = Object.fromEntries(dados);
+    const { baralho, outros, anos, idiomas, areas, metodos, ...valores } = Object.fromEntries(dados);
     const lista = [...dados.getAll('baralho'), outros.trim()].filter(Boolean);
-    return { ...valores, baralhos: lista.join(', ') };
+    return { ...valores, oferta:lerOferta(dados), baralhos: lista.join(', ') };
 }
 
 function historico(c, abrir) {

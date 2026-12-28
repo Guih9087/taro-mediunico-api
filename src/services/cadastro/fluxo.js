@@ -25,7 +25,7 @@ function revisor(ator, env = process.env) {
 async function obter(tx, usuarioId) {
     const c = await tx.cadastroProfissional.findUnique({ where: { usuarioId }, include: {
         ...historico.selecao,
-        usuario: { select: { email: true, ativo: true, tipo: true, perfilTarologo: { select: { status: true, especialidade: true, valorMinutoCentavos: true, valorConsultaCentavos: true } } } },
+        usuario: { select: { email: true, ativo: true, tipo: true, perfilTarologo: { select: { status: true, oferta: true, especialidade: true, valorMinutoCentavos: true, valorConsultaCentavos: true } } } },
         arquivos: { where: { hash: { not: null } }, select: { tipo: true, hash: true } },
         assinaturas: { orderBy: { assinadoEm: 'desc' } }
     } });
@@ -49,7 +49,7 @@ function resumo(c, docs) {
     const { itens, motivo } = historico.orientacao(c);
     const pendentes = historico.pendentes(c);
     return { usuarioId: c.usuarioId, estado: c.estado, revisao: c.revisao, legado: c.legado,
-        especialidade: p.especialidade, valorMinuto: p.valorMinutoCentavos / 100, valorConsulta: p.valorConsultaCentavos / 100,
+        oferta: p.oferta, especialidade: p.especialidade, valorMinuto: p.valorMinutoCentavos / 100, valorConsulta: p.valorConsultaCentavos / 100,
         pendencias: pendencias(c, docs, pendentes), catalogoBaralhos: baralhos,
         ...Object.fromEntries(Object.keys(campos).map(k => [k, c[k]])),
         itens, item: pendentes[0] ?? itens[0] ?? null, motivo, historico: historico.historico(c),
@@ -80,7 +80,7 @@ function atualizar(tx, c, data) {
 }
 async function salvar(tx, c, body) {
     editavel(c);
-    apenasCampos(body, [...Object.keys(campos), 'especialidade', 'valorMinuto', 'valorConsulta', 'revisao']);
+    apenasCampos(body, [...Object.keys(campos), 'oferta', 'especialidade', 'valorMinuto', 'valorConsulta', 'revisao']);
     conferirRevisao(c, body.revisao);
     const data = {};
     for (const [k, limite] of Object.entries(campos)) {
@@ -89,6 +89,10 @@ async function salvar(tx, c, body) {
         if (valor !== c[k]) data[k] = valor;
     }
     const p = c.usuario.perfilTarologo, perfil = {};
+    if ('oferta' in body) {
+        const oferta = require('../oferta').validar(body.oferta, data.baralhos ?? c.baralhos);
+        if (!require('node:util').isDeepStrictEqual(oferta, p.oferta)) perfil.oferta = oferta;
+    } else if ('baralhos' in data && p.oferta) require('../oferta').validar(p.oferta, data.baralhos);
     if ('especialidade' in body) {
         const valor = texto(body.especialidade, 'Especialidades', 120) || '';
         if (valor !== p.especialidade) perfil.especialidade = valor;

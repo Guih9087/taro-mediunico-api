@@ -1,3 +1,4 @@
+import { resumoOferta } from './oferta.mjs';
 import { requisitar } from './api.mjs';
 import { sessao } from './session.mjs';
 import { el, link, dinheiro, data, aviso, carregar, campo, confirmarAcao } from './ui.mjs';
@@ -6,7 +7,7 @@ import { operacoesAgendamento as operacoes, horarioISO, estimativa } from './age
 export const disponivelParaAgendar = p => p?.status === 'APROVADO' && p.disponivel === true && Number.isFinite(p.valorMinuto) && p.valorMinuto > 0;
 function ficha(p) {
     return el('article', { class: 'form-card professional-detail' }, el('p', { class: 'eyebrow' }, 'CONHEÇA SEU ORÁCULO'),
-        el('h1', {}, p.nome), el('p', { class: 'specialty' }, p.especialidade || 'Leitura de tarot'),
+        el('h1', {}, p.nome), resumoOferta(p.oferta), el('p', { class: 'specialty' }, p.especialidade || 'Leitura de tarot'),
         el('p', { class: 'bio' }, p.bio || 'Apresentação ainda não informada.'),
         p.experiencia ? el('p', { class: 'bio experiencia' }, p.experiencia) : null,
         el('p', {}, el('strong', {}, dinheiro(p.valorMinuto)), ' por minuto'),

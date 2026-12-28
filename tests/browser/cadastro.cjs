@@ -73,6 +73,12 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
             experiencia: 'Simulação com <strong>texto</strong>.\n\nExperiência em leituras.\n' + 'Ç'.repeat(420), especialidade: 'Carreira' };
         for (const [k, v] of Object.entries(dados)) await pessoa.fill('#rascunho-' + k, v);
         for (const id of ['petit-lenormand','tarot-marselha']) await pessoa.check('#baralho-' + id);
+        await pessoa.click('#rascunho .oferta summary');
+        await pessoa.fill('#rascunho [name=anos]', '7');
+        await pessoa.check('#rascunho [value="Libras"]');
+        await pessoa.check('#rascunho [value="petit-lenormand/linha-tres"]');
+        if (process.env.CAPTURAS_CICLOS) await pessoa.locator('#rascunho .oferta').screenshot({
+            path: require('node:path').join(process.env.CAPTURAS_CICLOS,'02-perfil.png') });
         await pessoa.click('#rascunho button[type=submit]');
         await pessoa.getByText('Rascunho salvo.').waitFor();
         await pessoa.getByText('Salvar e continuar').click();
@@ -159,7 +165,10 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         for (const movel of [false,true]) {
             const publico = await pagina(movel);
             const cartao = publico.locator('.reader-card').filter({hasText:dados.nomeProfissional});
+            await publico.locator('.oferta-filtros select').first().selectOption('Libras');
+            assert.equal(await cartao.count(),1);
             await cartao.locator('summary').click();
+            await cartao.getByText('7 anos de experiência',{exact:true}).waitFor();
             for (const seletor of [cartao,publico.locator('.professional-detail')]) {
                 const textos = seletor.locator('p.bio');
                 await textos.last().waitFor();
@@ -180,6 +189,7 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
             console.log('OK cliente aprovado voltou ao painel pessoal');
             return;
         }
+        await Promise.all([pessoa.close(), adm.close()]);
         const novo = await pagina();
         await novo.goto(base + '/index.html#/cadastro/cliente');
         await preencher(novo, 'cliente-novo@example.test');
@@ -220,12 +230,14 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         await novo.getByRole('link', {name: 'Entrar e retomar candidatura'}).click();
         await autenticar(novo, 'cliente-novo@example.test');
         await novo.waitForSelector('#declaracoes');
+        await novo.close();
         const aprovado = await entrar('c@example.test', 'tarologo');
         await aprovado.waitForSelector('#perfil-profissional');
         await aprovado.getByText('Voltar à área de cliente').click();
         await aprovado.getByText(/123,45/).first().waitFor();
         await aprovado.getByRole('button', {name:'Entrar na área de tarólogo'}).click();
         await aprovado.waitForSelector('#perfil-profissional');
+        await aprovado.close();
         const pessoal = await entrar('c@example.test', 'cliente');
         await pessoal.getByText(/123,45/).first().waitFor();
         console.log('OK candidatura, retomada após recarga e conflito público, troca de área e entradas por perfil');

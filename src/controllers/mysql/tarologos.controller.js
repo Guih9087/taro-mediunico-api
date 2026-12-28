@@ -61,10 +61,11 @@ async function atualizarTarologo(req, res, next) {
     try {
         const id = idPositivo(req.params.id);
         if (id !== req.usuario.id) throw erroHttp(403, 'Você só pode alterar seu próprio perfil.');
-        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel']);
+        apenasCampos(req.body, ['nome', 'especialidade', 'bio', 'valorConsulta', 'valorMinuto', 'disponivel', 'oferta']);
         const { nome, especialidade, bio, valorConsulta, valorMinuto, disponivel } = req.body;
         const dadosUsuario = {};
         const dadosPerfil = {};
+        if ('oferta' in req.body) dadosPerfil.oferta = require('../../services/oferta').validar(req.body.oferta);
         if (nome !== undefined) dadosUsuario.nome = texto(nome, 'Nome', 100, true);
         if (especialidade !== undefined) dadosPerfil.especialidade = texto(especialidade, 'Especialidade', 120);
         if (bio !== undefined) dadosPerfil.bio = texto(bio, 'Biografia', 2000);

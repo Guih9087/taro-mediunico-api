@@ -137,3 +137,12 @@ html:has(.ficha[open]) { overflow: hidden; }
 .seg-atual { display: block; color: var(--gold); font-size: .85rem; }
 .seg-evento { border-inline-start: 2px solid var(--gold); padding-inline: .9rem; }
 .seg-evento strong { text-transform: capitalize; }
+
+.oferta, .oferta-resumo, .oferta-filtros { min-width: 0; overflow-wrap: anywhere; }
+.oferta summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.oferta fieldset { min-inline-size: 0; padding: 1rem; border: 1px solid #ae8cc25e; border-radius: 1rem; margin: 1rem 0; }
+.oferta .check-field { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; }
+.oferta .check-field input { width: 1.1rem; flex: none; }
+.oferta-filtros { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.oferta-filtros label { min-width: 0; font-size: .9rem; }
+.oferta-filtros :is(input,select) { display: block; width: 100%; margin-top: .45rem; padding: .7rem; border-radius: .75rem; background: #241737; color: #fff4d5; border: 1px solid #ad91b5; }

@@ -1,3 +1,4 @@
+import { resumoOferta } from './oferta.mjs';
 import { painelSeguranca } from './seguranca.mjs';
 import { el, carregar, aviso, vazio } from './ui.mjs';
 import { momento, valor, botao, bloco, grade, nota, papeis, estados, protegido, paginar, detalhe, opcoes } from './ficha-componentes.mjs';
@@ -35,7 +36,7 @@ function lerPerfil(p) {
     return el('div', { class: 'ficha-pilha' }, grade([['Nome profissional', p.nomeProfissional],
         ['Especialidades', p.especialidade], ['Baralhos', p.baralhos],
         ['Por minuto', valor(p.valorMinutoCentavos)], ['Referência da consulta', valor(p.valorConsultaCentavos)]]),
-        grade([['Apresentação', p.apresentacao], ['Experiência profissional', p.experiencia]], 'ficha-textos'));
+        resumoOferta(p.oferta), grade([['Apresentação', p.apresentacao], ['Experiência profissional', p.experiencia]], 'ficha-textos'));
 }
 function versao(ctx, revisao) {
     return botao('Ver revisão ' + revisao, () => detalhe(ctx, 'Candidatura · revisão ' + revisao, sub =>

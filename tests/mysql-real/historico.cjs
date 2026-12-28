@@ -42,7 +42,9 @@ module.exports = async function testar({ base: origem, db, a, b, tc, admin, adm,
     const aba = (await consultar()).revisao;
     const salvarAba = experiencia => pedir(a.token, meu, { revisao: aba, experiencia }, 0, 'PUT');
     assert.deepEqual((await Promise.all([salvarAba('6 anos'),salvarAba('7 anos')])).sort(), [200,409]);
-    await salvar(a, { experiencia: '6 anos', valorMinuto: 4, valorConsulta: 60, especialidade: 'Nova', baralhos: 'Outro' });
+    await pedir(a.token,meu,{revisao:(await consultar()).revisao,baralhos:'Outro'},422,'PUT');
+    const semMetodo = { ...dados.oferta, metodos:[] };
+    await salvar(a, { oferta:semMetodo, experiencia: '6 anos', valorMinuto: 4, valorConsulta: 60, especialidade: 'Nova', baralhos: 'Outro' });
     for (const tipo of ['documento','foto']) await anexar(a, tipo, amostra(tipo, 2));
     assert.equal((await consultar()).corrigido, true);
     await salvar(a, { ...base, experiencia: ' 5   anos ', especialidade: 'trabalho ; Amor', baralhos: 'cigano; Marselha' });
@@ -53,7 +55,7 @@ module.exports = async function testar({ base: origem, db, a, b, tc, admin, adm,
     assert.match((await enviar(a,422)).mensagem, /experiência.*especialidades.*baralhos.*tarifa.*referência.*documento.*foto/);
     console.log('OK 06, 08 · reversão de sete itens, duas abas, equivalência e mensagem');
     await salvar(a, { nomeProfissional: 'RascunhoSecreto', experiencia: '6 anos', apresentacao: 'Texto reservado',
-        especialidade: 'Fase privada', baralhos: 'Cigano', valorMinuto: 3.25, valorConsulta: 60 });
+        especialidade: 'Fase privada', baralhos: 'Cigano', oferta:semMetodo, valorMinuto: 3.25, valorConsulta: 60 });
     await anexar(a, 'documento', amostra('documento',2));
     assert.deepEqual((await consultar()).pendencias,['foto']);
     await enviar(a,422);
@@ -81,7 +83,7 @@ module.exports = async function testar({ base: origem, db, a, b, tc, admin, adm,
     await decidir(r1,'APROVADO',409);
     await decidir(r1,'RECUSADO',409,{motivo:'Aba antiga'});
     await decidir(r2,'CORRECAO',200,{ item:'valorMinuto', motivo:'Reveja a tarifa' });
-    await salvar(a, { ...base, experiencia: '6 anos', baralhos: 'Cigano' });
+    await salvar(a, { ...base, experiencia: '6 anos', baralhos: 'Cigano', oferta:semMetodo });
     await enviar(a);
     const r3 = (await consultar()).revisao;
     assert.ok(r3 > r2 && r2 > r1);

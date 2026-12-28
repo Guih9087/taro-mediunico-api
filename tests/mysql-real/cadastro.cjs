@@ -25,10 +25,13 @@ async function iniciar() {
     const origem = path.join(raiz, 'prisma/migrations');
     const nova = '20261216000000_cadastro_profissional';
     const acesso = '20261221000000_acesso_conta';
+    const adicionais = [
+        '20261228000000_oferta',
+    ];
     const seguranca = '20261223000000_seguranca';
     const historico = '20261221220000_historico_candidatura';
     fs.copyFileSync(path.join(raiz, 'prisma/schema.prisma'), path.join(pasta, 'schema.prisma'));
-    fs.cpSync(origem, dest, { recursive: true, filter: f => ![nova, acesso, historico, seguranca].includes(path.basename(f)) });
+    fs.cpSync(origem, dest, { recursive: true, filter: f => ![nova, acesso, historico, seguranca, ...adicionais].includes(path.basename(f)) });
     const args = ['--no-defaults','--basedir=' + mysql,'--datadir=' + pasta + '/data','--log-error=' + pasta + '/mysql.log'];
     executar(mysql + '/bin/mysqld', [...args,'--initialize-insecure']);
     const ligar = () => executar(mysql + '/bin/mysqld', [...args,'--daemonize','--skip-networking','--skip-log-bin','--mysqlx=OFF',
@@ -37,17 +40,17 @@ async function iniciar() {
     async function validar() {
         executar(mysql + '/bin/mysql', cli, 'CREATE DATABASE taromediunico_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');
         if (process.argv.includes('--vazio')) {
-            for (const m of [nova,acesso,historico,seguranca])
+            for (const m of [nova,acesso,historico,seguranca,...adicionais])
                 fs.cpSync(path.join(origem,m),path.join(dest,m),{recursive:true});
             migrar();
             const { PrismaClient } = require('@prisma/client');
             const vazio = new PrismaClient({datasources:{db:{url}}});
             try {
                 const contrato = await require('../../src/db/estrutura-mesa').verificarEstrutura(vazio,{banco:nome,cadastro:true});
-                assert.equal(contrato.migrations,7);
+                assert.equal(contrato.migrations,7 + adicionais.length);
                 assert.equal(await vazio.usuario.count(),0);
                 assert.equal(await vazio.eventoSeguranca.count(),0);
-                console.log('OK banco vazio, sete migrações, sem histórico artificial');
+                console.log('OK banco vazio, todas as migrações, sem histórico artificial');
             } finally { await vazio.$disconnect(); }
             return;
         }
@@ -67,6 +70,10 @@ async function iniciar() {
         migrar();
         fs.cpSync(path.join(origem,seguranca), path.join(dest,seguranca), { recursive: true });
         migrar();
+        for (const nome of adicionais) {
+            fs.cpSync(path.join(origem,nome),path.join(dest,nome),{recursive:true});
+            migrar();
+        }
         Object.assign(process.env, ambiente, { NODE_ENV: 'development', HOST: '127.0.0.1', DATABASE_MODE: 'mysql',
             ATENDIMENTO_PROTEGIDO: 'false', ATENDIMENTO_CONFIRMACAO: '', ATENDIMENTO_INICIO_POLITICA: '',
             MESA_ASTRAL_PERSISTENTE: 'false', MESA_ASTRAL_CONFIRMACAO: '', CADASTRO_SINTETICO: 'true', JWT_SECRET: randomBytes(48).toString('hex') });
@@ -195,7 +202,7 @@ async function testar(db) {
         const consultar = async (u = a) => pedir(u.token, meu);
         const antigo = '/admin/tarologos/' + a.id + '/status';
         const aprovar = revisao => ({ status: 'APROVADO', revisao });
-        const dados = { nomeCompleto: 'Pessoa Sintética', nomeProfissional: 'Lua', apresentacao: 'Apresentação', experiencia: 'Estudo', baralhos: 'Tarot de Marselha', especialidade: 'Relacionamentos', valorMinuto: 2.5, valorConsulta: 45.75 };
+        const dados = { oferta:{anos:5,idiomas:['Português'],areas:['Carreira'],metodos:['tarot-marselha/marselha-cruz']}, nomeCompleto: 'Pessoa Sintética', nomeProfissional: 'Lua', apresentacao: 'Apresentação', experiencia: 'Estudo', baralhos: 'Tarot de Marselha', especialidade: 'Relacionamentos', valorMinuto: 2.5, valorConsulta: 45.75 };
         const salvar = async (u, campos) => pedir(u.token, meu, { ...campos, revisao: (await consultar(u)).revisao }, 200, 'PUT');
         const anexar = async (u, tipo, bytes, status = 200) => pedir(u.token, meu + '/arquivos/' + tipo + '?revisao=' + (await consultar(u)).revisao, bytes, status, 'PUT');
         const enviar = async (u, status = 200) => pedir(u.token, meu + '/enviar', { revisao: (await consultar(u)).revisao }, status);
@@ -291,6 +298,12 @@ async function testar(db) {
         assert.deepEqual(disputa.sort(),[200,409]);
         const publico = await pedir(null,'/tarologos/' + a.id);
         assert.equal(publico.nome, 'Lua');
+        assert.deepEqual(publico.oferta,dados.oferta);
+        assert.equal((await pedir(null,'/tarologos/1')).oferta,undefined);
+        await pedir(a.token,'/tarologos/'+a.id,{oferta:{...dados.oferta,anos:6}},200,'PUT');
+        assert.equal((await pedir(null,'/tarologos/'+a.id)).oferta.anos,6);
+        const enviado = await db.envioProfissional.findFirst({where:{usuarioId:a.id,revisao:atual}});
+        assert.deepEqual(enviado.perfil.oferta,dados.oferta);
         assert.doesNotMatch(JSON.stringify(publico), /Sintética|selfie|documento|@|assinatura|conteudo|hash/);
         assert.deepEqual(await pedir(null, publico.foto), amostra('foto',1));
         assert.equal((await pedir(null, '/tarologos/1')).nome, 'Antiga');

@@ -5,8 +5,8 @@ Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/
 | Ciclo | Escopo | Estado |
 | --- | --- | --- |
 | 01 | Segurança e gestão de contas | VALIDADO |
-| 02 | Perfis profissionais | EM ANDAMENTO |
-| 03 | Avaliações e reputação | PENDENTE |
+| 02 | Perfis profissionais | VALIDADO |
+| 03 | Avaliações e reputação | EM ANDAMENTO |
 | 04 | Favoritos | PENDENTE |
 | 05 | Agenda e disponibilidade | PENDENTE |
 | 06 | Notificações internas | PENDENTE |

@@ -25,3 +25,7 @@ AGUARDANDO REVISÃO MANUAL — DPAPI e ACL no Windows, celular físico e atendim
 ## Ciclo 01 — Segurança e gestão de contas
 
 node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fechamento duplicado do Prisma. Sete migrações, débito único e evento de revogação conferidos antes e depois de reiniciar mysqld e abrir novo cliente.
+
+## Ciclo 02 — Perfis profissionais
+
+491 testes Linux e cadastro, histórico e Chromium aprovados. Corrigido conflito na troca sintética de baralho e método. Após timeout de navegação, fechamos abas já verificadas e validamos o filtro Libras em 375 e 1280 px.

@@ -16,3 +16,7 @@ SEGURANCA_RETENCAO_DIAS é opcional (1 a 3650). Desligada por padrão. O process
 ## Ciclo 01 — Segurança e gestão de contas
 
 O teste usa os serviços persistentes com coordenador local, socket Unix privado e portas HTTP efêmeras. Aguarda saídas da sala antes de desligar o banco. Não executa o bootstrap TCP pessoal.
+
+## Ciclo 02 — Perfis profissionais
+
+A migração 20261228000000_oferta adiciona PerfilTarologo.oferta opcional. A validação utiliza os nove métodos da biblioteca e distingue experiência zero de desconhecida. Preservamos nomes, textos, aprovações e envios legados.
