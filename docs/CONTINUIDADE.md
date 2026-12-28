@@ -1,5 +1,8 @@
 # Continuidade do Tarô Mediúnico
 
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 07](CICLO-07.md) validado. A seguir — Painel do tarólogo. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/25f981b9830c00717ee803ceb70a451c0a2b6c1f)
+
+
 **Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 06](CICLO-06.md) validado. A seguir — Painel do cliente. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/22a34d0b4c8097e956fd749bbe1dd98aac598c6e)
 
 

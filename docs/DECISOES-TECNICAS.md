@@ -36,3 +36,7 @@ A migração 20261228020000_favoritos cria Favorito com chave composta e duas re
 ## Ciclo 06 — Notificações internas
 
 20261228040000_notificacoes cria Notificacao com restrição por conta e chave de evento. Agendamentos programam o aviso 15 minutos antes. Transações confirmadas invalidam a lista por Socket.IO sem transportar conteúdo. A memória identifica a conta inclusive entre perfis e limita o histórico a 500 registros.
+
+## Ciclo 07 — Painel do cliente
+
+Consultas sem grupo mantêm o contrato antigo. O extrato usa a identidade autenticada e omite chaves internas.

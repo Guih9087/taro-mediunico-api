@@ -25,11 +25,15 @@ const agendarConsulta = criarAgendamentoController();
 async function listarMinhasConsultas(req, res, next) {
     try {
         const where = req.usuario.tipo === 'CLIENTE' ? { idCliente: req.usuario.id } : { idTarologo: req.usuario.id };
-        const lista = await prisma.consulta.findMany({ where, orderBy: { id: 'desc' },
+        const janela=req.janelaConsultas;
+        if (janela) where.status={in:janela.estados};
+        const lista = await prisma.consulta.findMany({ where,
+            ...(janela ? {skip:janela.skip,take:janela.take+1,orderBy:[{dataHora:janela.historico?'desc':'asc'},{id:'desc'}]} : {orderBy:{id:'desc'}}),
             include: { cliente: { select: { nome: true } }, tarologo: { select: { nome: true, tipo: true, ...incluirNome } } } });
-        res.json(lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: nomeProfissional(c.tarologo),
+        const dados=lista.map(c => ({ ...consultaPublica(c), nomeCliente: c.cliente.nome, nomeTarologo: nomeProfissional(c.tarologo),
             ...(obterAtendimento() ? { protecaoAtendimento: true } : {}),
-            mesaPersistente: !!require('../../services/mesa-astral/runtime').obterMesa() })));
+            mesaPersistente: !!require('../../services/mesa-astral/runtime').obterMesa() }));
+        res.json(janela ? {dados:dados.slice(0,janela.take),mais:dados.length>janela.take} : dados);
     } catch (e) { next(e); }
 }
 

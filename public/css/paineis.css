@@ -122,3 +122,10 @@
 .historico-candidatura li + li { margin-top: 1rem; border-top: 1px solid #ab91be55; padding-top: 1rem; }
 .historico-candidatura p { white-space: pre-wrap; }
 .verificacao article, .verificacao .acoes > select { min-width: 0; }
+
+.dashboard-body [id] { scroll-margin-top: 7rem; }
+.dashboard-body .atalhos, .consulta-grupos { margin: 1rem 0; flex-wrap: wrap; }
+.consulta-grupos [aria-pressed=true] { color: #251230; background: var(--gold); }
+.avisos .seg-evento, .movimento { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.avisos .seg-evento strong { text-transform: none; }
+.avisos small, .movimento small { display: block; color: var(--muted); }

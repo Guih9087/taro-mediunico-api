@@ -66,8 +66,13 @@ function agendarConsulta(req, res, next) {
 function listarMinhasConsultas(req, res) {
     const usuario = req.usuario;
     const lista = consultas.filter(c => usuario.tipo === 'CLIENTE' ? c.idCliente === usuario.id : c.idTarologo === usuario.id);
-    res.json(lista.map(c => ({ ...c, nomeCliente: clientes.find(u => u.id === c.idCliente)?.nome ?? null,
-        nomeTarologo: tarologos.find(u => u.id === c.idTarologo)?.nome ?? null })));
+    const janela=req.janelaConsultas;
+    const parte=janela ? lista.filter(c=>janela.estados.includes(c.status))
+        .sort((a,b)=>(Date.parse(a.dataHora)-Date.parse(b.dataHora))*(janela.historico?-1:1))
+        .slice(janela.skip,janela.skip+janela.take+1) : lista;
+    const dados=parte.map(c => ({ ...c, nomeCliente: clientes.find(u => u.id === c.idCliente)?.nome ?? null,
+        nomeTarologo: tarologos.find(u => u.id === c.idTarologo)?.nome ?? null }));
+    res.json(janela ? {dados:dados.slice(0,janela.take),mais:dados.length>janela.take} : dados);
 }
 
 function alterarStatusConsulta(req, res, next) {

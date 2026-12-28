@@ -17,6 +17,15 @@ for (const metodo of ['put','delete']) router[metodo]('/favoritos/:id',async (re
     await favoritos.alterar(prisma,req.usuario.id,idPositivo(req.params.id),metodo==='put');
     res.json({ok:true});
 });
+router.get('/movimentos',autenticar,permitirPerfis('CLIENTE'),async(req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    const {skip,take}=require('../services/ficha/filtros').pagina(req.query);
+    if (!prisma) return res.json({persistente:false,dados:[],mais:false});
+    const itens=await prisma.movimentoCarteira.findMany({where:{idUsuario:req.usuario.id},
+        select:{id:true,tipo:true,criadoEm:true,idConsulta:true,valorCentavos:true},
+        orderBy:{id:'desc'},skip,take:take+1});
+    res.json({persistente:true,dados:itens.slice(0,take),mais:itens.length>take});
+});
 router.get('/saldo', autenticar, permitirPerfis('CLIENTE'), cliente.verSaldo);
 router.post('/saldo/recarga', autenticar, permitirPerfis('CLIENTE'), cliente.adicionarSaldo);
 router.put('/:id', autenticar, permitirPerfis('CLIENTE'), cliente.atualizarCliente);

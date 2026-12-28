@@ -10,8 +10,8 @@ Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/
 | 04 | Favoritos | VALIDADO |
 | 05 | Agenda e disponibilidade | VALIDADO |
 | 06 | Notificações internas | VALIDADO |
-| 07 | Painel do cliente | EM ANDAMENTO |
-| 08 | Painel do tarólogo | PENDENTE |
+| 07 | Painel do cliente | VALIDADO |
+| 08 | Painel do tarólogo | EM ANDAMENTO |
 | 09 | Administração avançada | PENDENTE |
 | 10 | Patrocinadores | PENDENTE |
 | 11 | Desempenho e responsividade | PENDENTE |

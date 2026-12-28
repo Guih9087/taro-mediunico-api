@@ -1,3 +1,4 @@
+import { extrato, atalhos } from './painel-conta.mjs';
 import { notificacoes } from './notificacoes.mjs';
 import { agendaProfissional } from './agenda.mjs';
 import { favoritos } from './favoritos.mjs';
@@ -53,6 +54,7 @@ function conteudo(usuario, signal) {
     const titulo = admin ? 'Cuidando das conexões.' : `Olá, ${String(usuario.nome || 'você').split(' ')[0]}.`;
     const area = el('div', { class: 'dashboard-body' }, cabecalho(admin ? 'ADMINISTRAÇÃO' : cliente ? 'SEU ESPAÇO PESSOAL' : 'SEU ESPAÇO PROFISSIONAL', titulo,
         admin ? 'Acompanhe a plataforma e acolha novos profissionais.' : 'Cada encontro faz parte da sua jornada.'));
+    if (cliente) area.append(atalhos([['Consultas','consultas'],['Carteira','carteira'],['Favoritos','favoritos'],['Avaliações','avaliacoes'],['Avisos','notificacoes']]));
     area.append(el('p', {}, link('Minha conta · Contatos e senha', '#/conta', 'text-link')));
     if (usuario.cliente) area.append(alternar(usuario, signal));
     area.append(notificacoes(signal));
@@ -70,9 +72,10 @@ function conteudo(usuario, signal) {
         let pendencia;
         try { pendencia = operacoesAgendamento.ler(usuario.id); }
         catch (e) { area.append(aviso(e.message, 'erro')); }
-        area.append(...[saldo, pendencia?.estado === 'PENDENTE' ? el('div', { class: 'booking-resume' },
+        const carteira=el('section',{id:'carteira'},saldo,extrato(signal));
+        area.append(...[ pendencia?.estado === 'PENDENTE' ? el('div', { class: 'booking-resume' },
             aviso('Você tem um agendamento aguardando confirmação.'), link('Retomar a mesma solicitação', '#/agendar/' + pendencia.payload.idTarologo)) : null,
-            el('section', { class: 'panel-section' }, el('div', { class: 'heading-row' }, el('h2', {}, 'Minhas consultas'), link('Explorar profissionais →', '#/catalogo', 'text-link')), consultas(signal))].filter(Boolean));
+            el('section', { class: 'panel-section',id:'consultas' }, el('div', { class: 'heading-row' }, el('h2', {}, 'Minhas consultas'), link('Explorar profissionais →', '#/catalogo', 'text-link')), consultas(signal)),carteira].filter(Boolean));
     } else if (admin) {
         area.append(indicadores(signal), fila(signal), el('div', { class: 'admin-communities' },
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Profissionais da comunidade'), gestao(signal)),
@@ -83,7 +86,9 @@ function conteudo(usuario, signal) {
             el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)));
     }
     if (cliente) area.append(favoritos(signal));
-    area.append(reputacao(tipo, signal));
+    const avaliacoes=reputacao(tipo,signal);
+    avaliacoes.id='avaliacoes';
+    area.append(avaliacoes);
     return el('section', { class: 'dashboard shell section' + (admin ? ' dashboard-admin' : '') }, el('aside', { class: 'sidebar', 'aria-label': 'Seu espaço' },
         el('span', { class: 'sidebar-symbol', 'aria-hidden': 'true' }, '✧'), el('p', { class: 'eyebrow' }, admin ? 'ADMINISTRADOR' : cliente ? 'CLIENTE' : 'TARÓLOGO'),
         el('p', { class: 'sidebar-name' }, usuario.nome), el('p', { class: 'sidebar-email' }, usuario.email),

@@ -303,6 +303,12 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         if (process.env.CAPTURAS_CICLOS) await titular.locator('#favoritos').screenshot({
             path:path.join(process.env.CAPTURAS_CICLOS,'04-favoritos.png')});
         await titular.locator('#favoritos button').click();
+        await titular.locator('#carteira summary').click();
+        await titular.locator('#carteira .movimento').first().waitFor();
+        await titular.locator('.consulta-grupos').getByText('Histórico',{exact:true}).click();
+        await titular.locator('#consultas .appointment').first().waitFor();
+        if (process.env.CAPTURAS_CICLOS) await titular.locator('.dashboard-body').screenshot({
+            path:path.join(process.env.CAPTURAS_CICLOS,'07-cliente.png')});
         const centralAvisos=titular.locator('#notificacoes');
         await centralAvisos.locator('summary').click();
         await centralAvisos.getByText('Sessões encerradas',{exact:true}).first().waitFor();

@@ -13,14 +13,22 @@ export function acoesConsulta(c, tipo, agora = Date.now()) {
 export function consultas(signal) {
     const tipo = sessao.ler()?.usuario.tipo;
     const alvo = el('div', { class: 'consultas-list' }), mensagem = el('div', { 'aria-live': 'polite' });
-    let controle, ocupado = false;
+    let controle, ocupado = false, grupo='ativas', pagina=1;
+    const mudar = (g,n=1)=>{grupo=g;pagina=n;atualizar();};
+    const botao = (texto,onClick)=>el('button',{type:'button',class:'button button-small button-outline',onClick},texto);
+    const ativas=botao('Próximas e em curso',()=>mudar('ativas'));
+    const anteriores=botao('Histórico',()=>mudar('historico'));
     const atualizar = () => {
         if (signal.aborted) return;
         controle?.abort(); controle = new AbortController(); const atual = controle.signal;
-        return carregar(alvo, atual, () => requisitar('/consultas/minhas', { auth: true, signal: atual }), dados => {
+        ativas.setAttribute('aria-pressed',String(grupo==='ativas'));
+        anteriores.setAttribute('aria-pressed',String(grupo==='historico'));
+        const url='/consultas/minhas?grupo='+grupo+'&pagina='+pagina;
+        return carregar(alvo, atual, () => requisitar(url, { auth: true, signal: atual }), ({dados,mais}) => {
         if (!Array.isArray(dados)) throw new Error('Não foi possível interpretar suas consultas.');
-        if (!dados.length) return vazio('Sua jornada começa aqui', 'Você ainda não tem consultas. Seus próximos encontros aparecerão neste espaço.');
-        return el('div', {}, dados.map(c => {
+        if (!dados.length && pagina===1) return vazio(grupo==='ativas'?'Sem consultas ativas':'Sem histórico',
+            grupo==='ativas'?'Os próximos encontros aparecerão aqui.':'As consultas finalizadas e canceladas aparecerão aqui.');
+        return el('div', {}, dados.map((c,indice) => {
             const acoes = el('div', { class: 'actions appointment-actions' });
             acoes.append(link(['AGENDADO', 'EM_ANDAMENTO'].includes(c.status) ? 'Abrir sala' : 'Ver atendimento', '#/atendimento/' + c.id, 'button button-small'));
             for (const acao of acoesConsulta(c, tipo)) {
@@ -53,10 +61,11 @@ export function consultas(signal) {
                     } }, acao.texto));
             }
             return el('article', { class: 'appointment', 'data-consulta-id': c.id },
-                el('div', {}, el('span', { class: 'appointment-number' }, 'CONSULTA #' + c.id),
+                el('div', {}, el('span', { class: 'appointment-number' }, (grupo==='ativas' && !indice && pagina===1 ? (c.status==='EM_ANDAMENTO'?'AGORA':'PRÓXIMA CONSULTA'):'CONSULTA')+' #' + c.id),
                     el('h3', {}, tipo === 'CLIENTE' ? c.nomeTarologo || 'Profissional #' + c.idTarologo : c.nomeCliente || 'Cliente #' + c.idCliente),
                     el('p', {}, data(c.dataHora)), el('p', { class: 'muted' }, `${c.duracaoMinutos} minutos · ${dinheiro(c.valorTotal)}`)), selo(c.status), acoes);
-        }));
+        }),el('div',{class:'actions'},pagina>1?botao('Anterior',()=>mudar(grupo,pagina-1)):null,
+            mais?botao('Próxima página',()=>mudar(grupo,pagina+1)):null));
         });
     };
     const refresh = el('button', { type: 'button', class: 'button button-outline button-small', onClick: () => {
@@ -64,5 +73,5 @@ export function consultas(signal) {
     } }, 'Atualizar consultas e saldo');
     signal.addEventListener('abort', () => controle?.abort(), { once: true });
     globalThis.addEventListener('consultas-alteradas', atualizar, { signal });
-    atualizar(); return el('div', {}, refresh, mensagem, alvo);
+    atualizar(); return el('div', {}, el('div',{class:'actions consulta-grupos'},ativas,anteriores,refresh), mensagem, alvo);
 }

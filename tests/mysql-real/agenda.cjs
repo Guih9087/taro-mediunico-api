@@ -28,6 +28,14 @@ module.exports=async ({db,tc,pedir,senha,base},{dupla})=>{
     const criado = r.find(x=>x.status==='fulfilled').value.resposta.consulta.id;
     assert.equal(await db.movimentoCarteira.count({where:{idConsulta:criado,tipo:'DEBITO_CONSULTA'}}),1);
     assert.equal((await horarios())[0].ocupado,true);
+    const movimentos = await pedir(tc,'/clientes/movimentos?limite=1');
+    assert.equal(movimentos.dados[0].idConsulta,criado);
+    assert.equal(movimentos.dados[0].valorCentavos,-5000);
+    assert.ok(!('chaveIdempotencia' in movimentos.dados[0]));
+    await pedir(tp,'/clientes/movimentos',undefined,403);
+    assert.ok((await pedir(tc,'/consultas/minhas?grupo=ativas')).dados.some(c=>c.id===criado));
+    assert.ok((await pedir(tc,'/consultas/minhas?grupo=historico')).dados.every(c=>c.status==='FINALIZADO'));
+    await pedir(tc,'/clientes/movimentos?idUsuario=1',undefined,400);
     await salvar({...a,excecoes:[]});
     assert.equal(await db.consulta.count({where:{idCliente:2,idTarologo:dupla.id,status:'AGENDADO',dataHora:new Date(data+'T10:00:00Z')}}),1);
     assert.equal(await socket.esperar('notificacoes_alteradas'),undefined);

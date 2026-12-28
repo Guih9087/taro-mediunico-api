@@ -13,7 +13,16 @@ router.use((req, res, next) => {
     next();
 });
 router.post('/', permitirPerfis('CLIENTE'), consultas.agendarConsulta);
-router.get('/minhas', consultas.listarMinhasConsultas);
+router.get('/minhas', (req,res,next)=>{
+    res.set('Cache-Control','private, no-store');
+    if (req.query.grupo!==undefined) {
+        const {pagina,opcao}=require('../services/ficha/filtros');
+        const {skip,take}=pagina(req.query,['grupo']);
+        const historico=opcao(req.query.grupo,['ativas','historico'])==='historico';
+        req.janelaConsultas={skip,take,historico,estados:historico?['FINALIZADO','CANCELADO']:['AGENDADO','EM_ANDAMENTO']};
+    }
+    next();
+},consultas.listarMinhasConsultas);
 // Histórico não entra na sala, não registra presença e não inicia tempo faturável.
 for (const [rota, historico] of [['/:id/mesa', false], ['/:id/mesa/historico', true]]) router.get(rota, async (req, res, next) => {
     try {

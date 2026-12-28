@@ -45,3 +45,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 06 — Notificações internas
 
 496 Linux, Prisma, check, cadastro, Central com Chromium e Mesa em MySQL aprovados. A leitura alheia foi recusada e o teste conferiu emissão por Socket.IO e persistência de três tipos após reinício de mysqld.
+
+## Ciclo 07 — Painel do cliente
+
+Linux 496 aprovados. test:central validou a separação das consultas, o extrato privado e a interação móvel em Chromium.
