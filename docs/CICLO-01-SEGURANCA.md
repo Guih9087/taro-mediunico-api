@@ -10,3 +10,5 @@ VALIDADO — estrutura de 25 modelos e 7 migrações. Base c267531 confirmada no
 IMPLEMENTADO 1.1–1.3 — emissão, histórico, auditoria de ficha e decisões, HTTP e sockets. Última base verificada d5be036. Próxima etapa — consultas paginadas e comandos de revogação.
 VALIDADO 1.4–1.5 — rotas de segurança e painel com filtros, retenção opcional e indicadores. Base f31c6e8 confirmada. Próximo passo — interfaces.
 VALIDADO 1.6 e 1.7 — componente compartilhado seguranca.mjs em conta.mjs e ficha-cadastro.mjs, CSS da Central, logout e último login. Base e4a0f61 publicada. Próximo passo — compatibilidade dos executores sintéticos e revisão final.
+
+VALIDADO — revisão da autenticação, sessão nas fixtures Prisma e limpeza transacional de contas sintéticas. Base 2e5b5b6 confirmada no remoto. Próximo passo — consolidar evidências e instruções de revisão.

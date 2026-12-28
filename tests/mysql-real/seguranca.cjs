@@ -22,6 +22,9 @@ module.exports = async ({db,tc,adm,pedir,login,base}) => {
     execFileSync(process.execPath,[__filename],{timeout:15000,stdio:'inherit'});
     const rota = '/admin/usuarios/2/sessoes';
     await pedir(tc,rota,undefined,403);
+    const falhar = email => pedir(null, '/auth/login', {email, senha: require('node:crypto').randomUUID()}, 401);
+    assert.deepEqual(await falhar('ausente@example.test'), await falhar('c@example.test'));
+    assert.equal((await pedir(adm,rota)).falhas,1);
     const outro = await login('c@example.test');
     const alvo = decode(outro).sid;
     const minhas = await pedir(tc,'/auth/seguranca');

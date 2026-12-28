@@ -34,7 +34,7 @@ async function executar(e){
     const gravar=()=>fs.writeFileSync(e.relatorio,JSON.stringify(r,null,2));gravar();
     let lock,http,io,coord,baseline,id,c,t,sc,st,mesa,heartbeat;
     async function caso(nome,fn){r.cenario=nome;gravar();const detalhes=await fn();r.casos.push({nome,resultado:'APROVADO',...(detalhes?{detalhes}:{})});gravar();}
-    function token(u){return require('jsonwebtoken').sign({id:u.id,email:u.email,tipo:u.tipo},process.env.JWT_SECRET,{expiresIn:'1h'});}
+    function token(u){return require('jsonwebtoken').sign({sid:u.sid,id:u.id,email:u.email,tipo:u.tipo},process.env.JWT_SECRET,{expiresIn:'1h'});}
     async function api(rota,usuario,body,chave,method=body?'POST':'GET'){
         const res=await fetch(http.base+rota,{method,headers:{Authorization:'Bearer '+token(usuario),...(body?{'Content-Type':'application/json'}:{}),...(chave?{'Idempotency-Key':chave}:{})},...(body?{body:JSON.stringify(body)}:{})});
         return{status:res.status,body:await res.json()};
@@ -88,6 +88,7 @@ async function executar(e){
         async function usuario(tipo,sufixo){const email=prefixo+'-'+sufixo+'@example.test';const criado=await db.usuario.create({data:{nome:prefixo,email,senha:'SEM_LOGIN_SINTETICO',tipo,
             ...(tipo==='CLIENTE'?{saldoCentavos:100000}:{perfilTarologo:{create:{bio:'Sintetico Mesa 333A',status:'APROVADO',disponivel:true,valorMinutoCentavos:300}}})}});emails.push(email);return criado;}
         c=await usuario('CLIENTE','cliente');t=await usuario('TAROLOGO','tarologo');
+        await require('../fixtures/sessao-prisma.cjs')(db, c, t);
         await db.movimentoCarteira.create({data:{idUsuario:c.id,tipo:'CREDITO_DEMO',valorCentavos:100000,chaveIdempotencia:prefixo+':credito'}});
         await caso('Agendamento HTTP com commit durável, replay e leitura em outro PrismaClient',async()=>{
             const body={idTarologo:t.id,dataHora:new Date(Date.now()+2000).toISOString(),duracaoMinutos:10},chave=prefixo+':agendar';

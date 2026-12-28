@@ -121,6 +121,16 @@ module.exports = async function central(ctx) {
         await ler('documentos/8/comprovante',id,motivo,404);
         const expirado = (await ler('documentos')).dados[0];
         assert.ok(expirado.assinadoEm && !expirado.comprovante);
+        assert.ok(await db.eventoSeguranca.count({ where: {
+            usuarioId: id, administradorId: admin.id, tipo: { startsWith: 'FICHA_' }, motivo: motivo.justificativa
+        } }));
+        const recente = await login('c@example.test');
+        const revogadas = await pedir(adm, '/admin/usuarios/2/sessoes/revogar',
+            { alvo: 'todas', confirmar: true, justificativa: 'SUPORTE_A_CONTA' });
+        assert.ok(revogadas.quantidade >= 1);
+        await pedir(recente, '/auth/sessao', undefined, 401);
+        assert.equal(await db.sessaoConta.count({where:{usuarioId:2, encerradaEm:null, expiraEm:{gt:new Date()}}}),0);
+        console.log('OK auditoria de consulta protegida e revogação administrativa em grupo');
         console.log('OK retenção · comprovante e identidade têm prazos distintos');
     } finally { console.info = info; }
 };

@@ -1,6 +1,8 @@
 'use strict';
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+// Mesmo custo de comparação quando a conta não existe.
+const hashAusente = bcrypt.hashSync(require('node:crypto').randomUUID(), 10);
 const { jwtSecret } = require('../config');
 const { emailValido, erroHttp } = require('../utils/validacao');
 
@@ -47,9 +49,11 @@ function criarLogin(buscar) {
             const tipo = perfil ?? u?.tipo;
             const db = require('../db/client').prisma;
             const seguranca = require('./seguranca-conta');
-            if (!u?.ativo || !bcrypt.compareSync(senha, u.senha) || !permitido(u, tipo)) {
+            const confere = await bcrypt.compare(senha, u?.senha || hashAusente);
+            if (!u?.ativo || !confere || !permitido(u, tipo)) {
                 if (u) await seguranca.evento(db, u.id, 'LOGIN_FALHOU', { perfil: u.tipo,
-                    categoria: 'ACESSO', gravidade: 'ATENCAO', resultado: 'NEGADO' });
+                    categoria: 'ACESSO', gravidade: 'ATENCAO', resultado: 'NEGADO' })
+                    .catch(() => console.warn('Falha ao registrar tentativa de login.'));
                 throw erroHttp(401, 'Não foi possível entrar. Confira o e-mail e a senha atual da conta.');
             }
             const { sid, exp } = await seguranca.abrir(db, u, req.headers?.['user-agent']);

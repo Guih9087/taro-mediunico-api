@@ -25,3 +25,17 @@ for(const parcial of [false,true])test('Limpeza simulada reverte todas as exclus
     const f=criarLimpezaFake(),antes=f.ler();f.controle[parcial?'countDivergente':'falharEm']='movimentoCarteira';
     await assert.rejects(limparProprios(f.db,f.emails,f.prefixo));assert.deepEqual(f.ler(),antes);
 });
+
+test('Limpeza sintética preserva sessões externas e recusa auditoria administrativa', async () => {
+    const f = criarLimpezaFake();
+    f.alterar(e => {
+        e.sessaoConta = [{id:'a', usuarioId:1}, {id:'b', usuarioId:99}];
+        e.eventoSeguranca = [{id:1, usuarioId:2, administradorId:99}];
+    });
+    await assert.rejects(limparProprios(f.db,f.emails,f.prefixo), /SEGURANCA_EXTERNA_RECUSADA/);
+    assert.deepEqual(f.controle.deletes, []);
+    f.alterar(e => { e.eventoSeguranca[0].administradorId = null; });
+    assert.equal(await limparProprios(f.db,f.emails,f.prefixo), 2);
+    assert.deepEqual(f.ler().sessaoConta, [{id:'b', usuarioId:99}]);
+    assert.deepEqual(f.ler().eventoSeguranca, []);
+});

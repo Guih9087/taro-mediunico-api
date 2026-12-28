@@ -63,6 +63,11 @@ async function limparProprios(db, emails, prefixo, { mesa = false } = {}) {
             const r = await tx[modelo].deleteMany({ where: { [chave]: { in: rows.map(r => r[chave]) }, ...escopo } });
             if (r.count !== rows.length) throw new Error('LIMPEZA_PARCIAL_RECUSADA');
         }
+        const contas = { usuarioId: { in: ids } };
+        const sessoes = tx.sessaoConta ? await tx.sessaoConta.findMany({ where: contas }) : [];
+        const historico = tx.eventoSeguranca ? await tx.eventoSeguranca.findMany({ where: contas }) : [];
+        if (historico.some(e => e.administradorId !== null) ||
+            [...sessoes, ...historico].some(e => !ids.includes(e.usuarioId))) throw Error('SEGURANCA_EXTERNA_RECUSADA');
         const consultasEscopo = { idConsulta: { in: cids } };
         if (mesa) {
             const tiragens = await tx.tiragemAstral.findMany({ where: consultasEscopo });
@@ -88,6 +93,8 @@ async function limparProprios(db, emails, prefixo, { mesa = false } = {}) {
         await remover('movimentoCarteira', movimentos, { idUsuario: { in: ids } });
         await remover('consulta', consultas, { idCliente: { in: ids }, idTarologo: { in: ids } });
         const perfis = await tx.perfilTarologo.findMany({ where: { usuarioId: { in: ids } } });
+        await remover('sessaoConta', sessoes, contas);
+        await remover('eventoSeguranca', historico, { ...contas, administradorId: null });
         await remover('perfilTarologo', perfis, {}, 'usuarioId');
         await remover('usuario', usuarios, { email: { in: emails } });
         return usuarios.length;

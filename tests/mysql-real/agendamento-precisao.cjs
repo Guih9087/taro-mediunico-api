@@ -12,7 +12,7 @@ async function executar() {
     process.env.NODE_ENV = 'test'; process.env.DATABASE_MODE = 'memory';
     process.env.JWT_SECRET = randomUUID() + randomUUID();
     const { PrismaClient, Prisma } = require('@prisma/client');
-    require('../../src/services/mesa-astral/preflight-candidato').verificarClientCandidato(Prisma);
+    require('../../src/services/mesa-astral/preflight-candidato').verificarClientCandidato(Prisma, true);
     const db = new PrismaClient({ datasources: { db: { url: cfg.DATABASE_URL } },
         log: [{ emit: 'event', level: 'query' }] });
     let captura = null, ultimaInsercao;
@@ -39,7 +39,7 @@ async function executar() {
         if (k === '$transaction') return async fn => fn(txAtual); // Commit é reservado à transação externa, que sempre reverte.
         const v = txAtual[k]; return typeof v === 'function' ? v.bind(txAtual) : v;
     } });
-    function token(u) { return require('jsonwebtoken').sign({ id: u.id, email: u.email, tipo: u.tipo }, process.env.JWT_SECRET, { expiresIn: '1h' }); }
+    function token(u) { return require('jsonwebtoken').sign({ sid: u.sid, id: u.id, email: u.email, tipo: u.tipo }, process.env.JWT_SECRET, { expiresIn: '1h' }); }
     async function solicitar(body, chave = randomUUID(), usuario = atores.cliente) {
         const r = await fetch(http.base + '/consultas', { method: 'POST', signal: AbortSignal.timeout(5000),
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token(usuario), 'Idempotency-Key': chave }, body: JSON.stringify(body) });
@@ -57,6 +57,7 @@ async function executar() {
                 const criar = (tipo, sufixo) => tx.usuario.create({ data: { nome: prefixo, email: prefixo + '-' + sufixo + '@example.test', senha: 'SEM_LOGIN_SINTETICO', tipo,
                     ...(tipo === 'CLIENTE' ? { saldoCentavos: 1000000 } : { perfilTarologo: { create: { bio: 'Teste sintético de precisão HTTP', status: 'APROVADO', disponivel: true, valorMinutoCentavos: 300 } } }) } });
                 atores = { cliente: await criar('CLIENTE','cliente'), tarologo: await criar('TAROLOGO','tarologo') };
+                await require('../fixtures/sessao-prisma.cjs')(tx, atores.cliente, atores.tarologo);
                 await tx.movimentoCarteira.create({ data: { idUsuario: atores.cliente.id, tipo: 'CREDITO_DEMO', valorCentavos: 1000000, chaveIdempotencia: prefixo + ':credito' } });
                 relogio = agoraOriginal(); Date.now = () => relogio === null ? agoraOriginal() : relogio;
                 const mesa = require('../../src/services/mesa-astral/servico-persistente').criarServicoPersistente({ prisma: adaptador,
