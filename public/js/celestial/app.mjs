@@ -1,3 +1,4 @@
+import { requisitar } from './api.mjs';
 import { sessao, acesso, destinoPerfil } from './session.mjs';
 import { el, link, aviso, vazio } from './ui.mjs';
 import { inicio } from './catalogo.mjs';
@@ -16,6 +17,7 @@ function navegacao(rota) {
     const atual = sessao.ler();
     const itens = [link('Início', '#/inicio', 'nav-link'), link('Oráculos', '#/catalogo', 'nav-link'), link('Como funciona', '#/como-funciona', 'nav-link')];
     if (atual) itens.push(link('Meu espaço', '#' + destinoPerfil(atual.usuario.tipo), 'button button-small'), el('button', { type: 'button', class: 'nav-link logout', onClick: () => {
+        requisitar('/auth/seguranca/sair', { auth: true, method: 'POST', body: {} }).catch(() => {});
         sessao.limpar(); conectado = false; global.replaceChildren(aviso('Você saiu da sua conta.')); location.hash = '#/entrar'; renderizar();
     } }, 'Sair'));
     else itens.push(link('Entrar', '#/entrar', 'nav-link'), link('Crie sua conta', '#/cadastro/cliente', 'button button-small button-outline'));

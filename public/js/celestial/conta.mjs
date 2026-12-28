@@ -1,3 +1,4 @@
+import { painelSeguranca } from './seguranca.mjs';
 import { requisitar } from './api.mjs';
 import { sessao, destinoPerfil } from './session.mjs';
 import { el, campo, aviso, link, envio, carregar } from './ui.mjs';
@@ -128,7 +129,7 @@ export function conta(signal) {
         finally { alterar.reset(); }
     });
     area.append(link('← Voltar ao painel', '#' + destinoPerfil(atual.tipo), 'text-link'), el('h1', {}, 'Minha conta'),
-        dados, el('div', { class: 'form-card' }, el('h2', {}, 'Alterar senha'), alterar));
+        dados, painelSeguranca(signal), el('div', { class: 'form-card' }, el('h2', {}, 'Alterar senha'), alterar));
     atualizar();
     return area;
 }

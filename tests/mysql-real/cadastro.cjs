@@ -35,6 +35,21 @@ async function iniciar() {
         '--secure-file-priv=NULL','--pid-file=' + pasta + '/pid','--socket=' + socket]);
     try {
         executar(mysql + '/bin/mysql', cli, 'CREATE DATABASE taromediunico_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');
+        if (process.argv.includes('--vazio')) {
+            for (const m of [nova,acesso,historico,seguranca])
+                fs.cpSync(path.join(origem,m),path.join(dest,m),{recursive:true});
+            migrar();
+            const { PrismaClient } = require('@prisma/client');
+            const vazio = new PrismaClient({datasources:{db:{url}}});
+            try {
+                const contrato = await require('../../src/db/estrutura-mesa').verificarEstrutura(vazio,{banco:nome,cadastro:true});
+                assert.equal(contrato.migrations,7);
+                assert.equal(await vazio.usuario.count(),0);
+                assert.equal(await vazio.eventoSeguranca.count(),0);
+                console.log('OK banco vazio, sete migrações, sem histórico artificial');
+            } finally { await vazio.$disconnect(); }
+            return;
+        }
         migrar();
         executar(mysql + '/bin/mysql', [...cli, '--default-character-set=utf8mb4', nome], `
             INSERT INTO Usuario (nome,email,senha,tipo,atualizadoEm) VALUES

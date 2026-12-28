@@ -38,7 +38,7 @@ async function dados({ tx, id, query }) {
     const u = await tx.usuario.findUnique({ where: { id }, select: { ...selecaoContato, atualizadoEm: true } });
     const telefone = u.acessoConta?.celular || u.acessoConta?.celularInformado;
     return { email: mascararEmail(u.email), telefone: telefone ? '••••• ' + telefone.slice(-2) : null,
-        atualizadoEm: u.atualizadoEm, ...verificacao(u.acessoConta) };
+        ultimoLogin: (await tx.eventoSeguranca.findFirst({ where: { usuarioId: id, tipo: 'LOGIN' }, orderBy: { id: 'desc' } }))?.criadoEm ?? null, atualizadoEm: u.atualizadoEm, ...verificacao(u.acessoConta) };
 }
 async function contatos({ tx, id, query }) {
     apenasCampos(query, []);

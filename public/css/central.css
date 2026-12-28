@@ -123,3 +123,17 @@ html:has(.ficha[open]) { overflow: hidden; }
     .ficha-identidade { display: block; }
     .ficha-identidade h2 { -webkit-line-clamp: 1; }
 }
+
+.seg-conta { min-width: 0; padding: clamp(.85rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(130deg,#291e40,#191329); overflow-wrap: anywhere; }
+.seg-conta h3, .seg-conta h4 { color: var(--gold); margin: .55rem 0; }
+.seg-conta h4 { font: 1.26rem Georgia,serif; }
+.seg-pilha, .seg-comando { display: grid; gap: .7rem; min-width: 0; }
+.seg-filtros, .seg-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem),1fr)); gap: .8rem; margin-block: .8rem; }
+.seg-conta small, .seg-resumo span { display: block; font-size: .85rem; color: var(--muted); }
+.seg-conta select { width: 100%; min-height: 44px; background: #191329; border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: .45rem; font: inherit; }
+.seg-conta label { min-width: 0; color: var(--gold); font-size: .9rem; }
+.seg-sessao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: .9rem; border-radius: 10px; background: #130d21aa; }
+.seg-conta button { max-width: 100%; white-space: normal; justify-self: start; min-height: 44px; }
+.seg-atual { display: block; color: var(--gold); font-size: .85rem; }
+.seg-evento { border-inline-start: 2px solid var(--gold); padding-inline: .9rem; }
+.seg-evento strong { text-transform: capitalize; }

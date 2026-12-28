@@ -1,3 +1,4 @@
+import { painelSeguranca } from './seguranca.mjs';
 import { el, carregar, aviso, vazio } from './ui.mjs';
 import { momento, valor, botao, bloco, grade, nota, papeis, estados, protegido, paginar, detalhe, opcoes } from './ficha-componentes.mjs';
 
@@ -17,7 +18,7 @@ export function dados(ctx) {
         bloco('Identificação', grade([['Nome de exibição', r.nomeExibicao], ['Nome profissional', r.nomeProfissional],
             ['Nome civil', civil ? 'Protegido · último envio' : 'Sem dado disponível'], ['Perfis vinculados', papeis(r)],
             ['Situação da conta', conta(r)], ['Cadastro', momento(r.criadoEm)], ['Atualização da conta', momento(d.atualizadoEm)],
-            ['Último acesso', 'Sem registro']]),
+            ['Último acesso', momento(d.ultimoLogin)]]),
             civil ? protegido(ctx, 'Consultar nome civil', 'nome-civil', p =>
                 grade([['Nome civil', p.nomeCompleto], ['Revisão', p.revisao]])) : null),
         bloco('Contatos', grade([['E-mail', d.email], ['Verificação do e-mail', verificacao(d.emailVerificadoEm)],
@@ -28,8 +29,7 @@ export function dados(ctx) {
 export function seguranca(ctx) {
     return ler(ctx, 'seguranca', s => bloco('Segurança e acessos', grade([['Conta', conta(s)],
         ['Perfil profissional', estados[s.statusProfissional]], ['E-mail', verificacao(s.emailVerificadoEm)],
-        ['Celular', verificacao(s.celularVerificadoEm)], ['Último acesso', 'Sem registro'], ['Última troca de senha', 'Sem registro']]),
-        nota('O sistema não mantém histórico consultável de logins, recuperações de conta ou bloqueios.')));
+        ['Celular', verificacao(s.celularVerificadoEm)]]), painelSeguranca(ctx.signal,ctx.api)));
 }
 function lerPerfil(p) {
     return el('div', { class: 'ficha-pilha' }, grade([['Nome profissional', p.nomeProfissional],

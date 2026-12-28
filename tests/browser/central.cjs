@@ -82,6 +82,19 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         assert.deepEqual(pedidos, ['/admin/usuarios/2/resumo','/admin/usuarios/2/dados']);
         assert.match(await ficha.innerText(), /Clara Horizonte/);
         await foto('02-cliente');
+        await aba('seguranca','Segurança e acessos');
+        await painel.getByText('Histórico de segurança',{exact:true}).waitFor();
+        for (const w of [1920,1280,768,375]) {
+            await largura(w,w===375?812:1000);
+            await semExcesso();
+            await foto('seguranca-admin-'+w);
+        }
+        await largura(1920,1080);
+        await painel.locator('select[name=categoria]').selectOption('ADMIN');
+        await painel.locator('.seg-evento').first().waitFor();
+        await painel.getByText('Encerrar todas as sessões',{exact:true}).click();
+        await painel.getByText('Cancelar',{exact:true}).click();
+        await aba('dados','Identificação');
         await painel.getByText('Ver contatos').click();
         await detalhe.locator('select').selectOption('SUPORTE_A_CONTA');
         await detalhe.getByText('Confirmar acesso').click();
@@ -261,6 +274,27 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await form.waitFor({ state: 'detached' });
         assert.equal(await db.orientacaoProfissional.count({ where: { evento: { usuarioId: candidataNova.id } } }),1);
         assert.equal(await db.orientacaoProfissional.count({ where: { evento: { usuarioId: dupla.id } } }),1);
+        const titular = await browser.newPage({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+        titular.setDefaultTimeout(12000);
+        await titular.goto(base+'/index.html#/entrar');
+        await titular.fill('#login-email','c@example.test');
+        await titular.fill('#login-senha',senha);
+        await titular.click('#login button[type=submit]');
+        await titular.waitForURL('**/index.html#/cliente');
+        await titular.goto(base+'/index.html#/conta');
+        const seguranca = titular.locator('.seg-conta');
+        await seguranca.locator('.seg-atual').waitFor();
+        assert.equal(await seguranca.locator('.seg-atual').count(),1);
+        for (const width of [375,768,1280,1920]) {
+            await titular.setViewportSize({width,height:900});
+            assert.ok(await seguranca.evaluate(n=>n.scrollWidth<=n.clientWidth+1 && n.getBoundingClientRect().right<=innerWidth+1));
+            await foto('seguranca-conta-'+width,seguranca);
+        }
+        await seguranca.getByText('Encerrar outras sessões',{exact:true}).click();
+        await seguranca.getByText('Confirmar encerramento').click();
+        await seguranca.getByText('Sessões ativas (1)',{exact:true}).waitFor();
+        await titular.close();
+        console.log('OK Segurança da conta e ficha nas quatro larguras, filtros, confirmação e revogação');
         assert.deepEqual(erros,[]);
         console.log('OK 01–05 · adicionar, cancelar, remover meio, primeiro, último, vazio, foco e payload');
     } catch (e) {
