@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
 
-module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
+module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => {
     const browser = await chromium.launch({ headless: true, chromiumSandbox: true,
         executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome' });
     const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
@@ -283,6 +283,29 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await semExcesso();
         if (process.env.CAPTURAS_CICLOS) await painelRel.screenshot({path:require('node:path').join(process.env.CAPTURAS_CICLOS,'09-admin.png')});
         await painelRel.locator('summary').click();
+        const anuncios=l('#patrocinadores');
+        await anuncios.locator('summary').click();
+        await anuncios.getByText('Nova campanha').click();
+        await p.fill('#campanha-nome','Demonstração fictícia');
+        await p.fill('#campanha-destino','https://exemplo.test/');
+        await p.fill('#campanha-fim','2099-01-01T00:00');
+        await p.check('#campanha-catalogo');
+        await p.check('#campanha-ativo');
+        await p.setInputFiles('#campanha-logo',{name:'exemplo.png',mimeType:'image/png',buffer:logo});
+        await l('#campanha .patrocinio').waitFor();
+        await semExcesso();
+        await l('#campanha button[type=submit]').click();
+        const editarCampanha=anuncios.getByText('Editar Demonstração fictícia');
+        await editarCampanha.waitFor();
+        await editarCampanha.click();
+        await p.uncheck('#campanha-ativo');
+        await l('#campanha button[type=submit]').click();
+        await anuncios.getByText('Campanha salva.').waitFor();
+        assert.equal(await db.patrocinador.count({where:{ativo:false}}),1);
+        await editarCampanha.click();
+        await p.check('#campanha-ativo');
+        await l('#campanha button[type=submit]').click();
+        await anuncios.getByText('Campanha salva.').waitFor();
         const titular = await browser.newPage({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
         titular.setDefaultTimeout(12000);
         await titular.goto(base+'/index.html#/entrar');
@@ -304,6 +327,10 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await seguranca.getByText('Sessões ativas (1)',{exact:true}).waitFor();
         await titular.setViewportSize({width:375,height:812});
         await titular.goto(base+'/index.html#/catalogo');
+        const pub=titular.locator('.publicidade');
+        await pub.getByText('Demonstração fictícia').waitFor();
+        assert.match(await pub.locator('a').getAttribute('rel'),/noreferrer/);
+        if (process.env.CAPTURAS_CICLOS) await pub.screenshot({path:require('node:path').join(process.env.CAPTURAS_CICLOS,'10-publicidade.png')});
         const perfil = titular.locator('.reader-card').filter({hasText:'Aurora das Cartas'});
         await perfil.getByText('♡ Favoritar',{exact:true}).click();
         await perfil.getByText('♥ Remover dos favoritos',{exact:true}).waitFor();
@@ -311,6 +338,7 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await titular.locator('#favoritos').getByText('Aurora das Cartas').waitFor();
         if (process.env.CAPTURAS_CICLOS) await titular.locator('#favoritos').screenshot({
             path:path.join(process.env.CAPTURAS_CICLOS,'04-favoritos.png')});
+        assert.equal(await pub.count(),0);
         await titular.locator('#favoritos button').click();
         await titular.locator('#carteira summary').click();
         await titular.locator('#carteira .movimento').first().waitFor();

@@ -20,7 +20,7 @@ function manifesto() {
     execFileSync('git', ['ls-files', '--error-unmatch', '--', ...arquivos], { cwd: raiz, stdio: 'pipe', windowsHide: true });
     if (execFileSync('git', ['diff', 'HEAD', '--', ...arquivos.slice(1)], { cwd: raiz, encoding: 'utf8', windowsHide: true }).trim()) throw new Error('ARTEFATOS_ALTERADOS');
     const ativo = fs.readFileSync(path.join(raiz, arquivos[0]), 'utf8').replace(/\r/g, '');
-    if (sha(ativo) !== '0dd9828d3d7ffdbd9070d02b846791cbc6bdf59d2809611ddf32e1cb5f9465f3' && ![arquivos[1],arquivos[2]].some(p => fs.readFileSync(path.join(raiz,p),'utf8').replace(/\r/g,'') === ativo)) throw new Error('SCHEMA_ATIVO_NAO_APROVADO');
+    if (sha(ativo) !== 'a85c597789501418bac227e0b69d14f8f81249868cf2f2b7abbffd5117a0fe35' && ![arquivos[1],arquivos[2]].some(p => fs.readFileSync(path.join(raiz,p),'utf8').replace(/\r/g,'') === ativo)) throw new Error('SCHEMA_ATIVO_NAO_APROVADO');
     return { schemaAtivo: sha(fs.readFileSync(path.join(raiz, arquivos[0]))),
         clientAtivo: sha(fs.readFileSync(path.join(raiz, 'node_modules/.prisma/client/index.js'))),
         schemaCandidato: sha(fs.readFileSync(path.join(raiz, arquivos[2]))),

@@ -1,3 +1,4 @@
+import { publicidade } from './patrocinios.mjs';
 import { favorito, listarFavoritos } from './favoritos.mjs';
 import { resumoOferta, filtrarCatalogo } from './oferta.mjs';
 import { sessao, destinoPerfil } from './session.mjs';
@@ -26,7 +27,7 @@ export function catalogo(signal) {
     return lista;
 }
 
-export function inicio(signal) {
+export function inicio(signal,espaco) {
     const usuario = sessao.ler()?.usuario;
     return el('div', {},
         el('section', { class: 'hero shell', 'aria-labelledby': 'hero-titulo' },
@@ -44,7 +45,7 @@ export function inicio(signal) {
             el('div', { class: 'section-heading heading-row' }, el('div', {}, el('p', { class: 'eyebrow' }, 'ENCONTRE SUA CONEXÃO'),
                 el('h2', { id: 'catalogo-titulo' }, 'Diferentes olhares.', el('br'), el('em', {}, 'Novas possibilidades.'))),
                 el('p', { class: 'muted' }, 'Conheça os profissionais aprovados e descubra uma abordagem que converse com você.')),
-            catalogo(signal)),
+            catalogo(signal)), publicidade(signal,espaco),
         el('section', { class: 'how-section', id: 'como-funciona' }, el('div', { class: 'shell section' },
             el('div', { class: 'section-heading' }, el('p', { class: 'eyebrow' }, 'SIMPLES, DO PRIMEIRO PASSO'), el('h2', {}, 'Um encontro pode abrir caminhos.')),
             el('div', { class: 'steps' }, [

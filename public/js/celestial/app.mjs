@@ -39,7 +39,7 @@ function renderizar() {
         global.replaceChildren(aviso('Você entrou como cliente, mas não foi possível abrir a candidatura. ' + erroCandidatura, 'erro'));
     }
     erroCandidatura = null;
-    if (['/inicio', '/catalogo', '/como-funciona'].includes(rota)) main.replaceChildren(inicio(controle.signal));
+    if (['/inicio', '/catalogo', '/como-funciona'].includes(rota)) main.replaceChildren(inicio(controle.signal,rota.slice(1)));
     else if (rota === '/recuperar') main.replaceChildren(recuperar(controle.signal));
     else if (rota === '/conta') main.replaceChildren(conta(controle.signal));
     else if (['/entrar', '/entrar/cliente', '/entrar/tarologo', '/entrar/continuar', '/cadastro/cliente', '/cadastro/tarologo'].includes(rota)) main.replaceChildren(autenticacao(rota, {

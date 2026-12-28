@@ -129,3 +129,9 @@
 .avisos .seg-evento, .movimento { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .avisos .seg-evento strong { text-transform: none; }
 .avisos small, .movimento small { display: block; color: var(--muted); }
+.publicidade:not([hidden]) { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
+.patrocinio { border:1px solid #665070; border-radius:.65rem; background:#1d152b; display:flex; align-items:center; gap:1rem; padding:.85rem; flex-wrap:wrap; overflow-wrap:anywhere; max-width:100%; }
+.patrocinio small { color:#cbbadf; }
+.patrocinio a { color:#edcb90; text-decoration:underline; }
+.patrocinio img { width:88px; height:44px; object-fit:contain; }
+#campanha { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-block:1rem; }

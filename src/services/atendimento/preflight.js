@@ -62,7 +62,7 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         // O contrato integral acima já conferiu tipo e nulabilidade das adições.
         const adicionais = new Set(['perfiltarologo.agenda','perfiltarologo.oferta','avaliacao.moderacao','avaliacao.motivodenuncia']);
         estrutura.colunas = estrutura.colunas.filter(c=>!adicionais.has((c.tabela+'.'+c.nome).toLowerCase()));
-        const novas = new Set(['notificacao','favorito','sessaoconta','eventoseguranca','envioprofissional','orientacaoprofissional','acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
+        const novas = new Set(['patrocinador','notificacao','favorito','sessaoconta','eventoseguranca','envioprofissional','orientacaoprofissional','acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
         estrutura = Object.fromEntries(Object.entries(estrutura).map(([k,v]) => [k,
             k === 'historico' ? v.slice(0,2) : v.filter(x => !novas.has((k === 'tabelas' ? x.nome : x.tabela).toLowerCase()))]));
     }

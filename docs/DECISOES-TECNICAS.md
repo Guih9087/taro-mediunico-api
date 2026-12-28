@@ -48,3 +48,7 @@ GET /tarologos/indicadores agrega consultas finalizadas pela mesma projeção da
 ## Ciclo 09 — Administração avançada
 
 GET /admin/relatorio usa transação de leitura. Filas atuais são separadas do período de consultas e eventos. Apenas acertos concluídos entram no valor cobrado. Corrigidos rótulos de perfis e valor contratado.
+
+## Ciclo 10 — Patrocinadores
+
+Migração 20261228050000_patrocinadores, 13ª da sequência, cria Patrocinador. PNG local reprocessado até 9 KiB, datas locais convertidas para UTC, fim exclusivo. Sem rastreamento. Revisar o destino editorialmente antes de ativar.

@@ -1,3 +1,4 @@
+import { patrocinadores } from './patrocinios.mjs';
 import { extrato, atalhos, desempenho } from './painel-conta.mjs';
 import { notificacoes } from './notificacoes.mjs';
 import { agendaProfissional } from './agenda.mjs';
@@ -78,7 +79,7 @@ function conteudo(usuario, signal) {
             aviso('Você tem um agendamento aguardando confirmação.'), link('Retomar a mesma solicitação', '#/agendar/' + pendencia.payload.idTarologo)) : null,
             el('section', { class: 'panel-section',id:'consultas' }, el('div', { class: 'heading-row' }, el('h2', {}, 'Minhas consultas'), link('Explorar profissionais →', '#/catalogo', 'text-link')), consultas(signal)),carteira].filter(Boolean));
     } else if (admin) {
-        area.append(indicadores(signal), relatorio(signal), fila(signal), el('div', { class: 'admin-communities' },
+        area.append(indicadores(signal), relatorio(signal), patrocinadores(signal), fila(signal), el('div', { class: 'admin-communities' },
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Profissionais da comunidade'), gestao(signal)),
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Clientes da comunidade'), gestao(signal, 'CLIENTE'))));
     } else {

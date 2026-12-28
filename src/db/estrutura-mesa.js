@@ -10,7 +10,7 @@ function normalizarTipo(tipo) {
     for (const c of String(tipo)) { if (c === "'") literal = !literal; if (literal || c === "'") resultado += c; else if (!/\s/.test(c)) resultado += c.toLowerCase(); }
     return resultado;
 }
-const cadeia = cadastro => cadastro ? [...NOMES, '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos', '20261228030000_agenda', '20261228040000_notificacoes'] : NOMES;
+const cadeia = cadastro => cadastro ? [...NOMES, '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos', '20261228030000_agenda', '20261228040000_notificacoes', '20261228050000_patrocinadores'] : NOMES;
 function contrato(cadastro = false) {
     const schema = fs.readFileSync(path.join(raiz, cadastro ? 'prisma/schema.prisma' : 'prisma/candidatos/mesa-astral-v1/schema.prisma'), 'utf8');
     const enums = new Map([...schema.matchAll(/^enum (\w+) \{([\s\S]*?)\n\}/gm)].map(m => [m[1], m[2].trim().split(/\s+/)]));
@@ -19,7 +19,7 @@ function contrato(cadastro = false) {
         const m = /^\s*(\w+)\s+(\w+)(\?)?\s*(.*)$/.exec(linha); if (!m) continue;
         const [, nome, t, opcional, atributos] = m; if (!['Int', 'BigInt', 'String', 'Boolean', 'Json', 'Bytes', 'DateTime'].includes(t) && !enums.has(t)) continue;
         const nativo = /@db\.(VarChar|Char|Text)\(?([0-9]*)\)?/.exec(atributos);
-        const tipo = { Int: 'int', BigInt: 'bigint', Boolean: 'tinyint(1)', Json: 'json', Bytes: 'mediumblob', DateTime: 'datetime(3)' }[t] ||
+        const tipo = { Int: 'int', BigInt: 'bigint', Boolean: 'tinyint(1)', Json: 'json', Bytes: atributos.includes('@db.Blob') ? 'blob' : 'mediumblob', DateTime: 'datetime(3)' }[t] ||
             (enums.has(t) ? `enum(${enums.get(t).map(x => `'${x}'`).join(',')})` : nativo ? nativo[1].toLowerCase() + (nativo[2] ? `(${nativo[2]})` : '') : 'varchar(191)');
         let collation = t === 'String' || enums.has(t) ? (['MesaAstral','TiragemAstral','CartaTiragemAstral','PosicaoMesaAstral','OperacaoMesaAstral'].includes(tabela) ? 'utf8mb4_bin' : 'utf8mb4_unicode_ci') : null;
         if (tabela === 'OperacaoIdempotente' && ['escopo','chaveHash','payloadHash'].includes(nome) ||

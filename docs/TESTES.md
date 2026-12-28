@@ -57,3 +57,7 @@ test:central -- --api validou o acesso por perfil, 300 s medidos e 1375 centavos
 ## Ciclo 09 — Administração avançada
 
 test:central passou com MySQL e Chromium após restauração. Testes cobrem escopo ADMIN, projeção sem dados pessoais, filtros inválidos, período vazio e paginação.
+
+## Ciclo 10 — Patrocinadores
+
+498 testes Linux. Prisma validado e gerado, check e test:central aprovados. Corrigido verificador que tratava BLOB como MEDIUMBLOB. Testados ativação, janelas, isolamento, HTTPS, PNG, edição e projeção pública.

@@ -11,6 +11,10 @@ const dono = [autenticar,permitirPerfis('TAROLOGO'),(req,res,next)=>{
     if (req.usuario.statusProfissional!=='APROVADO') return next(erroHttp(403,'Perfil ainda não aprovado.'));
     next();
 }];
+router.get('/patrocinios',async(req,res)=>{
+    res.set('Cache-Control','no-store');
+    res.json(await require('../services/patrocinios').listar(prisma,req.query.espaco));
+});
 router.get('/indicadores',...dono,async(req,res)=>{
     res.json(await require('../services/ficha/consultas').indicadoresProfissionais(prisma,req.usuario.id));
 });

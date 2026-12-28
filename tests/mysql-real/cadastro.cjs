@@ -31,6 +31,7 @@ async function iniciar() {
         '20261228020000_favoritos',
         '20261228030000_agenda',
         '20261228040000_notificacoes',
+        '20261228050000_patrocinadores',
     ];
     const seguranca = '20261223000000_seguranca';
     const historico = '20261221220000_historico_candidatura';

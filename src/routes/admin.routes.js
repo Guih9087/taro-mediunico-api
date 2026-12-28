@@ -6,6 +6,7 @@ const { autenticar, apenasAdmin } = require('../middlewares/auth.middlewares');
 if (usandoMySQL) router.use('/usuarios/:id/sessoes', require('./seguranca.routes').montar(true));
 if (usandoMySQL) router.use('/usuarios/:id', require('./ficha.routes'));
 router.use(autenticar, apenasAdmin);
+require('../services/patrocinios').administrar(router,require('../db/client').prisma);
 router.get('/relatorio', async (req,res)=>{
     if (!usandoMySQL) return res.json({disponivel:false});
     res.json(await require('../services/relatorio-admin')(require('../db/client').prisma,req.query));

@@ -18,7 +18,7 @@ test('Schema promovido: 16 modelos e onze originais sem mudanças em suas coluna
     assert.equal([...candidato.matchAll(/^model /gm)].length, 16);
     assert.equal(candidato, montarSchema().replace(/\r\n/g, '\n'));
     assert.equal(candidato.replace('  operacoesMesaAstral OperacaoMesaAstral[]\n', '').replace('  mesaAstral MesaAstral?\n', '').split('// Cinco modelos novos;')[0].trim(), ativo.trim());
-    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos', '20261228030000_agenda', '20261228040000_notificacoes', 'migration_lock.toml']);
+    assert.deepEqual(fs.readdirSync(path.join(raiz, 'prisma/migrations')).sort(), ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos', '20261228030000_agenda', '20261228040000_notificacoes', '20261228050000_patrocinadores', 'migration_lock.toml']);
     assert.equal(ler('prisma/migrations/20261114000000_mesa_astral_v1/migration.sql'), ler(caminho + 'migrations/20261114000000_mesa_astral_v1/migration.sql'));
 });
 test('Migration candidata altera somente as cinco entidades novas e preserva histórico com RESTRICT', () => {

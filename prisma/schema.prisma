@@ -515,3 +515,17 @@ model Notificacao {
   @@index([usuarioId,quando,id])
   @@index([usuarioId,lidaEm,quando])
 }
+
+model Patrocinador {
+  id Int @id @default(autoincrement())
+  nome String @db.VarChar(80)
+  destino String @db.VarChar(1024)
+  logo Bytes @db.Blob
+  inicio DateTime
+  fim DateTime
+  ativo Boolean @default(false)
+  ordem Int
+  inicial Boolean
+  catalogo Boolean
+  @@index([ativo, fim, inicio])
+}

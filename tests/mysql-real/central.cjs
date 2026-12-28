@@ -5,6 +5,8 @@ const { expurgar, politica } = require('../../src/services/cadastro/retencao');
 
 module.exports = async function central(ctx) {
     const { db, pedir, admin, adm, outroAdm, tc, login } = ctx;
+    const logo = await require("./patrocinadores.cjs")(ctx);
+    ctx.logo=logo;
     const casos = await require('./central-dados.cjs')(ctx);
     const { dupla, editando, candidataNova, bloqueada, recebida, feita } = casos;
     {

@@ -13,8 +13,8 @@ Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/
 | 07 | Painel do cliente | VALIDADO |
 | 08 | Painel do tarólogo | VALIDADO |
 | 09 | Administração avançada | VALIDADO |
-| 10 | Patrocinadores | EM ANDAMENTO |
-| 11 | Desempenho e responsividade | PENDENTE |
+| 10 | Patrocinadores | VALIDADO |
+| 11 | Desempenho e responsividade | EM ANDAMENTO |
 | 12 | Auditoria e regressão | PENDENTE |
 
 Preservar cobrança e regras comerciais. Só usar testes locais sintéticos. Pendências de revisão de produção, Windows e aparelho físico seguem em paralelo.
