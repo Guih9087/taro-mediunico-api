@@ -41,3 +41,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 05 — Agenda e disponibilidade
 
 496 testes Linux, Prisma, check e Central Chromium/MySQL aprovados. Testamos horário repetido, concorrência real com uma única reserva e um único débito, bloqueio parcial e preservação após editar agenda. Corrigida expectativa de tarifa da fixture, que usava a versão histórica em vez da atual.
+
+## Ciclo 06 — Notificações internas
+
+496 Linux, Prisma, check, cadastro, Central com Chromium e Mesa em MySQL aprovados. A leitura alheia foi recusada e o teste conferiu emissão por Socket.IO e persistência de três tipos após reinício de mysqld.

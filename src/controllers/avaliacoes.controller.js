@@ -22,6 +22,7 @@ function criarAvaliacao(req, res, next) {
             idTarologo: consulta.idTarologo, nota, comentario: comentarioValidado, criadoEm: new Date()
         };
         avaliacoes.push(avaliacao);
+        require('../services/notificacoes').registrar(null,consulta.idTarologo,'TAROLOGO','AVALIACAO',id);
         res.status(201).json({ mensagem: 'Avaliação enviada com sucesso!', avaliacao });
     } catch (erro) { next(erro); }
 }

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
-module.exports=async ({db,tc,pedir,senha},{dupla})=>{
+module.exports=async ({db,tc,pedir,senha,base},{dupla})=>{
     const tp=(await pedir(null,'/auth/login',{email:dupla.email,senha,perfil:'TAROLOGO'})).token;
     const rota='/tarologos/agenda';
     await pedir(tc,rota,undefined,403);
@@ -18,6 +18,8 @@ module.exports=async ({db,tc,pedir,senha},{dupla})=>{
     const reservar=hora=>require('../../src/services/agendamento.service').agendar(db,2,
         {idTarologo:dupla.id,dataHora:data+'T'+hora+':00Z',duracaoMinutos:10},randomUUID());
     await assert.rejects(reservar('10:55'),e=>e.codigo==='HORARIO_INDISPONIVEL');
+    const socket=await require('../fixtures/socket-realtime.cjs').conectarSocket(base,tc);
+    try {
     const r=await Promise.allSettled([reservar('10:00'),reservar('10:00')]);
     assert.equal(r.filter(x=>x.status==='fulfilled').length,1);
     assert.equal(r.find(x=>x.status==='rejected').reason.codigo,'HORARIO_INDISPONIVEL');
@@ -28,5 +30,20 @@ module.exports=async ({db,tc,pedir,senha},{dupla})=>{
     assert.equal((await horarios())[0].ocupado,true);
     await salvar({...a,excecoes:[]});
     assert.equal(await db.consulta.count({where:{idCliente:2,idTarologo:dupla.id,status:'AGENDADO',dataHora:new Date(data+'T10:00:00Z')}}),1);
+    assert.equal(await socket.esperar('notificacoes_alteradas'),undefined);
+    const caminho='/auth/notificacoes';
+    const lista=await pedir(tc,caminho);
+    assert.equal(lista.itens.filter(n=>n.tipo==='AGENDADO').length,1);
+    assert.ok(lista.proxima);
+    assert.ok(lista.itens.every(n=>!('usuarioId' in n) && n.tipo!=='PROXIMA'));
+    const ler=caminho+'/'+lista.itens[0].id+'/lida';
+    assert.equal((await pedir(tp,ler,{})).quantidade,0);
+    assert.equal((await pedir(tc,ler,{})).quantidade,1);
+    assert.equal((await pedir(tc,ler,{})).quantidade,0);
+    await pedir(tc,caminho+'/todas/lida',{});
+    assert.equal((await pedir(tc,caminho)).naoLidas,0);
+    assert.ok((await pedir(tp,caminho)).naoLidas);
+    } finally { socket.fechar(); }
+    console.log('OK notificações, isolamento e atualização no socket após confirmação');
     console.log('OK agenda e concorrência com débito único, sem cancelamento retroativo');
 };

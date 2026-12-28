@@ -1,3 +1,4 @@
+import { notificacoes } from './notificacoes.mjs';
 import { agendaProfissional } from './agenda.mjs';
 import { favoritos } from './favoritos.mjs';
 import { reputacao } from './avaliacoes.mjs';
@@ -44,6 +45,7 @@ function conteudo(usuario, signal) {
     const cliente = tipo === 'CLIENTE', admin = tipo === 'ADMIN';
     if (tipo === 'TAROLOGO' && usuario.statusProfissional === 'PENDENTE') {
         const area = el('section', { class: 'shell candidatura' }, cadastro(signal, false));
+        area.append(notificacoes(signal));
         if (usuario.cliente) area.append(alternar(usuario, signal));
         area.append(link('Minha conta · Contatos e senha', '#/conta', 'text-link'));
         return area;
@@ -53,6 +55,7 @@ function conteudo(usuario, signal) {
         admin ? 'Acompanhe a plataforma e acolha novos profissionais.' : 'Cada encontro faz parte da sua jornada.'));
     area.append(el('p', {}, link('Minha conta · Contatos e senha', '#/conta', 'text-link')));
     if (usuario.cliente) area.append(alternar(usuario, signal));
+    area.append(notificacoes(signal));
     if (cliente) {
         const saldo = el('div', { class: 'balance-card' });
         let controleSaldo;

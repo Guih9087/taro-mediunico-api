@@ -112,6 +112,8 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
             } else retorno = aplicar(metodos[tipo], ator, comando);
             const s = motor.snapshot();
             await salvar(tx, c, r, s, geracaoProcesso, ator);
+            if (tipo==='PRONTO' && ator.tipo==='TAROLOGO' && comando.pronto && s.estado!=='ENCERRADO')
+                await require('../notificacoes').registrar(tx,c.idCliente,'CLIENTE','PRONTO',c.id);
             if (s.estado === 'ENCERRADO') await aoEncerrarEmTransacao(tx, id);
             if (s.iniciadoEm !== null && c.status === 'AGENDADO') {
                 const a = await tx.consulta.updateMany({ where: { id, status: 'AGENDADO' }, data: { status: 'EM_ANDAMENTO' } });
@@ -157,6 +159,7 @@ function criarServicoPersistente({ prisma, habilitado = false, inicioPolitica, g
                 const alterada = await tx.consulta.updateMany({ where: { id, status: c.status },
                     data: { status: r.iniciadoEm ? 'FINALIZADO' : 'CANCELADO' } });
                 if (alterada.count !== 1) throw erroHttp(409, 'Consulta alterada durante a liquidação.');
+                await require('../notificacoes').consulta(tx,c,r.iniciadoEm?'FINALIZADO':'CANCELADO');
                 await aoEncerrarEmTransacao(tx, id);
                 return publico(await tx.atendimentoConsulta.findUnique({ where: { idConsulta: id } }));
             });

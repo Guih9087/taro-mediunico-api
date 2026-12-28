@@ -11,6 +11,9 @@ const { transacaoSegura } = require('../db/helpers');
 router.use((req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
 router.post('/login', limitarLogin, login);
 router.use('/seguranca', require('./seguranca.routes').montar());
+const notificacoes = require('../services/notificacoes');
+router.get('/notificacoes', autenticar, async (req,res)=>res.json(await notificacoes.listar(prisma,req.usuario,req.query)));
+router.post('/notificacoes/:id/lida', autenticar, async (req,res)=>res.json(await notificacoes.ler(prisma,req.usuario,req.params.id)));
 router.get('/sessao', autenticar, (req, res) => res.json(req.usuario));
 router.post('/area', autenticar, permitirPerfis('CLIENTE','TAROLOGO'), async (req, res) => {
     apenasCampos(req.body, ['perfil']);

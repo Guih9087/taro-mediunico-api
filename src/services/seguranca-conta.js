@@ -32,10 +32,17 @@ async function evento(db, usuarioId, tipo, { perfil, administradorId, motivo, ca
     if ((resultado === 'NEGADO' || tipo === 'RECUPERACAO_SOLICITADA') && frequente(usuarioId + ':' + tipo)) return;
     const data = { usuarioId, tipo, categoria: administradorId ? 'ADMIN' : categoria,
         administradorId, motivo, resultado, gravidade };
-    if (db) return db.eventoSeguranca.create({ data });
+    const notificar = ref => ['REVOGACAO','SENHA_ALTERADA','RECUPERACAO_CONCLUIDA','EMAIL_ALTERADO','CELULAR_ALTERADO','LOGIN_FALHOU'].includes(tipo)
+        ? require('./notificacoes').registrar(db,usuarioId,perfil,tipo,ref) : undefined;
+    if (db) {
+        const registro = await db.eventoSeguranca.create({ data });
+        if (registro?.id) await notificar(registro.id);
+        return registro;
+    }
     const { eventos } = local(usuarioId, perfil);
     eventos.unshift({ ...data, criadoEm: new Date(), id: ++sequencia });
     eventos.splice(500);
+    await notificar(sequencia);
 }
 function dispositivo(ua = '') {
     const navegador = /Edg\//.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' :

@@ -49,6 +49,7 @@ async function agendar(prisma, idUsuario, body, chave) {
         // A política nasce no mesmo commit do débito e do resultado idempotente.
         const protegido = require('./atendimento/runtime').obterAtendimento();
         if (protegido) await protegido.registrarNovaEmTransacao(tx, consulta);
+        await require('./notificacoes').consulta(tx,consulta,'AGENDADO');
         const saldo = await tx.usuario.findUnique({ where: { id: idUsuario }, select: { saldoCentavos: true } });
         // A primeira resposta e o snapshot usam a mesma representação JSON.
         return { statusHttp: 201, resposta: JSON.parse(JSON.stringify({

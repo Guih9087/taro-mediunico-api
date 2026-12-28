@@ -21,4 +21,11 @@ function desconectar(ids) {
     for (const grupo of sessoes.values()) for (const socket of grupo)
         if (alvos.has(socket.sid)) socket.disconnect(true);
 }
-module.exports = { registrarSessao, revogarSessoes, desconectar };
+function avisar(conta) {
+    for (const grupo of sessoes.values()) for (const socket of grupo) {
+        const {id,tipo} = socket.usuario;
+        if (typeof conta==='number' ? id===conta : require('./usuarios.service').contaDaSessao(tipo,id)===conta)
+            socket.emit('notificacoes_alteradas');
+    }
+}
+module.exports = { avisar, registrarSessao, revogarSessoes, desconectar };

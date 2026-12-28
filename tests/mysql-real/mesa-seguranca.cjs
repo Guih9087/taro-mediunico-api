@@ -83,6 +83,8 @@ module.exports = async db => {
         }
         async function verificar(banco) {
             assert.deepEqual(await cartas(banco),ordem);
+            for (const tipo of ['PRONTO','AGENDADO','REVOGACAO'])
+                assert.equal(await banco.notificacao.count({where:{usuarioId:c.id,tipo}}),1);
             assert.equal((await banco.consulta.findUnique({where:{id}})).status,'EM_ANDAMENTO');
             assert.equal(await banco.movimentoCarteira.count({where:{idConsulta:id,tipo:'DEBITO_CONSULTA'}}),1);
             assert.equal(await banco.eventoSeguranca.count({where:{usuarioId:c.id,tipo:'REVOGACAO'}}),1);

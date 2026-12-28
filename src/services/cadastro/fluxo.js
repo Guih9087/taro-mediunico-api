@@ -133,6 +133,7 @@ async function enviar(tx, c, docs, revisao) {
     }
     const envio = await atualizar(tx, c, { estado: 'ENVIADO', item: null, motivo: null, corrigido: false });
     await tx.envioProfissional.create({ data: historico.versao(c, envio.revisao, envio.atualizadoEm) });
+    await require('../notificacoes').registrar(tx,c.usuarioId,'TAROLOGO','ENVIADO',envio.revisao);
 }
 async function evento(tx, c, ator, acao, orientacao) {
     await require('../seguranca-conta').evento(tx, c.usuarioId, 'REVISAO_' + acao,
@@ -168,6 +169,7 @@ async function decidir(tx, ator, usuarioId, body, docs = documentos(politica()))
     } else throw erroHttp(422, 'Decisão inválida.');
     await atualizar(tx, c, data);
     await evento(tx, c, ator, estado, orientacao);
+    await require('../notificacoes').registrar(tx,c.usuarioId,'TAROLOGO',estado,c.revisao);
 }
 module.exports = { habilitado, revisor, estados, obter, resumo, editavel, conferirRevisao, exigirAssinatura,
     salvar, anexar, enviar, evento, decidir };

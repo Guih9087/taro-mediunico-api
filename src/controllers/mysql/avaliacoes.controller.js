@@ -13,9 +13,13 @@ async function criarAvaliacao(req, res, next) {
         if (consulta.idCliente !== req.usuario.id) throw erroHttp(403, 'Você só pode avaliar suas consultas.');
         if (consulta.idCliente === consulta.idTarologo) throw erroHttp(403,'Você não pode avaliar seu próprio perfil.');
         if (consulta.status !== 'FINALIZADO') throw erroHttp(409, 'Apenas consultas finalizadas podem ser avaliadas.');
-        const avaliacao = await prisma.avaliacao.create({ data: {
+        const avaliacao = await require('../../db/helpers').transacaoSegura(prisma,async tx=>{
+            const criada = await tx.avaliacao.create({ data: {
             idConsulta: id, idCliente: req.usuario.id, idTarologo: consulta.idTarologo, nota, comentario: comentarioValidado
-        } });
+            } });
+            await require('../../services/notificacoes').registrar(tx,consulta.idTarologo,'TAROLOGO','AVALIACAO',id);
+            return criada;
+        });
         res.status(201).json({ mensagem: 'Avaliação enviada com sucesso!', avaliacao });
     } catch (e) { next(excecaoBanco(e)); }
 }

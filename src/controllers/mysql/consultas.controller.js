@@ -68,6 +68,7 @@ async function alterarStatusConsulta(req, res, next) {
             } else {
                 throw erroHttp(409, 'Transição de status não permitida para seu perfil ou estado atual.');
             }
+            await require('../../services/notificacoes').consulta(tx,consulta,status);
             return tx.consulta.findUnique({ where: { id } });
         });
         require('../../services/consulta-eventos.service').publicarEstadoConsulta(atualizada);

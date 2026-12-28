@@ -303,6 +303,13 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         if (process.env.CAPTURAS_CICLOS) await titular.locator('#favoritos').screenshot({
             path:path.join(process.env.CAPTURAS_CICLOS,'04-favoritos.png')});
         await titular.locator('#favoritos button').click();
+        const centralAvisos=titular.locator('#notificacoes');
+        await centralAvisos.locator('summary').click();
+        await centralAvisos.getByText('Sessões encerradas',{exact:true}).first().waitFor();
+        if (process.env.CAPTURAS_CICLOS) await centralAvisos.screenshot({
+            path:path.join(process.env.CAPTURAS_CICLOS,'06-notificacoes.png')});
+        await centralAvisos.getByText('Marcar todas como lidas').click();
+        await centralAvisos.getByText('(0 não lidas)',{exact:true}).waitFor();
         await titular.locator('#favoritos').getByText('Encontrar profissionais').waitFor();
         await titular.goto(base+'/index.html#/profissional/'+dupla.id);
         await titular.getByText('Reputação',{exact:true}).click();

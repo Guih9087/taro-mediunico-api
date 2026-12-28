@@ -56,6 +56,7 @@ function agendarConsulta(req, res, next) {
         // Com dados em memória, estas operações são síncronas em um único processo.
         cliente.saldo = (saldoCentavos - valorCentavos) / 100;
         consultas.push(consulta);
+        require('../services/notificacoes').consulta(null,consulta,'AGENDADO');
         const resposta = JSON.parse(JSON.stringify({ mensagem: 'Consulta agendada com sucesso!', consulta, saldoRestante: cliente.saldo }));
         if (chave) operacoes.set(chave, { payloadHash: identidade.payloadHash, resposta: structuredClone(resposta) });
         return res.status(201).json(resposta);
@@ -97,6 +98,7 @@ function alterarStatusConsulta(req, res, next) {
         } else {
             throw erroHttp(409, 'Transição de status não permitida para seu perfil ou estado atual.');
         }
+        require('../services/notificacoes').consulta(null,consulta,status);
         require('../services/consulta-eventos.service').publicarEstadoConsulta(consulta);
         return res.json({ mensagem: `Status da consulta #${id} atualizado para ${consulta.status}.`, consulta,
             ...(status === 'CANCELADO' ? { valorEstornado: consulta.valorTotal } : {}) });

@@ -30,6 +30,7 @@ async function iniciar() {
         '20261228010000_moderacao',
         '20261228020000_favoritos',
         '20261228030000_agenda',
+        '20261228040000_notificacoes',
     ];
     const seguranca = '20261223000000_seguranca';
     const historico = '20261221220000_historico_candidatura';
@@ -301,6 +302,8 @@ async function testar(db) {
         assert.deepEqual(disputa.sort(),[200,409]);
         const publico = await pedir(null,'/tarologos/' + a.id);
         assert.equal(publico.nome, 'Lua');
+        const avisos = await pedir(tc,'/auth/notificacoes');
+        for (const tipo of ['ENVIADO','CORRECAO','APROVADO']) assert.ok(avisos.itens.some(n=>n.tipo===tipo));
         assert.deepEqual(publico.oferta,dados.oferta);
         assert.equal((await pedir(null,'/tarologos/1')).oferta,undefined);
         await pedir(a.token,'/tarologos/'+a.id,{oferta:{...dados.oferta,anos:6}},200,'PUT');

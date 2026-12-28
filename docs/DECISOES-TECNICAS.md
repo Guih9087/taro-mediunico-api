@@ -32,3 +32,7 @@ A migração 20261228020000_favoritos cria Favorito com chave composta e duas re
 ## Ciclo 05 — Agenda e disponibilidade
 
 20261228030000_agenda cria PerfilTarologo.agenda opcional. Intervalos locais semiabertos no fuso IANA escolhido. Bloqueios prevalecem. A grade sugere inícios a cada 15 minutos. A validação da operação nova precede o débito dentro da transação e não muda o replay nem o preço.
+
+## Ciclo 06 — Notificações internas
+
+20261228040000_notificacoes cria Notificacao com restrição por conta e chave de evento. Agendamentos programam o aviso 15 minutos antes. Transações confirmadas invalidam a lista por Socket.IO sem transportar conteúdo. A memória identifica a conta inclusive entre perfis e limita o histórico a 500 registros.

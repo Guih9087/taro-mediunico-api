@@ -61,10 +61,19 @@ function consultaPublica(c) {
 async function transacaoSegura(prisma, fn) {
     for (let tentativa = 0; tentativa < 4; tentativa++) {
         try {
-            return await prisma.$transaction(fn, {
+            const fila = new Set();
+            const avisos = require('../services/notificacoes');
+            const resultado = await prisma.$transaction(tx=>{
+                avisos.iniciar(tx,fila);
+                return fn(tx);
+            }, {
                 isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
                 maxWait: 5000, timeout: 10000
             });
+            for (const conta of fila) {
+                try { avisos.publicar(conta); } catch { console.warn('Aviso em tempo real indisponível.'); }
+            }
+            return resultado;
         } catch (erro) {
             if (erro?.code !== 'P2034' || tentativa === 3) throw erro;
             await new Promise(resolve => setTimeout(resolve, 25 * (tentativa + 1)));

@@ -38,6 +38,7 @@ enum TipoMovimento {
 }
 
 model Usuario {
+  notificacoes Notificacao[]
   favoritos Favorito[] @relation("Favoritos")
   favoritado Favorito[] @relation("Favoritado")
   sessoes SessaoConta[]
@@ -500,4 +501,17 @@ model Favorito {
   tarologo Usuario @relation("Favoritado", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
   @@id([idCliente, idTarologo])
   @@index([idTarologo])
+}
+
+model Notificacao {
+  id Int @id @default(autoincrement())
+  usuarioId Int
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tipo String @db.VarChar(48)
+  chave String @db.VarChar(96)
+  quando DateTime @default(now())
+  lidaEm DateTime?
+  @@unique([usuarioId,chave])
+  @@index([usuarioId,quando,id])
+  @@index([usuarioId,lidaEm,quando])
 }
