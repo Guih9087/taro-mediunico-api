@@ -49,3 +49,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 07 — Painel do cliente
 
 Linux 496 aprovados. test:central validou a separação das consultas, o extrato privado e a interação móvel em Chromium.
+
+## Ciclo 08 — Painel do tarólogo
+
+test:central -- --api validou o acesso por perfil, 300 s medidos e 1375 centavos cobrados. test:cadastro:ui validou indicadores, agenda e troca de área.

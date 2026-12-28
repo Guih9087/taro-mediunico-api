@@ -3,6 +3,9 @@ const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
 module.exports=async ({db,tc,pedir,senha,base},{dupla})=>{
     const tp=(await pedir(null,'/auth/login',{email:dupla.email,senha,perfil:'TAROLOGO'})).token;
+    const indicadores = await pedir(tp,'/tarologos/indicadores');
+    assert.deepEqual(indicadores,{finalizadas:1,medidas:1,tempoMs:300000,faturavelMs:300000,cobradoCentavos:1375,cobrancas:1});
+    await pedir(tc,'/tarologos/indicadores',undefined,403);
     const rota='/tarologos/agenda';
     await pedir(tc,rota,undefined,403);
     const data=new Date(Date.now()+10*86400000).toISOString().slice(0,10);

@@ -1,4 +1,4 @@
-import { extrato, atalhos } from './painel-conta.mjs';
+import { extrato, atalhos, desempenho } from './painel-conta.mjs';
 import { notificacoes } from './notificacoes.mjs';
 import { agendaProfissional } from './agenda.mjs';
 import { favoritos } from './favoritos.mjs';
@@ -54,6 +54,7 @@ function conteudo(usuario, signal) {
     const titulo = admin ? 'Cuidando das conexões.' : `Olá, ${String(usuario.nome || 'você').split(' ')[0]}.`;
     const area = el('div', { class: 'dashboard-body' }, cabecalho(admin ? 'ADMINISTRAÇÃO' : cliente ? 'SEU ESPAÇO PESSOAL' : 'SEU ESPAÇO PROFISSIONAL', titulo,
         admin ? 'Acompanhe a plataforma e acolha novos profissionais.' : 'Cada encontro faz parte da sua jornada.'));
+    if (tipo==='TAROLOGO') area.append(atalhos([['Atender','encontros'],['Agenda','minha-agenda'],['Disponibilidade e perfil','meu-perfil'],['Avaliações','avaliacoes'],['Avisos','notificacoes']]));
     if (cliente) area.append(atalhos([['Consultas','consultas'],['Carteira','carteira'],['Favoritos','favoritos'],['Avaliações','avaliacoes'],['Avisos','notificacoes']]));
     area.append(el('p', {}, link('Minha conta · Contatos e senha', '#/conta', 'text-link')));
     if (usuario.cliente) area.append(alternar(usuario, signal));
@@ -81,9 +82,11 @@ function conteudo(usuario, signal) {
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Profissionais da comunidade'), gestao(signal)),
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Clientes da comunidade'), gestao(signal, 'CLIENTE'))));
     } else {
-        area.append(cadastro(signal, true),agendaProfissional(usuario.id,signal));
-        area.append(el('section', { class: 'panel-section' }, el('h2', {}, 'Próximos encontros'), consultas(signal)),
-            el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)));
+        const agenda=agendaProfissional(usuario.id,signal);
+        agenda.id='minha-agenda';
+        area.append(desempenho(signal),agenda);
+        area.append(el('section', { class: 'panel-section',id:'encontros' }, el('h2', {}, 'Próximos encontros'), consultas(signal)),
+            el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)),cadastro(signal,true));
     }
     if (cliente) area.append(favoritos(signal));
     const avaliacoes=reputacao(tipo,signal);

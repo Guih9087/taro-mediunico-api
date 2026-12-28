@@ -32,3 +32,27 @@ export function extrato(signal) {
     window.addEventListener('consultas-alteradas',()=>buscar(),{signal});
     return painel;
 }
+
+function tempo(ms) {
+    if (ms===null) return 'Sem medição';
+    return Math.floor(ms/3600000)+' h '+Math.floor(ms/60000)%60+' min '+Math.floor(ms/1000)%60+' s';
+}
+export function desempenho(signal) {
+    const alvo=el('section',{id:'desempenho',class:'panel-section'});
+    let controle;
+    function atualizar() {
+        controle?.abort();controle=new AbortController();
+        const atual=AbortSignal.any([signal,controle.signal]);
+        carregar(alvo,atual,()=>requisitar('/tarologos/indicadores',{auth:true,signal:atual}),r=>
+            el('div',{},el('h2',{},'Atendimentos finalizados'),
+                el('div',{class:'metrics'},[
+                    ['Consultas',r.finalizadas],['Tempo registrado',tempo(r.tempoMs)],
+                    ['Tempo faturável',tempo(r.faturavelMs)],
+                    ['Cobrado dos clientes',r.cobradoCentavos==null?'Sem registro':dinheiro(r.cobradoCentavos/100)]
+                ].map(([nome,v])=>el('article',{class:'metric'},el('p',{},nome),el('strong',{},v)))),
+                el('small',{},r.medidas+' com tempo medido · '+r.cobrancas+' com valor confirmado. O total cobrado não representa ganhos líquidos.')));
+    }
+    window.addEventListener('consultas-alteradas',atualizar,{signal});
+    atualizar();
+    return alvo;
+}

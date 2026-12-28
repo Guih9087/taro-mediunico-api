@@ -11,6 +11,9 @@ const dono = [autenticar,permitirPerfis('TAROLOGO'),(req,res,next)=>{
     if (req.usuario.statusProfissional!=='APROVADO') return next(erroHttp(403,'Perfil ainda não aprovado.'));
     next();
 }];
+router.get('/indicadores',...dono,async(req,res)=>{
+    res.json(await require('../services/ficha/consultas').indicadoresProfissionais(prisma,req.usuario.id));
+});
 router.get('/agenda',...dono,async (req,res)=>{
     const usuarioId = req.usuario.id;
     const dados = prisma ? (await prisma.perfilTarologo.findUnique({where:{usuarioId},select:{agenda:true}}))?.agenda :

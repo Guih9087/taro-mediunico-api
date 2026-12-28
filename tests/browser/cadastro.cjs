@@ -233,6 +233,11 @@ module.exports = async function testarTela(base, senha, cartas, comoCliente = fa
         await novo.close();
         const aprovado = await entrar('c@example.test', 'tarologo');
         await aprovado.waitForSelector('#perfil-profissional');
+        await aprovado.locator('#desempenho .metric').first().waitFor();
+        await aprovado.locator('#minha-agenda summary').first().click();
+        await aprovado.locator('#minha-agenda form').waitFor();
+        if (process.env.CAPTURAS_CICLOS) await aprovado.locator('#desempenho').screenshot({
+            path:require('node:path').join(process.env.CAPTURAS_CICLOS,'08-profissional.png')});
         await aprovado.getByText('Voltar à área de cliente').click();
         await aprovado.getByText(/123,45/).first().waitFor();
         await aprovado.getByRole('button', {name:'Entrar na área de tarólogo'}).click();

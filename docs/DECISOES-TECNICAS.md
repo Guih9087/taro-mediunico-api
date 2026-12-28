@@ -40,3 +40,7 @@ A migração 20261228020000_favoritos cria Favorito com chave composta e duas re
 ## Ciclo 07 — Painel do cliente
 
 Consultas sem grupo mantêm o contrato antigo. O extrato usa a identidade autenticada e omite chaves internas.
+
+## Ciclo 08 — Painel do tarólogo
+
+GET /tarologos/indicadores agrega consultas finalizadas pela mesma projeção da ficha. Valores cobrados ficam separados de ganhos líquidos e lacunas de medição são explícitas.

@@ -82,4 +82,17 @@ async function detalhar({ tx, id, origem, query, params, auditoria }) {
         return { data: t.criadaEm, baralho: s?.nome ?? t.sistemaId, metodo: s?.metodos.find(m => m.id === t.metodoId)?.nome ?? t.metodoId };
     }) };
 }
-module.exports = { consultas, detalhar, escolher };
+async function indicadoresProfissionais(db,id) {
+    if (!db) {
+        const finalizadas = require('../../controllers/consultas.controller').consultas
+            .filter(c=>c.idTarologo===id && c.status==='FINALIZADO').length;
+        return {finalizadas,medidas:0,tempoMs:null,faturavelMs:null,cobradoCentavos:null,cobrancas:0};
+    }
+    const fonte=base(id,'TAROLOGO',{},'FINALIZADO');
+    const [r]=await db.$queryRaw`SELECT COUNT(*) AS finalizadas, COUNT(tempo) AS medidas,
+        SUM(TIMESTAMPDIFF(MICROSECOND,iniciadoEm,encerradoEm) DIV 1000) AS tempoMs,
+        SUM(tempo) AS faturavelMs, SUM(cobrado) AS cobradoCentavos, COUNT(cobrado) AS cobrancas
+        FROM (${fonte}) t`;
+    return Object.fromEntries(Object.entries(r).map(([k,v])=>[k,numero(v)]));
+}
+module.exports = { consultas, detalhar, escolher, indicadoresProfissionais };
