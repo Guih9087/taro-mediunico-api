@@ -33,3 +33,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 03 — Avaliações e reputação
 
 493 testes Linux aprovados. Prisma, check, Central API e Chromium passaram com nove migrações, incluindo dois moderadores concorrentes simulados pela mesma conta e privacidade na ficha pública em 375 px.
+
+## Ciclo 04 — Favoritos
+
+493 Linux, Prisma, check e Central MySQL com Chromium aprovados. PUT concorrente, exclusão repetida, troca de conta, autofavorito, indisponibilidade e retirada em 375 px.

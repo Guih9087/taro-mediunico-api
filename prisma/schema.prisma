@@ -38,6 +38,8 @@ enum TipoMovimento {
 }
 
 model Usuario {
+  favoritos Favorito[] @relation("Favoritos")
+  favoritado Favorito[] @relation("Favoritado")
   sessoes SessaoConta[]
   eventosSeguranca EventoSeguranca[] @relation("Alvo")
   atosAdmin EventoSeguranca[] @relation("Autor")
@@ -487,4 +489,14 @@ model EventoSeguranca {
   @@index([usuarioId, tipo, criadoEm])
   @@index([administradorId, criadoEm])
   @@index([criadoEm])
+}
+
+model Favorito {
+  idCliente Int
+  idTarologo Int
+  criadoEm DateTime @default(now())
+  cliente Usuario @relation("Favoritos", fields: [idCliente], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  tarologo Usuario @relation("Favoritado", fields: [idTarologo], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@id([idCliente, idTarologo])
+  @@index([idTarologo])
 }

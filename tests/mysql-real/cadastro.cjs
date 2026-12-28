@@ -28,6 +28,7 @@ async function iniciar() {
     const adicionais = [
         '20261228000000_oferta',
         '20261228010000_moderacao',
+        '20261228020000_favoritos',
     ];
     const seguranca = '20261223000000_seguranca';
     const historico = '20261221220000_historico_candidatura';

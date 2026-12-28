@@ -1,3 +1,4 @@
+import { favoritos } from './favoritos.mjs';
 import { reputacao } from './avaliacoes.mjs';
 import { cadastro, fila } from './cadastro.mjs';
 import { requisitar } from './api.mjs';
@@ -77,6 +78,7 @@ function conteudo(usuario, signal) {
         area.append(el('section', { class: 'panel-section' }, el('h2', {}, 'Próximos encontros'), consultas(signal)),
             el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)));
     }
+    if (cliente) area.append(favoritos(signal));
     area.append(reputacao(tipo, signal));
     return el('section', { class: 'dashboard shell section' + (admin ? ' dashboard-admin' : '') }, el('aside', { class: 'sidebar', 'aria-label': 'Seu espaço' },
         el('span', { class: 'sidebar-symbol', 'aria-hidden': 'true' }, '✧'), el('p', { class: 'eyebrow' }, admin ? 'ADMINISTRADOR' : cliente ? 'CLIENTE' : 'TARÓLOGO'),

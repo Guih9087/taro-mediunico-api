@@ -294,6 +294,16 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await seguranca.getByText('Confirmar encerramento').click();
         await seguranca.getByText('Sessões ativas (1)',{exact:true}).waitFor();
         await titular.setViewportSize({width:375,height:812});
+        await titular.goto(base+'/index.html#/catalogo');
+        const perfil = titular.locator('.reader-card').filter({hasText:'Aurora das Cartas'});
+        await perfil.getByText('♡ Favoritar',{exact:true}).click();
+        await perfil.getByText('♥ Remover dos favoritos',{exact:true}).waitFor();
+        await titular.goto(base+'/index.html#/cliente');
+        await titular.locator('#favoritos').getByText('Aurora das Cartas').waitFor();
+        if (process.env.CAPTURAS_CICLOS) await titular.locator('#favoritos').screenshot({
+            path:path.join(process.env.CAPTURAS_CICLOS,'04-favoritos.png')});
+        await titular.locator('#favoritos button').click();
+        await titular.locator('#favoritos').getByText('Encontrar profissionais').waitFor();
         await titular.goto(base+'/index.html#/profissional/'+dupla.id);
         await titular.getByText('Reputação',{exact:true}).click();
         const reputacao = titular.locator('details.panel-section').filter({hasText:'Reputação'});

@@ -24,3 +24,7 @@ A migração 20261228000000_oferta adiciona PerfilTarologo.oferta opcional. A va
 ## Ciclo 03 — Avaliações e reputação
 
 A migração 20261228010000_moderacao estende Avaliacao. A consulta pública e o histórico recebido omitem cliente, consulta e data. Denúncias suspendem a exibição do comentário até decisão. A transação de moderação registra o administrador, a decisão e o identificador da avaliação, sem copiar o texto.
+
+## Ciclo 04 — Favoritos
+
+A migração 20261228020000_favoritos cria Favorito com chave composta e duas referências restritivas. O servidor identifica o cliente pelo JWT. Em memória o vínculo de conta identifica o próprio profissional.

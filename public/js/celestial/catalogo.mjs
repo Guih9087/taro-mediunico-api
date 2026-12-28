@@ -1,3 +1,4 @@
+import { favorito, listarFavoritos } from './favoritos.mjs';
 import { resumoOferta, filtrarCatalogo } from './oferta.mjs';
 import { sessao, destinoPerfil } from './session.mjs';
 import { requisitar } from './api.mjs';
@@ -5,7 +6,11 @@ import { el, dinheiro, carregar, vazio, link } from './ui.mjs';
 
 export function catalogo(signal) {
     const lista = el('div', { class: 'catalog-grid', id: 'lista-tarologos' });
-    carregar(lista, signal, () => requisitar('/tarologos', { signal }), dados => {
+    const usuario = sessao.ler()?.usuario;
+    const cliente = usuario?.tipo==='CLIENTE';
+    carregar(lista, signal, () => Promise.all([requisitar('/tarologos', { signal }),
+        cliente ? listarFavoritos(signal).catch(()=>null) : null]), ([dados,itens]) => {
+        const ids = itens && new Set(itens.map(t=>t.id));
         if (!Array.isArray(dados)) throw new Error('Não foi possível interpretar o catálogo.');
         if (!dados.length) return vazio('Novos encontros estão por vir', 'Ainda não há profissionais aprovados no catálogo. Volte em breve.');
         return filtrarCatalogo(dados, parte => el('div', { class: 'cards-grid' }, parte.map(t => el('article', { class: 'reader-card' },
@@ -14,6 +19,7 @@ export function catalogo(signal) {
             el('h3', {}, t.nome), el('p', { class: 'specialty' }, t.especialidade || 'Leitura de tarot'),
             el('details', {}, el('summary', {}, 'Conheça o profissional'), resumoOferta(t.oferta), el('p', { class: 'bio' }, t.bio || 'Este profissional ainda não adicionou uma apresentação.'), t.experiencia ? el('p', { class: 'bio experiencia' }, t.experiencia) : null, t.baralhos ? el('p', {}, 'Baralhos utilizados • ' + t.baralhos) : null),
             el('div', { class: 'reader-bottom' }, el('span', {}, el('strong', {}, dinheiro(t.valorMinuto)), ' / minuto'), el('span', { 'aria-hidden': 'true' }, '✧')),
+            ids && t.id!==usuario.idProfissional ? favorito(t.id,ids,signal) : null,
             link('Ver detalhes e agendamento', '#/profissional/' + t.id, 'button button-outline button-small reader-booking')
         ))));
     });

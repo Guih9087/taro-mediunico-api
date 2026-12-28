@@ -7,8 +7,8 @@ Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/
 | 01 | Segurança e gestão de contas | VALIDADO |
 | 02 | Perfis profissionais | VALIDADO |
 | 03 | Avaliações e reputação | VALIDADO |
-| 04 | Favoritos | EM ANDAMENTO |
-| 05 | Agenda e disponibilidade | PENDENTE |
+| 04 | Favoritos | VALIDADO |
+| 05 | Agenda e disponibilidade | EM ANDAMENTO |
 | 06 | Notificações internas | PENDENTE |
 | 07 | Painel do cliente | PENDENTE |
 | 08 | Painel do tarólogo | PENDENTE |

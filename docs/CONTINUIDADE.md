@@ -1,5 +1,8 @@
 # Continuidade do Tarô Mediúnico
 
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 04](CICLO-04.md) validado. A seguir — Agenda e disponibilidade. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/a95311a1195087f5465c435f416c682eb45b7eaf)
+
+
 **Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 03](CICLO-03.md) validado. A seguir — Favoritos. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/56afdde82ccc8ce6595ac7573527716f04124581)
 
 
