@@ -311,6 +311,20 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         assert.ok(await reputacao.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
         if (process.env.CAPTURAS_CICLOS) await reputacao.screenshot({
             path:path.join(process.env.CAPTURAS_CICLOS,'03-reputacao.png')});
+        await titular.goto(base+'/index.html#/agendar/'+dupla.id);
+        await titular.getByText('Próximos horários',{exact:true}).click();
+        const agenda = titular.locator('.agenda');
+        await agenda.locator('select').selectOption('mes');
+        await agenda.locator('.agenda-dias button').first().waitFor();
+        assert.ok(await agenda.locator('.agenda-dias button').count()>=28);
+        assert.ok(await agenda.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+        await agenda.locator('select').selectOption('semana');
+        const livre = agenda.locator('.agenda-horas button').first();
+        await livre.waitFor();
+        if (process.env.CAPTURAS_CICLOS) await agenda.screenshot({
+            path:path.join(process.env.CAPTURAS_CICLOS,'05-agenda.png')});
+        await livre.click();
+        assert.ok(await titular.inputValue('#agendamento-dataHora'));
         await titular.close();
         console.log('OK Segurança da conta e ficha nas quatro larguras, filtros, confirmação e revogação');
         assert.deepEqual(erros,[]);

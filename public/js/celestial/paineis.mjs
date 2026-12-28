@@ -1,3 +1,4 @@
+import { agendaProfissional } from './agenda.mjs';
 import { favoritos } from './favoritos.mjs';
 import { reputacao } from './avaliacoes.mjs';
 import { cadastro, fila } from './cadastro.mjs';
@@ -74,7 +75,7 @@ function conteudo(usuario, signal) {
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Profissionais da comunidade'), gestao(signal)),
             el('section', { class: 'panel-section admin-community' }, el('h2', {}, 'Clientes da comunidade'), gestao(signal, 'CLIENTE'))));
     } else {
-        area.append(cadastro(signal, true));
+        area.append(cadastro(signal, true),agendaProfissional(usuario.id,signal));
         area.append(el('section', { class: 'panel-section' }, el('h2', {}, 'Próximos encontros'), consultas(signal)),
             el('section', { class: 'panel-section form-card', id: 'meu-perfil' }, el('h2', {}, 'Meu perfil profissional'), profissional(signal)));
     }

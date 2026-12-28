@@ -20,6 +20,7 @@ async function agendar(prisma, idUsuario, body, chave) {
         if (perfil?.status !== 'APROVADO' || !perfil.disponivel || perfil.valorMinutoCentavos < 1) {
             throw erroHttp(400, 'Este tarólogo não está disponível para consultas.');
         }
+        require('./agenda').conferir(perfil.agenda,inicio,fim);
         const valorCentavos = calcularValorConsulta(perfil.valorMinutoCentavos, minutos);
         const conflito = await tx.consulta.findFirst({ where: {
             status: { in: ['AGENDADO', 'EM_ANDAMENTO'] },

@@ -37,3 +37,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 04 — Favoritos
 
 493 Linux, Prisma, check e Central MySQL com Chromium aprovados. PUT concorrente, exclusão repetida, troca de conta, autofavorito, indisponibilidade e retirada em 375 px.
+
+## Ciclo 05 — Agenda e disponibilidade
+
+496 testes Linux, Prisma, check e Central Chromium/MySQL aprovados. Testamos horário repetido, concorrência real com uma única reserva e um único débito, bloqueio parcial e preservação após editar agenda. Corrigida expectativa de tarifa da fixture, que usava a versão histórica em vez da atual.

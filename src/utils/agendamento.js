@@ -39,4 +39,4 @@ function validarInicioFuturo(inicio) {
     if (inicio.getTime() <= Date.now()) throw erroHttp(400, 'A data e hora devem ser válidas e futuras.');
 }
 
-module.exports = { dadosAgendamento, validarInicioFuturo };
+module.exports = { dadosAgendamento, validarInicioFuturo, instanteISO };

@@ -124,7 +124,7 @@ test('Estorno aceita exatamente o teto da carteira e preserva valorConsulta de r
 test('Migration contém os sete modelos, restrições manuais e nenhuma gestão de contas ou remoção', () => {
     const base = path.join(__dirname, '../prisma/migrations');
     const pastas = fs.readdirSync(base).filter(p => fs.statSync(path.join(base, p)).isDirectory());
-    assert.deepEqual(pastas, ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos']);
+    assert.deepEqual(pastas, ['20261110000000_inicial', '20261113000000_atendimento_tempo_v1', '20261114000000_mesa_astral_v1', '20261216000000_cadastro_profissional', '20261221000000_acesso_conta', '20261221220000_historico_candidatura', '20261223000000_seguranca', '20261228000000_oferta', '20261228010000_moderacao', '20261228020000_favoritos', '20261228030000_agenda']);
     const sql = fs.readFileSync(path.join(base, pastas[0], 'migration.sql'), 'utf8');
     assert.equal((sql.match(/CREATE TABLE/g) || []).length, 7);
     assert.equal((sql.match(/ENGINE=InnoDB/g) || []).length, 7);

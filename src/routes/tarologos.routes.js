@@ -3,6 +3,30 @@ const router = require('express').Router();
 const { usandoMySQL } = require('../db/client');
 const tarologo = usandoMySQL ? require('../controllers/mysql/tarologos.controller') : require('../controllers/tarologos.controller');
 const { autenticar, apenasAdmin, permitirPerfis } = require('../middlewares/auth.middlewares');
+const agenda = require('../services/agenda');
+const { prisma } = require('../db/client');
+const { idPositivo, erroHttp } = require('../utils/validacao');
+const dono = [autenticar,permitirPerfis('TAROLOGO'),(req,res,next)=>{
+    res.set('Cache-Control','private, no-store');
+    if (req.usuario.statusProfissional!=='APROVADO') return next(erroHttp(403,'Perfil ainda não aprovado.'));
+    next();
+}];
+router.get('/agenda',...dono,async (req,res)=>{
+    const usuarioId = req.usuario.id;
+    const dados = prisma ? (await prisma.perfilTarologo.findUnique({where:{usuarioId},select:{agenda:true}}))?.agenda :
+        agenda.memoria.get(usuarioId);
+    res.json({agenda:dados ?? null});
+});
+router.put('/agenda',...dono,async (req,res)=>{
+    const usuarioId=req.usuario.id, dados=agenda.validar(req.body);
+    if (prisma) await prisma.perfilTarologo.update({where:{usuarioId,status:'APROVADO'},data:{agenda:dados}});
+    else agenda.memoria.set(usuarioId,dados);
+    res.json({ok:true});
+});
+router.get('/:id/horarios',autenticar,permitirPerfis('CLIENTE','TAROLOGO'), async (req,res)=>{
+    res.set('Cache-Control','private, no-store');
+    res.json(await agenda.consultar(prisma,idPositivo(req.params.id),req.query));
+});
 router.get('/', tarologo.listarTarologos);
 router.get('/meu-perfil', autenticar, permitirPerfis('TAROLOGO'), tarologo.buscarMeuPerfil);
 if (usandoMySQL) router.get('/:id/foto', async (req, res) => {

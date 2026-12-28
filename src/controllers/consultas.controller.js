@@ -30,6 +30,8 @@ function agendarConsulta(req, res, next) {
         if (tarologo.status !== 'APROVADO' || !tarologo.disponivel) {
             throw erroHttp(400, 'Este tarólogo não está disponível para consultas.');
         }
+        const agenda = require('../services/agenda');
+        agenda.conferir(agenda.memoria.get(id),inicio,fim);
         const tarifa = moedaEmCentavos(tarologo.valorMinuto, { maximo: 1000 });
         const valorCentavos = tarifa * minutos;
         const cliente = clientes.find(c => c.id === req.usuario.id && c.ativo !== false);

@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+module.exports=async ({db,tc,pedir,senha},{dupla})=>{
+    const tp=(await pedir(null,'/auth/login',{email:dupla.email,senha,perfil:'TAROLOGO'})).token;
+    const rota='/tarologos/agenda';
+    await pedir(tc,rota,undefined,403);
+    const data=new Date(Date.now()+10*86400000).toISOString().slice(0,10);
+    const a={fuso:'UTC',ativa:true,semanal:[],excecoes:[{data,inicio:600,fim:660,abrir:true}]};
+    const salvar = agenda=>pedir(tp,rota,agenda,200,'PUT');
+    await salvar(a);
+    assert.deepEqual((await pedir(tp,rota)).agenda,a);
+    const query = new URLSearchParams({inicio:data+'T00:00:00Z',fim:data+'T23:59:00Z',duracao:'10'});
+    const horarios=()=>pedir(tc,'/tarologos/'+dupla.id+'/horarios?'+query);
+    assert.equal((await horarios()).length,4);
+    const saldo=async ()=>(await db.usuario.findUnique({where:{id:2}})).saldoCentavos;
+    const antes=await saldo();
+    const reservar=hora=>require('../../src/services/agendamento.service').agendar(db,2,
+        {idTarologo:dupla.id,dataHora:data+'T'+hora+':00Z',duracaoMinutos:10},randomUUID());
+    await assert.rejects(reservar('10:55'),e=>e.codigo==='HORARIO_INDISPONIVEL');
+    const r=await Promise.allSettled([reservar('10:00'),reservar('10:00')]);
+    assert.equal(r.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal(r.find(x=>x.status==='rejected').reason.codigo,'HORARIO_INDISPONIVEL');
+    // A tarifa histórica era 275. A atual da fixture é 500 centavos por minuto.
+    assert.equal(antes-await saldo(),500*10);
+    const criado = r.find(x=>x.status==='fulfilled').value.resposta.consulta.id;
+    assert.equal(await db.movimentoCarteira.count({where:{idConsulta:criado,tipo:'DEBITO_CONSULTA'}}),1);
+    assert.equal((await horarios())[0].ocupado,true);
+    await salvar({...a,excecoes:[]});
+    assert.equal(await db.consulta.count({where:{idCliente:2,idTarologo:dupla.id,status:'AGENDADO',dataHora:new Date(data+'T10:00:00Z')}}),1);
+    console.log('OK agenda e concorrência com débito único, sem cancelamento retroativo');
+};

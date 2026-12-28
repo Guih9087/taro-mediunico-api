@@ -28,3 +28,7 @@ A migração 20261228010000_moderacao estende Avaliacao. A consulta pública e o
 ## Ciclo 04 — Favoritos
 
 A migração 20261228020000_favoritos cria Favorito com chave composta e duas referências restritivas. O servidor identifica o cliente pelo JWT. Em memória o vínculo de conta identifica o próprio profissional.
+
+## Ciclo 05 — Agenda e disponibilidade
+
+20261228030000_agenda cria PerfilTarologo.agenda opcional. Intervalos locais semiabertos no fuso IANA escolhido. Bloqueios prevalecem. A grade sugere inícios a cada 15 minutos. A validação da operação nova precede o débito dentro da transação e não muda o replay nem o preço.

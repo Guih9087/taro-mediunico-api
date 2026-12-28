@@ -125,6 +125,7 @@ module.exports = async function central(ctx) {
             usuarioId: id, administradorId: admin.id, tipo: { startsWith: 'FICHA_' }, motivo: motivo.justificativa
         } }));
         const recente = await login('c@example.test');
+        await require('./agenda.cjs')({...ctx,tc:recente}, casos);
         await require('./favoritos.cjs')({...ctx,tc:recente}, casos);
         await require('./reputacao.cjs')({...ctx,tc:recente}, casos);
         const revogadas = await pedir(adm, '/admin/usuarios/2/sessoes/revogar',

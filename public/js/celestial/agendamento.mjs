@@ -1,3 +1,4 @@
+import { calendario } from './agenda.mjs';
 import { reputacao } from './avaliacoes.mjs';
 import { resumoOferta } from './oferta.mjs';
 import { requisitar } from './api.mjs';
@@ -91,6 +92,13 @@ export function agendamento(id, signal) {
             const horario = campo(form, 'dataHora', 'Data e hora no seu fuso local', { type: 'datetime-local', required: true,
                 valor: localInput(ultimoPayload?.dataHora), min: localInput(new Date().toISOString()) });
             const duracao = campo(form, 'duracaoMinutos', 'Duração em minutos', { type: 'number', required: true, min: 10, max: 240, step: 1, valor: String(ultimoPayload?.duracaoMinutos || 30) });
+            let selecionado;
+            horario.addEventListener('input',()=>{selecionado=undefined;});
+            const grade = calendario(id,signal,duracao,iso=>{
+                selecionado=iso;
+                horario.value=localInput(iso);
+                horario.focus();
+            });
             const zona = Intl.DateTimeFormat().resolvedOptions().timeZone;
             const previa = el('div', { class: 'booking-preview', 'aria-live': 'polite' }), mensagens = el('div', { 'aria-live': 'polite' });
             const botao = el('button', { type: 'submit', class: 'button' }, 'Conferir agendamento');
@@ -111,7 +119,7 @@ export function agendamento(id, signal) {
             form.addEventListener('submit', async e => {
                 e.preventDefault(); if (ocupado || botao.disabled || !form.reportValidity()) return;
                 let payload;
-                try { payload = { idTarologo: id, dataHora: horarioISO(horario.value), duracaoMinutos: Number(duracao.value) }; }
+                try { payload = { idTarologo: id, dataHora: selecionado && localInput(selecionado)===horario.value ? selecionado : horarioISO(horario.value), duracaoMinutos: Number(duracao.value) }; }
                 catch (e) { mensagens.replaceChildren(aviso(e.message, 'erro')); return; }
                 ocupado = true; atualizar(); mensagens.replaceChildren(aviso('Conferindo disponibilidade e saldo…'));
                 try {
@@ -127,7 +135,7 @@ export function agendamento(id, signal) {
                 } catch (e) { if (!signal.aborted) mensagens.replaceChildren(aviso(e.message, 'erro')); }
                 finally { ocupado = false; atualizar(); }
             });
-            return el('div', { class: 'booking-layout' }, detalhes, form);
+            return el('div', { class: 'booking-layout' }, detalhes, el('div',{},grade,form));
         });
     }
     renderizar(); return alvo;
