@@ -29,6 +29,7 @@ function criarCliente(req, res, next) {
         if (encontrarPorEmail(email)) throw erroHttp(409, 'Este e-mail não está disponível. Entre para continuar.');
         const novoCliente = { id: require('../services/usuarios.service').proximoId(), nome, email, acessoConta: { celularInformado }, saldo: 0, senha: bcrypt.hashSync(senha, 10) };
         clientes.push(novoCliente);
+        require('../services/seguranca-conta').evento(null, novoCliente.id, 'CONTA_CRIADA', { perfil: 'CLIENTE' });
         return res.status(201).json({ mensagem: 'Cliente criado com sucesso.', cliente: { id: novoCliente.id, nome, saldo: 0 } });
     } catch (erro) { next(erro); }
 }

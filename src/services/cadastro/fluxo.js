@@ -131,6 +131,8 @@ async function enviar(tx, c, docs, revisao) {
     await tx.envioProfissional.create({ data: historico.versao(c, envio.revisao, envio.atualizadoEm) });
 }
 async function evento(tx, c, ator, acao, orientacao) {
+    await require('../seguranca-conta').evento(tx, c.usuarioId, 'REVISAO_' + acao,
+        { administradorId: ator.id, motivo: 'REVISAO_' + c.revisao });
     await tx.eventoProfissional.create({ data: { usuarioId: c.usuarioId, revisorId: ator.id, revisao: c.revisao, acao,
         ...(orientacao && { orientacao: { create: orientacao } }) } });
 }

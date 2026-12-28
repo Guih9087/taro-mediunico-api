@@ -48,7 +48,7 @@ async function criarTarologo(req, res, next) {
         const bio = texto(req.body.bio ?? '', 'Biografia', 2000);
         const valorConsultaCentavos = req.body.valorConsulta === undefined ? 0 : moedaEmCentavos(req.body.valorConsulta, { permitirZero: true });
         const valorMinutoCentavos = req.body.valorMinuto === undefined ? 0 : moedaEmCentavos(req.body.valorMinuto, { permitirZero: true, maximo: 1000 });
-        const t = await prisma.usuario.create({ data: { nome, email, senha, acessoConta: { create: { celularInformado } }, tipo: 'TAROLOGO',
+        const t = await prisma.usuario.create({ data: { nome, email, senha, eventosSeguranca: { create: require('../../services/seguranca-conta').criacao }, acessoConta: { create: { celularInformado } }, tipo: 'TAROLOGO',
             cadastroProfissional: { create: { nomeProfissional: nome, apresentacao: bio } },
             perfilTarologo: { create: { especialidade, bio, valorConsultaCentavos, valorMinutoCentavos } }
         }, include: incluirPerfil });
@@ -99,8 +99,12 @@ async function removerTarologo(req, res, next) {
         if (!u) throw erroHttp(404, 'Tarólogo não encontrado para remoção.');
         const ativas = await prisma.consulta.count({ where: { idTarologo: id, status: { in: ['AGENDADO', 'EM_ANDAMENTO'] } } });
         if (ativas) throw erroHttp(409, 'Tarólogo possui consultas ativas.');
-        if (u.tipo === 'CLIENTE') await prisma.perfilTarologo.update({ where: { usuarioId: id }, data: { status: 'BLOQUEADO' } });
-        else await prisma.usuario.update({ where: { id }, data: { ativo: false } });
+        await prisma.$transaction(async tx => {
+            if (u.tipo === 'CLIENTE') await tx.perfilTarologo.update({ where: { usuarioId: id }, data: { status: 'BLOQUEADO' } });
+            else await tx.usuario.update({ where: { id }, data: { ativo: false } });
+            await require('../../services/seguranca-conta').evento(tx, id, 'DESATIVACAO_TAROLOGOS',
+                { administradorId: req.usuario.id, gravidade: 'ATENCAO' });
+        });
         require('../../services/auditoria-admin.service').registrarAcao(req.usuario, id, 'TAROLOGO', { alterado: true, anterior: 'ATIVO', atual: 'INATIVO' });
         res.json({ mensagem: `Tarólogo com ID ${id} desativado (histórico preservado).` });
     } catch (e) { next(e); }

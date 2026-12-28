@@ -2,6 +2,9 @@
 const { revogarSessoes } = require('./sessoes.service');
 function registrarAcao(ator, id, tipo, resultado) {
     if (!resultado.alterado) return;
+    if (!require('../db/client').usandoMySQL && require('./usuarios.service').contaDaSessao(tipo, id))
+        require('./seguranca-conta').evento(null, id, tipo + '_' + resultado.atual,
+            { administradorId: ator.id, perfil: tipo, motivo: resultado.anterior });
     if (['BLOQUEADO', 'INATIVO', 'PENDENTE'].includes(resultado.atual)) {
         revogarSessoes(tipo, id);
         if (tipo === 'CLIENTE') {
@@ -22,6 +25,12 @@ function auditarFicha(recurso) {
         function registrar() {
             if (registrado) return;
             registrado = true;
+            if ([401,403].includes(res.statusCode) && req.usuario) {
+                const { prisma } = require('../db/client');
+                require('./seguranca-conta').evento(prisma, req.usuario.id, 'ACESSO_NEGADO',
+                    { categoria: 'ACESSO', resultado: 'NEGADO', gravidade: 'ATENCAO', motivo: recurso })
+                    .catch(() => console.error('Falha de auditoria de acesso.'));
+            }
             console.info(JSON.stringify({ evento: 'ADMIN_FICHA', ocorridoEm: new Date().toISOString(),
                 administradorId: req.usuario?.tipo === 'ADMIN' ? req.usuario.id : null,
                 alvoId: Number.isSafeInteger(id) && id > 0 ? id : null, recurso,

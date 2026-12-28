@@ -116,6 +116,8 @@ async function alterarMySQL(banco, ator, id, tipo, dados) {
             const atualizacao = tipo === 'CLIENTE'
                 ? await tx.usuario.updateMany({ where: { id, tipo: 'CLIENTE', ativo: u.ativo }, data: { ativo: dados.status === 'ATIVO' } })
                 : await tx.perfilTarologo.updateMany({ where: { usuarioId: id, status: anterior }, data: { status: dados.status } });
+            if (atualizacao.count === 1) await require('./seguranca-conta').evento(tx, id,
+                tipo + '_' + dados.status, { administradorId: ator.id, motivo: anterior, gravidade: 'ATENCAO' });
             if (atualizacao.count !== 1) throw erroHttp(409, 'Cadastro alterado por outra operação.');
         }
         const usuario = await tx.usuario.findFirst({ where, select });

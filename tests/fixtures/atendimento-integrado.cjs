@@ -15,6 +15,7 @@ async function prepararIntegracao({ publicar, geracao = '11111111-1111-4111-8111
             email: `sintetico${u.id}@example.test`, senha: bcrypt.hashSync('Somente-fixture-331D', 4) });
         Object.assign(e.usuario[1].perfilTarologo, { disponivel: true, valorMinutoCentavos: 300, valorConsultaCentavos: 3000 });
         e.usuario.push({ id: 3, nome: 'Terceiro Sintético', email: 'terceiro@example.test', ativo: true, tipo: 'CLIENTE', saldoCentavos: 0 });
+        for (const u of e.usuario) u.sessoes = require('./sessao.cjs').lista();
     });
     // Substitui a fronteira de IO antes de carregar rotas, auth e chat.
     const clientPath = require.resolve('../../src/db/client');

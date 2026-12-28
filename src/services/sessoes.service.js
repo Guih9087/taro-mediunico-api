@@ -16,4 +16,9 @@ function revogarSessoes(tipo, id) {
     sessoes.delete(key);
     for (const socket of grupo || []) socket.disconnect(true);
 }
-module.exports = { registrarSessao, revogarSessoes };
+function desconectar(ids) {
+    const alvos = new Set(ids);
+    for (const grupo of sessoes.values()) for (const socket of grupo)
+        if (alvos.has(socket.sid)) socket.disconnect(true);
+}
+module.exports = { registrarSessao, revogarSessoes, desconectar };

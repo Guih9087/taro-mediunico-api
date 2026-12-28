@@ -54,6 +54,7 @@ async function confirmar(tx, c, usuario, docs, dados, agora) {
     }
     const data = { desafio: Prisma.DbNull, atualizadoEm: agora };
     if (d.finalidade === 'email') {
+        await require('../seguranca-conta').evento(tx, usuario.id, 'EMAIL_VERIFICADO');
         data.emailVerificado = usuario.email;
         data.verificadoEm = agora;
         await tx.acessoConta.upsert({ where, create: { ...where, emailVerificadoEm: agora },

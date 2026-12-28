@@ -57,6 +57,7 @@ function criarTarologo(req, res, next) {
             disponivel: false, status: 'PENDENTE', tipo: 'TAROLOGO'
         };
         tarologos.push(novoTarologo);
+        require('../services/seguranca-conta').evento(null, novoTarologo.id, 'CONTA_CRIADA', { perfil: 'TAROLOGO' });
         res.status(201).json({
             mensagem: 'Cadastro realizado com sucesso! Aguarde aprovação do administrador.',
             tarologo: publicoTarologo(novoTarologo)

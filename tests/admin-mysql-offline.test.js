@@ -32,7 +32,7 @@ function bancoFake({ falharDepois = false, repetir = false } = {}) {
                 if (falharDepois) throw new Error('FALHA_SIMULADA_APOS_ESCRITA');
                 return { count };
             };
-            const tx = { usuario: { findFirst: async ({ where, select }) => projetar(copia.find(u => corresponde(u, where)), select),
+            const tx = { eventoSeguranca: { create: async ({data}) => assert.equal(data.categoria,'ADMIN') }, usuario: { findFirst: async ({ where, select }) => projetar(copia.find(u => corresponde(u, where)), select),
                 updateMany: async ({ where, data }) => atualizar(where, data) },
                 perfilTarologo: { updateMany: async ({ where, data }) => atualizar(where, data, true) } };
             const retorno = await fn(tx); rows = copia; return retorno;
@@ -91,13 +91,13 @@ test('Admin MySQL simulado: JWT e login rejeitam bloqueados; claims não substit
     const bcrypt = require('bcryptjs'), jwt = require('jsonwebtoken');
     const modulo = require('../src/db/client');
     const anterior = { ...modulo };
-    let usuario = { id: 2, nome: 'Cliente', email: 'cliente@example.test', tipo: 'CLIENTE', ativo: false, senha: bcrypt.hashSync('ficticia-312', 4) };
-    modulo.usandoMySQL = true; modulo.prisma = { usuario: { findUnique: async () => usuario } };
+    let usuario = {sessoes:require('./fixtures/sessao.cjs').lista(), id: 2, nome: 'Cliente', email: 'cliente@example.test', tipo: 'CLIENTE', ativo: false, senha: bcrypt.hashSync('ficticia-312', 4) };
+    modulo.usandoMySQL = true; modulo.prisma = { eventoSeguranca: { create: async ({data}) => assert.equal(data.tipo,'LOGIN_FALHOU') }, usuario: { findUnique: async () => usuario } };
     const authPath = require.resolve('../src/middlewares/auth.middlewares'); delete require.cache[authPath];
     const loginPath = require.resolve('../src/controllers/mysql/auth.controller'); delete require.cache[loginPath];
     try {
         const { verificarToken } = require(authPath), { login } = require(loginPath);
-        const token = tipo => jwt.sign({ id: 2, tipo, email: usuario.email }, process.env.JWT_SECRET);
+        const token = tipo => jwt.sign({sid:require('./fixtures/sessao.cjs').sid, id: 2, tipo, email: usuario.email }, process.env.JWT_SECRET, {expiresIn:'1h'});
         await assert.rejects(verificarToken(token('CLIENTE')));
         let erro;
         await login({ body: { email: usuario.email, senha: 'ficticia-312' } }, { json() { throw new Error('Login indevido'); } }, e => { erro = e; });

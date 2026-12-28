@@ -7,7 +7,7 @@ const T=Date.UTC(2027,10,14,23,59,59,123);
 async function ambiente(t,{latencia=0,politicaReal=false}={}){
     let agora=T; t.mock.method(Date,'now',()=>agora);
     const db=require('./fixtures/prisma-agendamento-fake.cjs').criarPrismaFake();
-    for(const u of db.estado.usuarios)Object.assign(u,{email:`precisao-${u.id}@example.test`,nome:'Sintético precisão'});
+    for(const u of db.estado.usuarios)Object.assign(u,{sessoes:require('./fixtures/sessao.cjs').lista(),email:`precisao-${u.id}@example.test`,nome:'Sintético precisão'});
     let delegados;await db.$transaction(tx=>{delegados=tx;});
     const prisma=new Proxy(db,{get(alvo,k){if(k!=='$transaction'){const v=alvo[k]??delegados[k];return typeof v==='function'?v.bind(alvo):v;}
         return (fn,opcoes)=>db.$transaction(tx=>fn({...tx,
@@ -21,7 +21,7 @@ async function ambiente(t,{latencia=0,politicaReal=false}={}){
     const http=await require('./fixtures/agendamento-http-transacional.cjs').abrirHTTP({prisma,protegido});
     t.after(()=>http.encerrar());
     const cliente=db.estado.usuarios[0];
-    const token=jwt.sign({id:cliente.id,tipo:cliente.tipo,email:cliente.email},process.env.JWT_SECRET,{expiresIn:'1h'});
+    const token=jwt.sign({sid:require('./fixtures/sessao.cjs').sid,id:cliente.id,tipo:cliente.tipo,email:cliente.email},process.env.JWT_SECRET,{expiresIn:'1h'});
     async function post(body,chave='regressao-precisao'){
         const r=await fetch(http.base+'/consultas',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'Idempotency-Key':chave},body:JSON.stringify(body)});
         return {status:r.status,body:await r.json()};

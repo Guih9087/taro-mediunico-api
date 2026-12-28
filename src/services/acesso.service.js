@@ -82,6 +82,19 @@ function criarServico({ banco, entregar, agora = Date.now }) {
             const revogar = Object.keys(dados).length > 0;
             return { acesso, dados, resultado, revogar, id: u.id, tipo: u.tipo || 'CLIENTE' };
         };
+        async function auditar(tx, r, anterior) {
+            const { evento, encerrar } = require('./seguranca-conta');
+            const registrar = tipo => evento(tx, r.id, tipo, { perfil: r.tipo });
+            if (r.revogar) {
+                await encerrar(tx, r.id, r.tipo, { motivo: 'CREDENCIAL' });
+                await registrar(r.dados.email ? 'EMAIL_ALTERADO' : sessao ? 'SENHA_ALTERADA' : 'RECUPERACAO_CONCLUIDA');
+            }
+            if (chave.recuperar) await registrar('RECUPERACAO_SOLICITADA');
+            if (chave.verificar && r.resultado) {
+                if (chave.verificar === 'sms' && anterior?.celular !== r.acesso.celular) await registrar('CELULAR_ALTERADO');
+                await registrar(chave.verificar === 'sms' ? 'CELULAR_VERIFICADO' : 'EMAIL_VERIFICADO');
+            }
+        }
         let salvo;
         if (banco) {
             try {
@@ -107,6 +120,7 @@ function criarServico({ banco, entregar, agora = Date.now }) {
                                 verificadoEm: r.acesso.emailVerificadoEm, revisao: { increment: 1 }, assinaturaId: null });
                         await tx.cadastroProfissional.update({ where: { usuarioId }, data: dados });
                     }
+                    await auditar(tx, r, u.acessoConta);
                     return r;
                 });
             } catch (e) {
@@ -122,7 +136,9 @@ function criarServico({ banco, entregar, agora = Date.now }) {
             if (salvo) {
                 if (contas.some(c => c !== u && (c.email === salvo.dados.email ||
                     (salvo.acesso.celular && c.acessoConta?.celular === salvo.acesso.celular)))) throw conflito();
+                const anterior = u.acessoConta;
                 Object.assign(u, salvo.dados, { acessoConta: salvo.acesso });
+                await auditar(null, salvo, anterior);
             }
         }
         if (salvo?.revogar) {
@@ -148,7 +164,7 @@ function criarServico({ banco, entregar, agora = Date.now }) {
         await entregar(mensagem);
     }
     async function confirmarContato(sessao, { canal, codigo }) {
-        const resultado = await operar({ sessao }, (a, u) => {
+        const resultado = await operar({ sessao, verificar: canal }, (a, u) => {
             if (!['email','sms'].includes(canal)) throw invalido();
             const d = consumir(a, 'verificar', canal, codigo, agora());
             if (!d) return null;
@@ -166,7 +182,7 @@ function criarServico({ banco, entregar, agora = Date.now }) {
     }
     async function solicitarRecuperacao({ canal, destino }) {
         try { destino = normalizar(canal, destino); } catch { return; }
-        const mensagem = await operar({ canal, destino }, a => criar(a, 'recuperar', canal, destino, agora()));
+        const mensagem = await operar({ canal, destino, recuperar: true }, a => criar(a, 'recuperar', canal, destino, agora()));
         if (mensagem) await entregar(mensagem);
     }
     async function validarRecuperacao({ canal, destino, codigo }) {

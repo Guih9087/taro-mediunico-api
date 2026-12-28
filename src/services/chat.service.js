@@ -44,13 +44,17 @@ function registrarChat(io, { exigirPronto = () => require('./atendimento/runtime
             if (typeof token !== 'string') throw new Error('Token ausente');
             socket.usuario = await verificarToken(token);
             socket.token = token;
+            socket.sid = jwt.decode(token).sid;
             next();
         } catch { next(new Error('Autenticação do chat inválida.')); }
     });
     io.on('connection', socket => {
         require('./sessoes.service').registrarSessao(socket);
         const exp = jwt.decode(socket.token)?.exp;
-        const prazo = Number.isFinite(exp) ? setTimeout(() => socket.disconnect(true), Math.max(0, Math.min(2147483647, exp * 1000 - Date.now()))) : null;
+        const prazo = Number.isFinite(exp) ? setTimeout(() => {
+            socket.disconnect(true);
+            verificarToken(socket.token).catch(() => {});
+        }, Math.max(0, Math.min(2147483647, exp * 1000 - Date.now()))) : null;
         socket.once('disconnect', () => { if (prazo !== null) clearTimeout(prazo); });
         const ultimoEnvio = { quando: 0 };
         let enviando = false;

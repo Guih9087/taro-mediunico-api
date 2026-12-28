@@ -5,7 +5,7 @@ const { idPositivo, erroHttp, apenasCampos } = require('../../utils/validacao');
 const { revisor } = require('../../services/cadastro/fluxo');
 const finalidades = ['CONFERENCIA_CADASTRAL', 'SUPORTE_A_CONTA', 'AUDITORIA_INTERNA'];
 
-function consultar(ler, privado, exigeRevisor) {
+function consultar(ler, privado, exigeRevisor, recurso) {
     return async (req, res, next) => {
         try {
             const id = idPositivo(req.params.id);
@@ -26,7 +26,10 @@ function consultar(ler, privado, exigeRevisor) {
                     select: { tipo: true, ativo: true, perfilTarologo: { select: { status: true } },
                         cadastroProfissional: { select: { estado: true, legado: true } } } });
                 if (!origem) throw erroHttp(404, 'Conta indisponível.');
-                return ler({ tx, id, origem, ator, revisaoPermitida, auditoria, params: req.params, query: req.query });
+                const leitura = await ler({ tx, id, origem, ator, revisaoPermitida, auditoria, params: req.params, query: req.query });
+                await require('../../services/seguranca-conta').evento(tx, id, 'FICHA_' + recurso,
+                    { administradorId: ator.id, motivo: auditoria.justificativa });
+                return leitura;
             }, { isolationLevel: 'RepeatableRead' });
             if (Buffer.isBuffer(resultado)) return res.type('png').send(resultado);
             res.json(resultado);

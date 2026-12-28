@@ -15,7 +15,7 @@ test('HTTP e Socket.IO reais com adaptador Prisma SIMULADO: atendimento protegid
             ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
         return { status: r.status, body: await r.json() };
     };
-    const token = id => { const u = a.f.ler().usuario.find(u => u.id === id); return jwt.sign({ id, tipo: u.tipo, email: u.email }, process.env.JWT_SECRET, { expiresIn: '1h' }); };
+    const token = id => { const u = a.f.ler().usuario.find(u => u.id === id); return jwt.sign({ sid: require('./fixtures/sessao.cjs').sid, id, tipo: u.tipo, email: u.email }, process.env.JWT_SECRET, { expiresIn: '1h' }); };
     const cToken = token(1), tToken = token(2), terceiroToken = token(3);
     async function abrir(tok) { const s = await conectarSocket(base, tok); sockets.push(s); return s; }
     let c, p, cg, pg, cs = 0, ps = 0;

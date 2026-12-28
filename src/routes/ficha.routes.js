@@ -10,7 +10,7 @@ const atividade = require('../services/ficha/atividade');
 
 function registrar(caminho, ler, { privado = false, revisor = false } = {}) {
     const rota = router.route('/' + caminho);
-    rota[privado ? 'post' : 'get'](auditarFicha(caminho), autenticar, apenasAdmin, consultar(ler, privado, revisor));
+    rota[privado ? 'post' : 'get'](auditarFicha(caminho), autenticar, apenasAdmin, consultar(ler, privado, revisor, caminho));
 }
 registrar('resumo', conta.resumo);
 registrar('dados', conta.dados);

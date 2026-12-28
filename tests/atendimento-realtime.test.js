@@ -74,7 +74,7 @@ test('Sala Socket.IO real sobre WebSocket: autorização, mensagens, histórico,
             assert.equal((await api('/admin/clientes/1/status',{status:'ATIVO'},admin.token,'PATCH')).status,200);
         });
         await t.test('JWT expirado desconecta inclusive participante que só recebe mensagens', async () => {
-            const curto=jwt.sign({id:1,tipo:'CLIENTE',email:'cliente.demo@exemplo.test'},process.env.JWT_SECRET,{expiresIn:2});
+            const curto=jwt.sign({sid:jwt.decode(c.token).sid,id:1,tipo:'CLIENTE',email:'cliente.demo@exemplo.test'},process.env.JWT_SECRET,{expiresIn:2});
             const s=await abrir(curto); assert.equal((await s.emitir('entrar_sala',3)).ok,true);
             await s.esperar('fechado',()=>true,3500); assert.equal(s.connected,false);
         });

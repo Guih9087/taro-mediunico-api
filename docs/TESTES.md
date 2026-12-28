@@ -1,3 +1,4 @@
 # Validação do ciclo 01
 Ver [ambiente](AMBIENTE-CLOUD.md). Referência anterior de 484 aprovações Linux. PENDENTE — validar migração sobre seis versões, recuperação, autorização, revogação e responsividade. Usar somente MySQL descartável. DPAPI requer Windows e toque real requer aparelho físico.
 Migração 20261223000000_seguranca em prisma e contratos de src/db, preflight e scripts/mesa-mysql-isolado. Corrigidas duas falhas de referência (23 modelos e hash anterior) após revisar o diff. Prisma validado e gerado, 484/484 Linux e Central API em MySQL com 25 tabelas, 216 colunas, 74 índices, 38 FKs e 36 checks.
+Sessões — 484 Linux após adaptar os simuladores que assinavam tokens sem sessão, mais dois testes específicos de expiração, migração e retenção. Central API passou com leitura de sessão e evento por outro processo Node.

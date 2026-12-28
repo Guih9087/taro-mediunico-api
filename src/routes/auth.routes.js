@@ -15,7 +15,7 @@ router.post('/area', autenticar, permitirPerfis('CLIENTE','TAROLOGO'), async (re
     apenasCampos(req.body, ['perfil']);
     const conta = await buscarConta(req.usuario);
     if (conta?.email !== req.usuario.email || (conta.acessoConta?.versaoSessao ?? 0) !== req.versaoSessao) throw erroHttp(403, 'Conta indisponível.');
-    res.json(emitir(projetar(conta, req.body.perfil), req.expiracao, req.versaoSessao));
+    res.json(emitir(projetar(conta, req.body.perfil), req.expiracao, req.versaoSessao, req.sid));
 });
 
 async function candidatar(usuario, versao) {
@@ -43,7 +43,7 @@ async function candidatar(usuario, versao) {
 router.post('/candidatura', autenticar, permitirPerfis('CLIENTE'), async (req, res) => {
     apenasCampos(req.body ?? {}, []);
     const conta = await candidatar(req.usuario, req.versaoSessao);
-    res.json(emitir(projetar(conta, 'TAROLOGO'), req.expiracao, req.versaoSessao));
+    res.json(emitir(projetar(conta, 'TAROLOGO'), req.expiracao, req.versaoSessao, req.sid));
 });
 router.use(require('./acesso.routes').montar());
 module.exports = router;

@@ -31,10 +31,10 @@ function projetar(u, tipo) {
             statusProfissional: u.perfilTarologo?.status ?? null,
             estadoCadastro: u.cadastroProfissional?.estado ?? null } : {}) };
 }
-function emitir(usuario, exp, versao = 0) {
+function emitir(usuario, exp, versao = 0, sid) {
     const { id, email, tipo } = usuario;
     // A troca de área conserva a expiração original.
-    const token = jwt.sign({ id, email, tipo, versao, exp: exp ?? Math.floor(Date.now() / 1000) + 8 * 3600 },
+    const token = jwt.sign({ id, email, tipo, versao, sid, exp: exp ?? Math.floor(Date.now() / 1000) + 8 * 3600 },
         jwtSecret(), { algorithm: 'HS256' });
     return { mensagem: 'Login realizado com sucesso!', token, usuario };
 }
@@ -45,9 +45,15 @@ function criarLogin(buscar) {
             if (typeof senha !== 'string' || !senha) throw erroHttp(400, 'E-mail e senha são obrigatórios.');
             const u = await buscar(emailValido(email));
             const tipo = perfil ?? u?.tipo;
-            if (!u?.ativo || !bcrypt.compareSync(senha, u.senha) || !permitido(u, tipo))
+            const db = require('../db/client').prisma;
+            const seguranca = require('./seguranca-conta');
+            if (!u?.ativo || !bcrypt.compareSync(senha, u.senha) || !permitido(u, tipo)) {
+                if (u) await seguranca.evento(db, u.id, 'LOGIN_FALHOU', { perfil: u.tipo,
+                    categoria: 'ACESSO', gravidade: 'ATENCAO', resultado: 'NEGADO' });
                 throw erroHttp(401, 'Não foi possível entrar. Confira o e-mail e a senha atual da conta.');
-            return res.json(emitir(projetar(u, tipo), undefined, u.acessoConta?.versaoSessao));
+            }
+            const { sid, exp } = await seguranca.abrir(db, u, req.headers?.['user-agent']);
+            return res.json(emitir(projetar(u, tipo), exp, u.acessoConta?.versaoSessao, sid));
         } catch (e) { next(e); }
     };
 }

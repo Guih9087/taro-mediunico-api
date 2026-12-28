@@ -3,7 +3,7 @@ process.env.DATABASE_MODE='memory';process.env.NODE_ENV='test';process.env.JWT_S
 const{test}=require('node:test'),assert=require('node:assert/strict'),{EventEmitter}=require('node:events'),jwt=require('jsonwebtoken');
 async function ambiente(){
     const db=require('../src/db/client'),anterior={...db};
-    const estado={usuario:{id:1,tipo:'CLIENTE',nome:'Cliente',email:'cliente@example.test',ativo:true},consulta:{id:7,idCliente:1,idTarologo:2,status:'EM_ANDAMENTO'},mensagens:[],tentativas:0,raiz:0,authTx:0,falha:null};
+    const estado={usuario:{sessoes:require('./fixtures/sessao.cjs').lista(),id:1,tipo:'CLIENTE',nome:'Cliente',email:'cliente@example.test',ativo:true},consulta:{id:7,idCliente:1,idTarologo:2,status:'EM_ANDAMENTO'},mensagens:[],tentativas:0,raiz:0,authTx:0,falha:null};
     const prisma={usuario:{findUnique:async()=>{estado.raiz++;return estado.usuario;}},async $transaction(fn,options){
         estado.tentativas++;assert.equal(options.isolationLevel,'Serializable');const antes=structuredClone(estado.mensagens);
         const tx={usuario:{findUnique:async()=>{estado.authTx++;return estado.usuario;}},consulta:{findUnique:async()=>estado.consulta},mensagem:{
@@ -20,7 +20,7 @@ async function ambiente(){
     io.in=()=>({socketsLeave:sala=>io.socket?.rooms.delete(sala)});
     registrarChat(io);
     class Socket extends EventEmitter{
-        constructor(){super();this.connected=true;this.rooms=new Set();this.enviados=[];this.handshake={auth:{token:jwt.sign({id:1,tipo:'CLIENTE',email:estado.usuario.email},process.env.JWT_SECRET,{expiresIn:'1h'})}};}
+        constructor(){super();this.connected=true;this.rooms=new Set();this.enviados=[];this.handshake={auth:{token:jwt.sign({sid:require('./fixtures/sessao.cjs').sid,id:1,tipo:'CLIENTE',email:estado.usuario.email},process.env.JWT_SECRET,{expiresIn:'1h'})}};}
         emit(nome,dados){this.enviados.push({nome,dados});return true;}
         async join(sala){this.rooms.add(sala);}async leave(sala){this.rooms.delete(sala);}
         disconnect(){this.connected=false;super.emit('disconnect');}
