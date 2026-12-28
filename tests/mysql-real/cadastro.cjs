@@ -27,6 +27,7 @@ async function iniciar() {
     const acesso = '20261221000000_acesso_conta';
     const adicionais = [
         '20261228000000_oferta',
+        '20261228010000_moderacao',
     ];
     const seguranca = '20261223000000_seguranca';
     const historico = '20261221220000_historico_candidatura';
@@ -126,7 +127,7 @@ async function testar(db) {
     if (process.argv.includes('--acesso')) app.use('/auth', require('../../src/routes/acesso.routes').montar({
         entregar: async d => mensagens.push(d), agora: () => tempo
     }));
-    for (const rota of ['admin','auth','tarologos','consultas']) app.use('/' + rota, require('../../src/routes/' + rota + '.routes'));
+    for (const rota of ['admin','auth','tarologos','consultas','avaliacoes']) app.use('/' + rota, require('../../src/routes/' + rota + '.routes'));
     app.use('/clientes', require('../../src/routes/cliente.routes'));
     app.use(require('../../src/middlewares/erro.middleware'));
     const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });

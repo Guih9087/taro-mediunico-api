@@ -14,6 +14,7 @@ function criarAvaliacao(req, res, next) {
         const consulta = consultas.find(c => c.id === id);
         if (!consulta) throw erroHttp(404, 'Consulta não encontrada.');
         if (consulta.idCliente !== req.usuario.id) throw erroHttp(403, 'Você só pode avaliar suas consultas.');
+        if (require('../services/usuarios.service').profissionalDoCliente(req.usuario.id)?.id === consulta.idTarologo) throw erroHttp(403,'Você não pode avaliar seu próprio perfil.');
         if (consulta.status !== 'FINALIZADO') throw erroHttp(409, 'Apenas consultas finalizadas podem ser avaliadas.');
         if (avaliacoes.some(a => a.idConsulta === id)) throw erroHttp(409, 'Consulta já avaliada.');
         const avaliacao = {
@@ -24,16 +25,4 @@ function criarAvaliacao(req, res, next) {
         res.status(201).json({ mensagem: 'Avaliação enviada com sucesso!', avaliacao });
     } catch (erro) { next(erro); }
 }
-
-function listarAvaliacoesTarologo(req, res, next) {
-    try {
-        const id = idPositivo(req.params.idTarologo);
-        const lista = avaliacoes.filter(a => a.idTarologo === id)
-            .map(({ idCliente, ...dadosPublicos }) => dadosPublicos);
-        const soma = lista.reduce((total, a) => total + a.nota, 0);
-        res.json({ idTarologo: id, mediaNotas: lista.length ? Number((soma / lista.length).toFixed(1)) : 0,
-            totalAvaliacoes: lista.length, avaliacoes: lista });
-    } catch (erro) { next(erro); }
-}
-
-module.exports = { criarAvaliacao, listarAvaliacoesTarologo, avaliacoes };
+module.exports = { criarAvaliacao, avaliacoes };

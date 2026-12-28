@@ -1,3 +1,4 @@
+import { reputacao } from './avaliacoes.mjs';
 import { resumoOferta } from './oferta.mjs';
 import { requisitar } from './api.mjs';
 import { sessao } from './session.mjs';
@@ -18,7 +19,7 @@ export function detalhesProfissional(id, signal) {
     const alvo = el('section', { class: 'shell section professional-page' });
     carregar(alvo, signal, () => requisitar('/tarologos/' + id, { signal }), p => {
         const tipo = sessao.ler()?.usuario.tipo;
-        return el('div', {}, ficha(p), el('div', { class: 'actions' }, link('Voltar ao catálogo', '#/catalogo', 'button button-outline'),
+        return el('div', {}, ficha(p), reputacao('PUBLICO',signal,p.id), el('div', { class: 'actions' }, link('Voltar ao catálogo', '#/catalogo', 'button button-outline'),
             sessao.ler()?.usuario.idProfissional === id ? aviso('Este é seu perfil profissional.') :
             disponivelParaAgendar(p) && (!tipo || tipo === 'CLIENTE') ? link(tipo ? 'Agendar consulta' : 'Entrar e agendar', '#/agendar/' + id) :
                 el('p', { class: 'muted' }, tipo && tipo !== 'CLIENTE' ? 'O agendamento é exclusivo do perfil cliente.' : 'Escolha outro profissional disponível.')));

@@ -293,6 +293,14 @@ module.exports = async ({ base, senha, db }, { dupla, candidataNova }) => {
         await seguranca.getByText('Encerrar outras sessões',{exact:true}).click();
         await seguranca.getByText('Confirmar encerramento').click();
         await seguranca.getByText('Sessões ativas (1)',{exact:true}).waitFor();
+        await titular.setViewportSize({width:375,height:812});
+        await titular.goto(base+'/index.html#/profissional/'+dupla.id);
+        await titular.getByText('Reputação',{exact:true}).click();
+        const reputacao = titular.locator('details.panel-section').filter({hasText:'Reputação'});
+        await reputacao.getByText(/Ótima experiência/).waitFor();
+        assert.ok(await reputacao.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+        if (process.env.CAPTURAS_CICLOS) await reputacao.screenshot({
+            path:path.join(process.env.CAPTURAS_CICLOS,'03-reputacao.png')});
         await titular.close();
         console.log('OK Segurança da conta e ficha nas quatro larguras, filtros, confirmação e revogação');
         assert.deepEqual(erros,[]);

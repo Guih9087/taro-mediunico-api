@@ -1,0 +1,3 @@
+ALTER TABLE `Avaliacao`
+    ADD COLUMN `moderacao` VARCHAR(16) NOT NULL DEFAULT 'PUBLICO',
+    ADD COLUMN `motivoDenuncia` VARCHAR(24) NULL;

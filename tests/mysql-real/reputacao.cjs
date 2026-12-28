@@ -1,0 +1,28 @@
+'use strict';
+const assert = require('node:assert/strict');
+module.exports = async ({db,tc,adm,admin,pedir,senha},{dupla,recebida})=>{
+    const rota = '/avaliacoes';
+    const tp = (await pedir(null,'/auth/login',{email:dupla.email,senha,perfil:'TAROLOGO'})).token;
+    const publica = () => pedir(null,rota+'/tarologo/'+dupla.id);
+    const antes = await publica();
+    assert.equal(antes.mediaNotas,5);
+    assert.equal(antes.totalAvaliacoes,1);
+    assert.deepEqual(antes.distribuicao,[0,0,0,0,1]);
+    const a = antes.avaliacoes[0];
+    assert.deepEqual(Object.keys(a).sort(),['comentario','denunciavel','id','nota']);
+    assert.equal((await pedir(tc,rota+'/minhas')).avaliacoes[0].idConsulta,recebida);
+    assert.deepEqual((await pedir(tp,rota+'/minhas')).avaliacoes,[a]);
+    await pedir(tc,rota,{idConsulta:recebida,nota:2},409);
+    await pedir(tc,rota+'/denuncias',undefined,403);
+    const base = rota+'/'+a.id;
+    await pedir(tp,base+'/denunciar',{motivo:'PRIVACIDADE'});
+    assert.equal((await publica()).avaliacoes[0].comentario,'');
+    assert.equal((await pedir(adm,rota+'/denuncias')).avaliacoes[0].motivo,'PRIVACIDADE');
+    await pedir(tp,base+'/moderar',{decisao:'OCULTO'},403);
+    const decidir = ()=>pedir(adm,base+'/moderar',{decisao:'OCULTO'},0);
+    assert.deepEqual((await Promise.all([decidir(),decidir()])).sort(),[200,409]);
+    assert.equal((await publica()).mediaNotas,5);
+    assert.equal((await publica()).avaliacoes[0].comentario,'');
+    assert.equal(await db.eventoSeguranca.count({where:{usuarioId:2,tipo:'COMENTARIO_OCULTO',administradorId:admin.id}}),1);
+    console.log('OK reputação, autoria, privacidade e decisão administrativa única');
+};

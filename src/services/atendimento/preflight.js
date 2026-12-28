@@ -16,6 +16,7 @@ function verificarClient(prisma, Prisma, { mesa = false } = {}) {
     const referencia = mesa ? 'prisma/candidatos/mesa-astral-v1/schema.prisma' : 'prisma/atendimento.schema.prisma';
     const ativo = normal(ler('prisma/schema.prisma'));
     const base = mesa ? ativo.split('// Cadastro profissional.')[0]
+        .replace('  moderacao String @default("PUBLICO") @db.VarChar(16)\n  motivoDenuncia String? @db.VarChar(24)\n', '')
         .replace('  oferta Json?\n', '')
         .replace('  sessoes SessaoConta[]\n  eventosSeguranca EventoSeguranca[] @relation("Alvo")\n  atosAdmin EventoSeguranca[] @relation("Autor")\n', '')
         .replace('  acessoConta AcessoConta?\n  cadastroProfissional CadastroProfissional?\n  revisoesProfissionais EventoProfissional[]\n', '').trim() : ativo.trim();
@@ -56,7 +57,7 @@ async function verificarBanco(prisma, { conta = 'taro_dev', completo = true, ini
         contrato = await require('../../db/estrutura-mesa').verificarEstrutura(prisma, { cadastro: true, banco: 'taromediunico_dev' });
         // As mesmas verificações financeiras continuam sobre as onze tabelas originais.
         // O contrato integral acima já conferiu tipo e nulabilidade das adições.
-        const adicionais = new Set(['perfiltarologo.oferta']);
+        const adicionais = new Set(['perfiltarologo.oferta','avaliacao.moderacao','avaliacao.motivodenuncia']);
         estrutura.colunas = estrutura.colunas.filter(c=>!adicionais.has((c.tabela+'.'+c.nome).toLowerCase()));
         const novas = new Set(['sessaoconta','eventoseguranca','envioprofissional','orientacaoprofissional','acessoconta','cadastroprofissional','arquivoprofissional','assinaturaprofissional','eventoprofissional','mesaastral','tiragemastral','cartatiragemastral','posicaomesaastral','operacaomesaastral']);
         estrutura = Object.fromEntries(Object.entries(estrutura).map(([k,v]) => [k,

@@ -20,3 +20,7 @@ O teste usa os serviços persistentes com coordenador local, socket Unix privado
 ## Ciclo 02 — Perfis profissionais
 
 A migração 20261228000000_oferta adiciona PerfilTarologo.oferta opcional. A validação utiliza os nove métodos da biblioteca e distingue experiência zero de desconhecida. Preservamos nomes, textos, aprovações e envios legados.
+
+## Ciclo 03 — Avaliações e reputação
+
+A migração 20261228010000_moderacao estende Avaliacao. A consulta pública e o histórico recebido omitem cliente, consulta e data. Denúncias suspendem a exibição do comentário até decisão. A transação de moderação registra o administrador, a decisão e o identificador da avaliação, sem copiar o texto.

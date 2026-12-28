@@ -1,5 +1,8 @@
 # Continuidade do Tarô Mediúnico
 
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 03](CICLO-03.md) validado. A seguir — Favoritos. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/56afdde82ccc8ce6595ac7573527716f04124581)
+
+
 **Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 02](CICLO-02.md) validado. A seguir — Avaliações e reputação. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/a8aa3d220063ae6b535cae94f0165b7ad478703d)
 
 **Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 01](CICLO-01-SEGURANCA.md) validado. Próximo passo — Perfis profissionais. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/82aa7995ce758b186156be7fd89742a20ccf7a16)

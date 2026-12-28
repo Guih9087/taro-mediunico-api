@@ -29,3 +29,7 @@ node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fech
 ## Ciclo 02 — Perfis profissionais
 
 491 testes Linux e cadastro, histórico e Chromium aprovados. Corrigido conflito na troca sintética de baralho e método. Após timeout de navegação, fechamos abas já verificadas e validamos o filtro Libras em 375 e 1280 px.
+
+## Ciclo 03 — Avaliações e reputação
+
+493 testes Linux aprovados. Prisma, check, Central API e Chromium passaram com nove migrações, incluindo dois moderadores concorrentes simulados pela mesma conta e privacidade na ficha pública em 375 px.
