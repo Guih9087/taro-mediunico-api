@@ -1,14 +1,51 @@
-# Ciclo 01
-Base publicada 85e6cfc. Existem JWT, versão global da conta, desconexão local, candidaturas versionadas e ficha administrativa.
+# Ciclo 01 — Segurança e gestão de contas
 
-- EM ANDAMENTO 1.1 e 1.2 — persistência de eventos, auditoria e retenção.
-- PENDENTE 1.3 a 1.5 — sessão individual, revogação HTTP e Socket.IO e indicadores.
-- PENDENTE 1.6 e 1.7 — Minha conta e aba Segurança, filtros e paginação.
+**AGUARDANDO REVISÃO MANUAL** na [branch exclusiva](https://github.com/Guih9087/taro-mediunico-api/tree/feature/ciclo-01-seguranca). A integração permanece em `85e6cfccda1b40ea7c65650c77ae2b8f64cfa8fa`. Último commit de implementação validado e confirmado no GitHub em `c51e6b0a0f14f0317add1a767b7a3cdbb6ba8255`. A ponta remota inclui também a documentação.
 
-Próxima tarefa — revisar os contratos do banco e criar migração incremental. Preservar as regras financeiras e o histórico profissional.
-VALIDADO — estrutura de 25 modelos e 7 migrações. Base c267531 confirmada no GitHub. Próximo passo — conectar os serviços de eventos.
-IMPLEMENTADO 1.1–1.3 — emissão, histórico, auditoria de ficha e decisões, HTTP e sockets. Última base verificada d5be036. Próxima etapa — consultas paginadas e comandos de revogação.
-VALIDADO 1.4–1.5 — rotas de segurança e painel com filtros, retenção opcional e indicadores. Base f31c6e8 confirmada. Próximo passo — interfaces.
-VALIDADO 1.6 e 1.7 — componente compartilhado seguranca.mjs em conta.mjs e ficha-cadastro.mjs, CSS da Central, logout e último login. Base e4a0f61 publicada. Próximo passo — compatibilidade dos executores sintéticos e revisão final.
+## Entregas
 
-VALIDADO — revisão da autenticação, sessão nas fixtures Prisma e limpeza transacional de contas sintéticas. Base 2e5b5b6 confirmada no remoto. Próximo passo — consolidar evidências e instruções de revisão.
+| Etapa | Estado | Resultado |
+| --- | --- | --- |
+| 1.1 | VALIDADO | Histórico por conta desde a migração, expiração detectada, retenção opcional e recuperação em outro processo |
+| 1.2 | VALIDADO | Vínculo com decisões e revisões profissionais, bloqueios, consultas protegidas e negativas autenticadas |
+| 1.3 | VALIDADO | JWT com sid, versão global, mudança de perfil, identificação aproximada e controle da atividade |
+| 1.4 | VALIDADO | Revogação individual e em grupo com escopo, confirmação administrativa, motivo e desconexão |
+| 1.5 | VALIDADO | Indicadores configuráveis para revisão humana |
+| 1.6 | VALIDADO | Minha conta com último acesso, contatos, senha, sessões e histórico do titular |
+| 1.7 | VALIDADO | Ficha com oito abas, alertas, filtros, paginação e ações administrativas |
+
+## Como os módulos se comunicam
+
+- A sétima migração `20261223000000_seguranca` adiciona SessaoConta e EventoSeguranca ligados a Usuario. Preserva os seis arquivos anteriores e as candidaturas. Não cria eventos retroativos. Tokens anteriores exigem nova entrada.
+- Em `src/services`, perfis.service chama abrir em seguranca-conta. O middleware verificarToken usa validar no HTTP e no chat. A troca de perfil conserva o identificador e a validade. Acesso e cadastro gravam eventos no fluxo das alterações.
+- As rotas de segurança chamam painel em painel-seguranca e revogar em seguranca-conta. encerrar faz a atualização condicional e registra o evento antes de sessoes.service desconectar os sockets correspondentes. Os serviços financeiros não recebem comandos novos.
+- Em `public/js/celestial`, conta e ficha-cadastro compartilham painelSeguranca. Os dados administrativos exigem permissão no servidor. Ver [decisões](DECISOES-TECNICAS.md) e [testes](TESTES.md).
+
+## Retomar no Ubuntu ou na nuvem
+
+No clone oficial, confira o remoto e a árvore de trabalho. Na nuvem, entre em `/workspace/taro-mediunico-api` e use `export PATH=/workspace/.taro-cloud/node_modules/.bin:$PATH`. Consulte a ponta publicada a cada nova tarefa.
+
+```bash
+git status --short --branch
+git remote get-url origin
+ramo=feature/ciclo-01-seguranca
+git ls-remote origin "refs/heads/$ramo"
+git fetch origin "refs/heads/$ramo:refs/remotes/origin/$ramo"
+```
+
+Com árvore limpa e remoto conferido, use o trecho abaixo. Se houver divergência, preserve o trabalho local e examine o histórico antes de prosseguir.
+
+```bash
+if git show-ref --verify --quiet "refs/heads/$ramo"; then
+    git switch "$ramo" && git pull --ff-only origin "$ramo"
+else
+    git switch --track "origin/$ramo"
+fi
+git rev-parse HEAD "origin/$ramo"
+```
+
+Confira os dois hashes e siga a [instalação e suíte Linux](AMBIENTE-CLOUD.md) com npm ci --include=dev e geração local do Prisma. Execute a migração em banco descartável antes de testar. Nenhuma dependência de computador pessoal para a suíte Cloud.
+
+## Próximo ponto
+
+Revisar a migração e os critérios de retenção e alertas. Em duas sessões de uma conta sintética com ambos os perfis, conferir encerramento, reconexão e preservação da Mesa durante atendimento protegido em ambiente isolado. Comparar saldo, movimentos e histórico antes e depois. Validar toque em celular físico e DPAPI em Windows separadamente. Sem autorização para integrar ou publicar o site.

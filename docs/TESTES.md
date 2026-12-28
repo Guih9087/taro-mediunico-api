@@ -1,8 +1,23 @@
 # Validação do ciclo 01
-Ver [ambiente](AMBIENTE-CLOUD.md). Referência anterior de 484 aprovações Linux. PENDENTE — validar migração sobre seis versões, recuperação, autorização, revogação e responsividade. Usar somente MySQL descartável. DPAPI requer Windows e toque real requer aparelho físico.
-Migração 20261223000000_seguranca em prisma e contratos de src/db, preflight e scripts/mesa-mysql-isolado. Corrigidas duas falhas de referência (23 modelos e hash anterior) após revisar o diff. Prisma validado e gerado, 484/484 Linux e Central API em MySQL com 25 tabelas, 216 colunas, 74 índices, 38 FKs e 36 checks.
-Sessões — 484 Linux após adaptar os simuladores que assinavam tokens sem sessão, mais dois testes específicos de expiração, migração e retenção. Central API passou com leitura de sessão e evento por outro processo Node.
-Passaram quatro testes de segurança, check, MySQL de acesso, cadastro e Central API. Corrigido o envio de corpo nulo pelo cliente GET do novo teste. Revogação simultânea produziu um único registro, desconectou o socket e recusou HTTP e reconexão. Consulta em memória preservou o outro participante.
-488 Linux, Central Chromium com as duas interfaces em 375/768/1280/1920, cadastro:historico, cadastro:ui e banco vazio (--vazio) passaram. Capturas sintéticas fora do Git.
 
-VALIDADO — 489/489 Linux, incluindo limpeza protegida das relações novas. Validação e geração offline, check, Central API e Chromium e acesso MySQL passaram novamente. Conferidas as respostas indistinguíveis para e-mail inexistente e senha errada, a auditoria persistente de consulta protegida e a revogação administrativa em grupo. Os executores opcionais de precisão e Mesa durável passaram por verificação sintática, sem conexão TCP.
+**VALIDADO** no Codex Cloud Linux com Node 24.24.0, npm 11.21.3, Prisma 6.19.3, MySQL Community 8.4.13, Chromium 156 e Playwright Core 1.66.0. Reprodução no [guia](AMBIENTE-CLOUD.md). Todos os dados de teste são sintéticos.
+
+| Execução | Resultado observado |
+| --- | --- |
+| db:validate:offline, db:generate:offline, check | Passaram. O check verifica server.js. Também houve verificação de sintaxe dos módulos alterados |
+| node --test com filtro Linux | 489 aprovados, zero falhas. Base de 484 e cinco testes adicionais. DPAPI e ACL excluídos |
+| node tests/mysql-real/cadastro.cjs --vazio | Sete migrações sem usuários nem eventos artificiais |
+| test:central -- --api | Migração incremental com legado, controle de acesso, dados protegidos, auditoria, concorrência e revogação em grupo |
+| test:central | API e Chromium, oito abas, foco, filtros, isolamento de respostas atrasadas e encerramento de sessões. Minha conta e Central em 375, 768, 1280 e 1920 px |
+| test:cadastro, test:cadastro:historico, test:cadastro:ui | Passaram em instâncias descartáveis durante o ciclo |
+| node tests/mysql-real/cadastro.cjs --acesso | Recuperação, contatos simulados, alteração de senha, JWT e dois sockets revogados |
+
+A validação do MySQL conferiu 25 tabelas da aplicação, 216 colunas, 74 índices, 38 FKs e 36 checks efetivos. O executor aplicou a sétima migração sobre as seis anteriores com registros legados. Outro processo Node com novo Prisma Client leu eventos e sessões no mesmo MySQL. Isso cobre reinício do processo da aplicação, sem reiniciar o servidor de banco.
+
+Em MySQL, duas revogações concorrentes encerraram uma sessão uma única vez. O socket fechou, a reconexão falhou e o HTTP devolveu 401. Outra sessão continuou válida. A resposta para e-mail desconhecido e senha errada foi idêntica. A suíte Linux cobre também carteiras, agendamentos, atendimento e Mesa. O teste específico de revogação com o outro participante em sala usou memória. A regressão de acesso e as duas modalidades da Central foram repetidas após a revisão do login.
+
+## Correções e limites
+
+Foram corrigidas expectativas de contagem e hash após revisão do schema, fixtures com JWT sem sessão e corpo nulo em GET no novo teste. A limpeza simulada recusa auditoria externa e preserva sessões de outras contas. Nenhuma falha pendente nas execuções acima.
+
+AGUARDANDO REVISÃO MANUAL — DPAPI e ACL no Windows, celular físico e atendimento protegido com a Mesa persistente durante revogação. Os executores TCP opcionais agendamento-precisao e mesa-metodos-duravel tiveram adaptação e checagem de sintaxe, sem conexão com banco pessoal. As capturas de Chromium ficaram fora do Git. Nenhum envio real de mensagem ou pagamento.

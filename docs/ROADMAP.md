@@ -1,2 +1,2 @@
 # Desenvolvimento
-EM ANDAMENTO — [Ciclo 01](CICLO-01-SEGURANCA.md). A entrega termina com regressão em Linux, MySQL descartável e Chromium e revisão manual. Escopo restrito a segurança e contas.
+AGUARDANDO REVISÃO MANUAL — [Ciclo 01](CICLO-01-SEGURANCA.md). Etapas 1.1 a 1.7 implementadas e testadas em Linux, MySQL descartável e Chromium. Próximo passo — revisar a entrega antes de qualquer integração.

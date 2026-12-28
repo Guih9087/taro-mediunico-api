@@ -1,6 +1,6 @@
 # Ambiente de desenvolvimento e testes
 
-Referência de 23/12/2026 para preparar o Codex Cloud. Os comandos foram validados no Ubuntu local, em clone isolado, exceto os procedimentos de provisionamento TCP e inicialização da API. A nuvem ainda não foi configurada.
+Na branch do ciclo 01, a suíte Linux e a Central foram validadas no Codex Cloud com Chromium 156. Consulte a [continuidade do ciclo](CICLO-01-SEGURANCA.md) para atualizar o clone. O provisionamento TCP pessoal fica fora da suíte Cloud.
 
 ## Ferramentas
 
@@ -27,10 +27,10 @@ npm ci --include=dev
 npm run db:validate:offline
 npm run db:generate:offline
 npm run check
-node --test --test-skip-pattern='^Helpers locais: DPAPI e ACL' tests/*.test.js
+SystemRoot=/ LOCALAPPDATA="$HOME" node --test --test-skip-pattern='^Helpers locais: DPAPI e ACL' tests/*.test.js
 ```
 
-A geração cria o Prisma Client para a plataforma atual sem conectar ao banco. Não copie `node_modules` de outra máquina. O filtro exclui apenas o teste de DPAPI e ACL em `tests/mesa-astral-mysql-guardiao.test.js`. Execute `npm test` em Windows com `powershell.exe` para incluir essa validação. A referência Linux é de 484 testes aprovados.
+A geração cria o Prisma Client para a plataforma atual sem conectar ao banco. Não copie `node_modules` de outra máquina. O filtro exclui apenas o teste de DPAPI e ACL em `tests/mesa-astral-mysql-guardiao.test.js`. Execute `npm test` em Windows com `powershell.exe` para incluir essa validação. As duas variáveis do comando valem apenas para os testes simulados. Na nuvem foi usado LOCALAPPDATA=/workspace/.taro-cloud. A referência deste ciclo é de 489 aprovações Linux.
 
 ## Banco descartável e Central Administrativa
 
@@ -40,6 +40,7 @@ Use caminhos absolutos. Os exemplos abaixo pressupõem que os binários já est�
 export MYSQL_HOME=/opt/mysql-8.4.13
 export CHROME_BIN=/usr/bin/google-chrome
 export TMPDIR="$(mktemp -d /tmp/taro.XXXXXXXX)"
+export NODE_DISABLE_COMPILE_CACHE=1
 LD_LIBRARY_PATH="$MYSQL_HOME/usr/lib/x86_64-linux-gnu" "$MYSQL_HOME/bin/mysqld" --no-defaults --version
 "$MYSQL_HOME/bin/mysql" --no-defaults --version
 "$MYSQL_HOME/bin/mysqladmin" --no-defaults --version
@@ -48,19 +49,19 @@ npm run test:central -- --api
 npm run test:central
 ```
 
-Cada execução de [cadastro.cjs](../tests/mysql-real/cadastro.cjs) cria sua própria instância. O executor inicializa um diretório de dados vazio, desativa a rede MySQL e o MySQL X e usa um socket privado. Cria `taromediunico_dev` com `utf8mb4_unicode_ci`, aplica as três primeiras migrações com Prisma Migrate Deploy, insere exemplos sintéticos de versões anteriores e aplica as outras três em sequência. Ao final, confere o esquema, encerra o servidor e remove os dados temporários. A referência é de seis migrações e 23 tabelas da aplicação. Não é necessário importar um backup nem executar seed.
+Cada execução de [cadastro.cjs](../tests/mysql-real/cadastro.cjs) cria sua própria instância. O executor inicializa um diretório de dados vazio, desativa a rede MySQL e o MySQL X e usa um socket privado. Cria `taromediunico_dev` com `utf8mb4_unicode_ci`, aplica as três primeiras migrações com Prisma Migrate Deploy, insere exemplos sintéticos de versões anteriores e aplica as outras quatro em sequência. Ao final, confere o esquema, encerra o servidor e remove os dados temporários. A referência é de sete migrações e 25 tabelas da aplicação. Não é necessário importar um backup nem executar seed.
 
 O ambiente precisa permitir iniciar `mysqld --daemonize`, criar sockets e abrir portas HTTP efêmeras em loopback. O teste completo exige Chrome com sandbox habilitado para o usuário comum. Se o ambiente restringir o navegador, execute a variante `--api` e registre a interface como pendente. Ela cobre larguras de 375, 768, 1280 e 1920 pixels no teste completo. Para capturas opcionais, aponte `CAPTURAS_CENTRAL` para fora do repositório.
 
 Testes adicionais disponíveis são `npm run test:cadastro`, `npm run test:cadastro:historico` e `npm run test:cadastro:ui`.
 
-## Aplicar as seis migrações em um banco vazio sem dados de teste
+## Aplicar as sete migrações em um banco vazio sem dados de teste
 
 Este fluxo separado exige uma instância descartável previamente provisionada e exclusiva. Confirme que o destino não é a instância pessoal antes de continuar.
 
 1. Disponibilize MySQL 8.4.13 em `127.0.0.1:3307` com os bancos vazios `taromediunico_dev` e `taromediunico_shadow`. Confira as permissões em [mysql-databases.sql](../scripts/mysql-databases.sql). O arquivo contém um bloqueio intencional contra execução em lote.
 2. Injete no processo de migração as variáveis temporárias `DATABASE_URL` e `SHADOW_DATABASE_URL` para a conta `taro_migrate`, respectivamente no banco principal e no auxiliar. Use o formato canônico de [criarUrl](../src/db/destinos.js). As duas conexões são verificadas antes do deploy.
-3. Execute `npm run db:deploy` na raiz. Confira se as seis entradas de `_prisma_migrations` têm `finished_at` preenchido e `rolled_back_at` nulo. Encerre o processo com as variáveis temporárias. Preserve as barreiras de destino se o ambiente só oferecer um banco remoto ou outra porta.
+3. Execute `npm run db:deploy` na raiz. Confira se as sete entradas de `_prisma_migrations` têm `finished_at` preenchido e `rolled_back_at` nulo. Encerre o processo com as variáveis temporárias. Preserve as barreiras de destino se o ambiente só oferecer um banco remoto ou outra porta.
 
 ## Configuração da API e limites da validação
 
