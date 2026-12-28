@@ -10,6 +10,7 @@ const { transacaoSegura } = require('../db/helpers');
 
 router.use((req, res, next) => { res.set('Cache-Control', 'private, no-store'); next(); });
 router.post('/login', limitarLogin, login);
+router.use('/seguranca', require('./seguranca.routes').montar());
 router.get('/sessao', autenticar, (req, res) => res.json(req.usuario));
 router.post('/area', autenticar, permitirPerfis('CLIENTE','TAROLOGO'), async (req, res) => {
     apenasCampos(req.body, ['perfil']);

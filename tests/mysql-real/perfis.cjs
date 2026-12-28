@@ -13,6 +13,9 @@ module.exports = async function validarPerfis({ db, base, pedir, tc, tb, adm, cr
     const tp = pro.token;
     assert.equal((await pedir(tp, '/auth/area', { perfil: 'CLIENTE' })).usuario.id, id);
     assert.equal((await pedir(tc, '/auth/area', { perfil: 'TAROLOGO' })).usuario.statusProfissional, 'APROVADO');
+    const area = (await pedir(tp,'/auth/area',{perfil:'CLIENTE'})).token;
+    const atual = async token => (await pedir(token,'/auth/seguranca')).sessoes.find(s=>s.atual).id;
+    assert.equal(await atual(tp),await atual(area));
     assert.deepEqual(await pedir(tp, '/consultas/minhas'), []);
     await pedir(tp, '/clientes/saldo', undefined, 403);
     await pedir(tp, '/tarologos/' + id, { valorMinuto: 2, disponivel: true }, 200, 'PUT');

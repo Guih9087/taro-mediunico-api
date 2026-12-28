@@ -5,18 +5,21 @@ const { jwtSecret } = require('../config');
 const { usandoMySQL, prisma } = require('../db/client');
 
 async function verificarToken(token, banco = prisma) {
-    const decoded = jwt.verify(token, jwtSecret(), { algorithms: ['HS256'], ignoreExpiration: true });
-    if (!Number.isSafeInteger(decoded?.exp) || typeof decoded.sid !== 'string' || decoded.sid.length !== 36)
+    let decoded;
+    try {
+        decoded = jwt.verify(token, jwtSecret(), { algorithms: ['HS256'] });
+    } catch (erro) {
+        // jsonwebtoken só informa expiração depois de verificar a assinatura.
+        if (erro instanceof jwt.TokenExpiredError && banco === prisma) {
+            const d = jwt.decode(token);
+            if (Number.isSafeInteger(d?.id) && typeof d.sid === 'string' && d.sid.length === 36)
+                await require('../services/seguranca-conta').revogar(banco, d.id, d.tipo, { id: d.sid, motivo: 'EXPIRACAO' });
+        }
+        throw erro;
+    }
+    if (!Number.isSafeInteger(decoded?.exp) || typeof decoded.sid !== 'string' || decoded.sid.length !== 36 ||
+        !Number.isSafeInteger(decoded.id) || !['CLIENTE', 'TAROLOGO', 'ADMIN'].includes(decoded.tipo))
         throw new Error('Entre novamente');
-    if (!decoded || !Number.isSafeInteger(decoded.id) || !['CLIENTE', 'TAROLOGO', 'ADMIN'].includes(decoded.tipo)) {
-        throw new Error('Identidade inválida');
-    }
-    if (decoded.exp * 1000 <= Date.now()) {
-        // Somente após autenticar a assinatura. Uma transação externa pode sofrer rollback.
-        if (banco === prisma) await require('../services/seguranca-conta').revogar(banco, decoded.id, decoded.tipo,
-            { id: decoded.sid, motivo: 'EXPIRACAO' });
-        throw new Error('Sessão expirada');
-    }
     const conta = await buscarConta(decoded, banco, decoded.sid);
     if (!conta || conta.email !== decoded.email || (decoded.versao ?? 0) !== (conta.acessoConta?.versaoSessao ?? 0)) throw new Error('Conta indisponível');
     const usuario = projetar(conta, decoded.tipo);

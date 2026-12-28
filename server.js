@@ -117,6 +117,13 @@ if (require.main === module) {
     const host = process.env.HOST || '127.0.0.1';
     (async () => {
         await inicializarAplicacao();
+        const seguranca = require('./src/services/seguranca-conta');
+        if (seguranca.numero('SEGURANCA_RETENCAO_DIAS', 0)) {
+            const limpar = () => seguranca.reter(prisma).catch(() => console.error('Falha na retenção de segurança.'));
+            const tarefa = setInterval(limpar, 86400000);
+            tarefa.unref();
+            server.once('close', () => clearInterval(tarefa));
+        }
         if (usandoMySQL && require('./src/services/cadastro/fluxo').habilitado()) {
             const parar = require('./src/routes/cadastro.routes').iniciarLimpeza(prisma);
             server.once('close', parar);

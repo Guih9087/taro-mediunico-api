@@ -132,7 +132,7 @@ async function testar(db) {
         const conta = await db.usuario.update({ where: { id: 2 }, data: { saldoCentavos: 12345, senha: bcrypt.hashSync(senha, 10) } });
         const tc = await login(conta.email);
         if (process.argv.includes('--central')) {
-            await require('./seguranca.cjs')({db,tc});
+            await require('./seguranca.cjs')({db,tc,adm,pedir,login,base});
             return await require('./central.cjs')({ base, db, pedir, senha, admin, adm, outroAdm, tc, login, docs });
         }
         const saldo = await pedir(tc, '/clientes/saldo'), historico = await pedir(tc, '/consultas/minhas');

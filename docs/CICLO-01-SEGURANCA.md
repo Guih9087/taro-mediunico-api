@@ -8,3 +8,4 @@ Base publicada 85e6cfc. Existem JWT, versão global da conta, desconexão local,
 Próxima tarefa — revisar os contratos do banco e criar migração incremental. Preservar as regras financeiras e o histórico profissional.
 VALIDADO — estrutura de 25 modelos e 7 migrações. Base c267531 confirmada no GitHub. Próximo passo — conectar os serviços de eventos.
 IMPLEMENTADO 1.1–1.3 — emissão, histórico, auditoria de ficha e decisões, HTTP e sockets. Última base verificada d5be036. Próxima etapa — consultas paginadas e comandos de revogação.
+VALIDADO 1.4–1.5 — rotas de segurança e painel com filtros, retenção opcional e indicadores. Base f31c6e8 confirmada. Próximo passo — interfaces.
