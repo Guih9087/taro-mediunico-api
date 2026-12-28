@@ -1,4 +1,5 @@
 # Continuidade do Tarô Mediúnico
+EM ANDAMENTO — [Ciclo de segurança](CICLO-01-SEGURANCA.md) em `feature/ciclo-01-seguranca`. Consultar o remoto antes de retomar.
 
 **Preparação para desenvolvimento em nuvem · 23/12/2026** · Branch `integracao/publicacao-taromediunico` · [PR #1](https://github.com/Guih9087/taro-mediunico-api/pull/1)
 

@@ -1,0 +1,8 @@
+# Ciclo 01
+Base publicada 85e6cfc. Existem JWT, versão global da conta, desconexão local, candidaturas versionadas e ficha administrativa.
+
+- EM ANDAMENTO 1.1 e 1.2 — persistência de eventos, auditoria e retenção.
+- PENDENTE 1.3 a 1.5 — sessão individual, revogação HTTP e Socket.IO e indicadores.
+- PENDENTE 1.6 e 1.7 — Minha conta e aba Segurança, filtros e paginação.
+
+Próxima tarefa — revisar os contratos do banco e criar migração incremental. Preservar as regras financeiras e o histórico profissional.
