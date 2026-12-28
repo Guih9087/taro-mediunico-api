@@ -49,3 +49,9 @@ Confira os dois hashes e siga a [instalação e suíte Linux](AMBIENTE-CLOUD.md)
 ## Próximo ponto
 
 Revisar a migração e os critérios de retenção e alertas. Em duas sessões de uma conta sintética com ambos os perfis, conferir encerramento, reconexão e preservação da Mesa durante atendimento protegido em ambiente isolado. Comparar saldo, movimentos e histórico antes e depois. Validar toque em celular físico e DPAPI em Windows separadamente. Sem autorização para integrar ou publicar o site.
+
+## Validação na branch contínua
+
+Revogação durante atendimento protegido validada no MySQL descartável. O outro participante permaneceu conectado. Uma sessão nova recuperou a mesma Mesa, com duas cartas ocultas. A política definitiva de retenção segue pendente.
+
+node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fechamento duplicado do Prisma. Sete migrações, débito único e evento de revogação conferidos antes e depois de reiniciar mysqld e abrir novo cliente.

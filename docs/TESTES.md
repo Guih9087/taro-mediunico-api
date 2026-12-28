@@ -21,3 +21,7 @@ Em MySQL, duas revogações concorrentes encerraram uma sessão uma única vez. 
 Foram corrigidas expectativas de contagem e hash após revisão do schema, fixtures com JWT sem sessão e corpo nulo em GET no novo teste. A limpeza simulada recusa auditoria externa e preserva sessões de outras contas. Nenhuma falha pendente nas execuções acima.
 
 AGUARDANDO REVISÃO MANUAL — DPAPI e ACL no Windows, celular físico e atendimento protegido com a Mesa persistente durante revogação. Os executores TCP opcionais agendamento-precisao e mesa-metodos-duravel tiveram adaptação e checagem de sintaxe, sem conexão com banco pessoal. As capturas de Chromium ficaram fora do Git. Nenhum envio real de mensagem ou pagamento.
+
+## Ciclo 01 — Segurança e gestão de contas
+
+node tests/mysql-real/cadastro.cjs --mesa-seguranca passou após corrigir o fechamento duplicado do Prisma. Sete migrações, débito único e evento de revogação conferidos antes e depois de reiniciar mysqld e abrir novo cliente.

@@ -1,2 +1,20 @@
-# Desenvolvimento
-AGUARDANDO REVISÃO MANUAL — [Ciclo 01](CICLO-01-SEGURANCA.md). Etapas 1.1 a 1.7 implementadas e testadas em Linux, MySQL descartável e Chromium. Próximo passo — revisar a entrega antes de qualquer integração.
+# Desenvolvimento contínuo
+
+Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/taro-mediunico-api/tree/feature/desenvolvimento-continuo), iniciada em [82aa799](https://github.com/Guih9087/taro-mediunico-api/commit/82aa7995ce758b186156be7fd89742a20ccf7a16). Consultar a ponta remota antes de retomar. Nenhum merge ou deploy.
+
+| Ciclo | Escopo | Estado |
+| --- | --- | --- |
+| 01 | Segurança e gestão de contas | VALIDADO |
+| 02 | Perfis profissionais | EM ANDAMENTO |
+| 03 | Avaliações e reputação | PENDENTE |
+| 04 | Favoritos | PENDENTE |
+| 05 | Agenda e disponibilidade | PENDENTE |
+| 06 | Notificações internas | PENDENTE |
+| 07 | Painel do cliente | PENDENTE |
+| 08 | Painel do tarólogo | PENDENTE |
+| 09 | Administração avançada | PENDENTE |
+| 10 | Patrocinadores | PENDENTE |
+| 11 | Desempenho e responsividade | PENDENTE |
+| 12 | Auditoria e regressão | PENDENTE |
+
+Preservar cobrança e regras comerciais. Só usar testes locais sintéticos. Pendências de revisão de produção, Windows e aparelho físico seguem em paralelo.

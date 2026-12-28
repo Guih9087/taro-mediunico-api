@@ -31,9 +31,10 @@ async function iniciar() {
     fs.cpSync(origem, dest, { recursive: true, filter: f => ![nova, acesso, historico, seguranca].includes(path.basename(f)) });
     const args = ['--no-defaults','--basedir=' + mysql,'--datadir=' + pasta + '/data','--log-error=' + pasta + '/mysql.log'];
     executar(mysql + '/bin/mysqld', [...args,'--initialize-insecure']);
-    executar(mysql + '/bin/mysqld', [...args,'--daemonize','--skip-networking','--skip-log-bin','--mysqlx=OFF',
+    const ligar = () => executar(mysql + '/bin/mysqld', [...args,'--daemonize','--skip-networking','--skip-log-bin','--mysqlx=OFF',
         '--secure-file-priv=NULL','--pid-file=' + pasta + '/pid','--socket=' + socket]);
-    try {
+    ligar();
+    async function validar() {
         executar(mysql + '/bin/mysql', cli, 'CREATE DATABASE taromediunico_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;');
         if (process.argv.includes('--vazio')) {
             for (const m of [nova,acesso,historico,seguranca])
@@ -74,9 +75,21 @@ async function iniciar() {
         try {
             const resultado = await require('../../src/db/estrutura-mesa').verificarEstrutura(db, { banco: nome, cadastro: true });
             console.log('Contrato conferido', resultado);
-            await testar(db);
+            if (!process.argv.includes('--mesa-seguranca')) return await testar(db);
+            return await require('./mesa-seguranca.cjs')(db);
         } finally { await db.$disconnect(); }
-    } finally {
+    }
+    async function rodar() {
+        const conferir = await validar();
+        if (conferir) {
+            const { PrismaClient } = require('@prisma/client');
+            executar(mysql + '/bin/mysqladmin', [...cli,'shutdown']);
+            ligar();
+            const novo = new PrismaClient({datasources:{db:{url}}});
+            try { await conferir(novo); } finally { await novo.$disconnect(); }
+        }
+    }
+    try { await rodar(); } finally {
         executar(mysql + '/bin/mysqladmin', [...cli,'shutdown']);
         fs.rmSync(pasta, { recursive: true });
     }

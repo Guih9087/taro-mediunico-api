@@ -1,5 +1,7 @@
 # Continuidade do Tarô Mediúnico
-AGUARDANDO REVISÃO MANUAL — [Ciclo de segurança](CICLO-01-SEGURANCA.md) em `feature/ciclo-01-seguranca`. Implementação publicada em `c51e6b0`. Consultar a ponta remota antes de retomar. [Resultados](TESTES.md) com 489 testes Linux aprovados. As seções abaixo são registros históricos.
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 01](CICLO-01-SEGURANCA.md) validado. Próximo passo — Perfis profissionais. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/82aa7995ce758b186156be7fd89742a20ccf7a16)
+
+Registro histórico — AGUARDANDO REVISÃO MANUAL — [Ciclo de segurança](CICLO-01-SEGURANCA.md) em `feature/ciclo-01-seguranca`. Implementação publicada em `c51e6b0`. Consultar a ponta remota antes de retomar. [Resultados](TESTES.md) com 489 testes Linux aprovados. As seções abaixo são registros históricos.
 
 **Preparação para desenvolvimento em nuvem · 23/12/2026** · Branch `integracao/publicacao-taromediunico` · [PR #1](https://github.com/Guih9087/taro-mediunico-api/pull/1)
 

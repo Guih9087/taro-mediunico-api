@@ -12,3 +12,7 @@ GET /auth/seguranca e GET /admin/usuarios/:id/sessoes usam o mesmo painel. A pri
 Filtros categoria, gravidade, resultado, dias (1, 7, 30 ou 90) e antes (ID exclusivo) paginam dez eventos por vez. Indicadores são sinais para revisão humana. SEGURANCA_JANELA_MINUTOS tem padrão 60. Variáveis SEGURANCA_LIMITE_ com sufixos LOGIN_FALHOU, RECUPERACAO_SOLICITADA, ACESSO_NEGADO e REVOGACAO têm padrões 5, 3, 3 e 2. Qualquer evento crítico sinaliza revisão. Nenhum bloqueio automático.
 
 SEGURANCA_RETENCAO_DIAS é opcional (1 a 3650). Desligada por padrão. O processo principal verifica a cada 24 horas quando ativada. Remove somente eventos antigos e sessões expiradas há mais que esse prazo. Não definir em produção sem deliberação de retenção. O histórico profissional segue sua política própria.
+
+## Ciclo 01 — Segurança e gestão de contas
+
+O teste usa os serviços persistentes com coordenador local, socket Unix privado e portas HTTP efêmeras. Aguarda saídas da sala antes de desligar o banco. Não executa o bootstrap TCP pessoal.
