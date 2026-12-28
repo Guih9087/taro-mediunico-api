@@ -28,7 +28,7 @@ No clone oficial, confira o remoto e a árvore de trabalho. Na nuvem, entre em `
 ```bash
 git status --short --branch
 git remote get-url origin
-ramo=feature/ciclo-01-seguranca
+ramo=feature/desenvolvimento-continuo
 git ls-remote origin "refs/heads/$ramo"
 git fetch origin "refs/heads/$ramo:refs/remotes/origin/$ramo"
 ```

@@ -1,4 +1,8 @@
-# Validação do ciclo 01
+# Validação do desenvolvimento contínuo
+
+Resultados por ciclo abaixo. Consulte o [guia atualizado](AMBIENTE-CLOUD.md) para os comandos e o [roadmap](ROADMAP.md) para o estado atual.
+
+## Registro original do ciclo 01
 
 **VALIDADO** no Codex Cloud Linux com Node 24.24.0, npm 11.21.3, Prisma 6.19.3, MySQL Community 8.4.13, Chromium 156 e Playwright Core 1.66.0. Reprodução no [guia](AMBIENTE-CLOUD.md). Todos os dados de teste são sintéticos.
 
@@ -65,3 +69,7 @@ test:central passou com MySQL e Chromium após restauração. Testes cobrem esco
 ## Ciclo 11 — Desempenho e responsividade
 
 node tests/mysql-real/cadastro.cjs --responsivo passou em 12 telas com MySQL. node tests/browser/responsivo.cjs passou na Mesa em memória com dois perfis. 320, 375, 390, 768, 1024, 1280 e 1920 px, Chromium com movimento reduzido. O teste inicial confundia cartas deslizáveis com excesso da página. Agora comprova o alcance de cada carta e mede a página separadamente.
+
+## Ciclo 12 — Auditoria e regressão
+
+Prisma validate e generate offline, check e 498 testes Linux aprovados, zero falhas. test:central com e sem --api, test:cadastro, test:cadastro:historico e test:cadastro:ui aprovados. Passaram também as variantes --vazio, --acesso, --acesso-ui, --retomada, --mesa-seguranca, --jornada e --responsivo de tests/mysql-real/cadastro.cjs. O contraste mínimo entre nove pares da paleta principal foi de 8,15 para 1. A captura mostrou um símbolo ausente no convite ao catálogo. Substituímos a seta por CSS e repetimos a matriz visual. DPAPI e ACL ficam para Windows.

@@ -34,7 +34,7 @@ export function inicio(signal,espaco) {
             el('div', { class: 'hero-copy' }, el('p', { class: 'eyebrow' }, 'TAROT · ESCUTA · AUTOCONHECIMENTO'),
                 el('h1', { id: 'hero-titulo' }, 'Clareza para', el('br'), 'o seu ', el('em', {}, 'agora.')),
                 el('p', { class: 'hero-description' }, 'Há caminhos que se revelam em uma boa conversa. Encontre profissionais de tarot e abra espaço para novas perspectivas.'),
-                el('div', { class: 'actions' }, el('a', { class: 'button', href: '#/catalogo' }, 'Encontre seu oráculo', el('span', { 'aria-hidden': 'true' }, ' ↗')),
+                el('div', { class: 'actions' }, el('a', { class: 'button', href: '#/catalogo' }, 'Encontre seu oráculo', el('span', { class:'seta-catalogo', 'aria-hidden':'true' })),
                     el('a', { class: 'text-link', href: '#/como-funciona' }, 'Como funciona →')),
                 el('p', { class: 'hero-note' }, 'No seu tempo. Com acolhimento. De onde você estiver.')),
             el('div', { class: 'hero-art' }, el('span', { class: 'orbit-label' }, 'UM NOVO OLHAR PARA O SEU UNIVERSO'),

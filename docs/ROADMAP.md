@@ -15,6 +15,6 @@ Branch exclusiva [feature/desenvolvimento-continuo](https://github.com/Guih9087/
 | 09 | Administração avançada | VALIDADO |
 | 10 | Patrocinadores | VALIDADO |
 | 11 | Desempenho e responsividade | VALIDADO |
-| 12 | Auditoria e regressão | EM ANDAMENTO |
+| 12 | Auditoria e regressão | VALIDADO |
 
 Preservar cobrança e regras comerciais. Só usar testes locais sintéticos. Pendências de revisão de produção, Windows e aparelho físico seguem em paralelo.

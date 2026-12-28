@@ -1,4 +1,6 @@
-# Segurança
+# Decisões técnicas
+
+## Segurança
 Usar o ID da conta como chave comum entre áreas. Preservar versaoSessao e verificar a sessão individual em paralelo à autorização de perfil. Restringir o histórico a códigos estruturados, sem texto livre, IP, token ou dados pessoais. Registrar somente a partir da implantação.
 
 ## Eventos e autenticação
@@ -56,3 +58,7 @@ Migração 20261228050000_patrocinadores, 13ª da sequência, cria Patrocinador.
 ## Ciclo 11 — Desempenho e responsividade
 
 Preservada a faixa focável da tiragem. Atalhos mantêm summary na ordem de Tab. Abrir avisos em até cinco segundos da última leitura evita nova consulta. Eventos e reconexões continuam atualizando o painel. Revisar contraste e toque também em dispositivos físicos.
+
+## Ciclo 12 — Auditoria e regressão
+
+O executor de jornada liga HTTP, Socket.IO e Prisma aos serviços de atendimento e Mesa em processo de teste com socket MySQL privado. A repetição do encerramento preservou um débito e o estorno devido. Um novo cliente após reinício de mysqld conferiu saldo, notificações, avaliação, mensagem e auditoria. Banco vazio e atualização de legado com 13 migrações, 28 tabelas, 239 colunas, 82 índices, 41 FKs e 36 checks efetivos. Sem alterações em política financeira ou de retenção.

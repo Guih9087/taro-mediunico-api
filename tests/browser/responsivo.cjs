@@ -36,7 +36,8 @@ async function testar({base,senha,mesa},dupla) {
             });
             if (problemas.length) erros.push([nome,width,problemas]);
             if (process.env.CAPTURAS_CICLOS && width===(mesa?1280:390)) {
-                await p.locator(sel).first().scrollIntoViewIfNeeded();
+                if (nome==='inicio') await p.evaluate(()=>window.scrollTo(0,0));
+                else await p.locator(sel).first().scrollIntoViewIfNeeded();
                 await p.screenshot({path:require('node:path').join(process.env.CAPTURAS_CICLOS,'11-'+nome+'.png')});
             }
         }
@@ -63,6 +64,19 @@ async function testar({base,senha,mesa},dupla) {
                 await abrir(c,rota);
                 await medir(c,rota.replace('/','-'),sel);
             }
+            const contraste=await c.evaluate(()=>{
+                const luminosidade=hex=>{
+                    const [r,g,b]=hex.trim().slice(1).match(/../g).map(hex=>{
+                        const v=parseInt(hex,16)/255;
+                        return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;
+                    });
+                    return 0.2126*r+0.7152*g+0.0722*b;
+                };
+                const cor=nome=>luminosidade(getComputedStyle(document.documentElement).getPropertyValue('--'+nome));
+                return ['text','muted','gold'].flatMap(f=>['night','surface','surface-light'].map(b=>(cor(f)+0.05)/(cor(b)+0.05)));
+            });
+            assert.ok(contraste.every(n=>n>=4.5));
+            console.log('Contraste mínimo da paleta',Math.min(...contraste).toFixed(2));
             await entrar(c,'c@example.test');
             await medir(c,'cliente','#favoritos a');
             await c.locator('.consulta-grupos').getByText('Histórico').click();

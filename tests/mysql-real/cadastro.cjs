@@ -116,6 +116,8 @@ async function testar(db) {
     process.env.CADASTRO_REVISORES = String(admin.id);
     const cliente = require.resolve('../../src/db/client');
     require.cache[cliente] = { id: cliente, filename: cliente, loaded: true, exports: { usandoMySQL: true, prisma: db } };
+    const jornada=process.argv.includes('--jornada') ? require('./jornada.cjs') : null;
+    const coordenador=jornada?.preparar(db);
     const { montar } = require('../../src/routes/cadastro.routes');
     const { expurgar, politica } = require('../../src/services/cadastro/retencao');
     const { documentos } = require('../../src/services/cadastro/termos');
@@ -128,7 +130,7 @@ async function testar(db) {
     app.use(express.json({ limit: '16kb' }));
     app.use('/cadastro', montar(db, { entregar: d => cartas.set(d.id, d), agora: () => new Date(tempo), textos: () => docs }));
     const mensagens = [];
-    if (process.argv.includes('--acesso')) app.use('/auth', require('../../src/routes/acesso.routes').montar({
+    if (jornada || process.argv.includes('--acesso')) app.use('/auth', require('../../src/routes/acesso.routes').montar({
         entregar: async d => mensagens.push(d), agora: () => tempo
     }));
     for (const rota of ['admin','auth','tarologos','consultas','avaliacoes']) app.use('/' + rota, require('../../src/routes/' + rota + '.routes'));
@@ -181,6 +183,7 @@ async function testar(db) {
             await require('./seguranca.cjs')({db,tc,adm,pedir,login,base});
             return await require('./central.cjs')({ base, db, pedir, senha, admin, adm, outroAdm, tc, login, docs });
         }
+        const comprador=await jornada?.cadastrar({db,pedir,senha,login,mensagens,avancar:()=>{tempo+=61000;}});
         const saldo = await pedir(tc, '/clientes/saldo'), historico = await pedir(tc, '/consultas/minhas');
         assert.equal(saldo.saldo, 123.45);
         assert.equal(historico[0].id, 1);
@@ -325,6 +328,7 @@ async function testar(db) {
         assert.deepEqual(await pedir(tc,'/clientes/saldo'), saldo);
         assert.deepEqual(await pedir(tc,'/consultas/minhas'), historico);
         assert.deepEqual(await db.usuario.findMany({ where: { email: conta.email } }), [conta]);
+        if (jornada) return await jornada.consultar({base,db,pedir,adm,comprador,a,tc});
         await require('./perfis.cjs')({ db, base, pedir, tc, tb, adm, credenciais, id: a.id, outroId: b.id });
         console.log('OK acesso, correção, revisão, concorrência, catálogo e legado');
         await salvar(b,dados);
@@ -385,6 +389,12 @@ async function testar(db) {
         if (process.argv.includes('--browser')) {
             await require('../browser/cadastro.cjs')(base, senha, cartas);
         }
-    } finally { io.close(); server.closeAllConnections(); server.close(); }
+    } finally {
+        if (coordenador) {
+            for (const id of io.sockets.sockets.keys()) await coordenador.sair(id);
+            coordenador.dispose();
+        }
+        io.close(); server.closeAllConnections(); server.close();
+    }
 }
 iniciar().catch(e => { console.error(e); process.exitCode = 1; });

@@ -1,35 +1,48 @@
 # Continuidade do Tarô Mediúnico
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 11](CICLO-11.md) validado. A seguir — Auditoria e regressão. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/d33e22bbafd20948b26385ebe5802c4fd0b4000f)
+**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 12](CICLO-12.md) validado. A seguir — revisão manual. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/888c52ed8e7478e6898c7aa475fa6619aa8c28a0)
 
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 10](CICLO-10.md) validado. A seguir — Desempenho e responsividade. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/4956f0c23f56135e182a0a47aaa40f69f9d5e80d)
+## Retomar em uma nova instância ou no Ubuntu
 
+A origem oficial é Guih9087/taro-mediunico-api. A branch contínua deriva de [82aa799](https://github.com/Guih9087/taro-mediunico-api/commit/82aa7995ce758b186156be7fd89742a20ccf7a16). Consulte o [roadmap](ROADMAP.md) e a [validação](TESTES.md). Em Cloud use /workspace/taro-mediunico-api e o PATH do [guia](AMBIENTE-CLOUD.md).
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 09](CICLO-09.md) validado. A seguir — Patrocinadores. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/02124c7910a2393f9b54df4f4707a4ac80b5aec2)
+```bash
+git status --short --branch
+git remote get-url origin
+ramo=feature/desenvolvimento-continuo
+git ls-remote origin "refs/heads/$ramo"
+git fetch origin "refs/heads/$ramo:refs/remotes/origin/$ramo"
+```
 
+Com a árvore limpa e a origem confirmada, selecione o ramo já existente ou acompanhe a referência remota. Compare os hashes. Havendo divergência, preserve os commits de ambos os lados para revisão.
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 08](CICLO-08.md) validado. A seguir — Administração avançada. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/dad9fe97a3c1912c59ee59bb493638073e6abffa)
+```bash
+if git show-ref --verify --quiet "refs/heads/$ramo"; then
+    git switch "$ramo" && git pull --ff-only origin "$ramo"
+else
+    git switch --track "origin/$ramo"
+fi
+git rev-parse HEAD "origin/$ramo"
+```
 
+Execute a instalação, geração do Prisma e regressão do guia com bancos descartáveis. Não fixe um commit anterior no script. Ficam para revisão humana a retenção de segurança, o navegador habitual, o toque em aparelho físico e DPAPI/ACL no Windows. Integração e produção requerem decisões separadas.
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 07](CICLO-07.md) validado. A seguir — Painel do tarólogo. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/25f981b9830c00717ee803ceb70a451c0a2b6c1f)
+## Commits anteriores conferidos no GitHub
 
+- Ciclo 01 · [a8aa3d2](https://github.com/Guih9087/taro-mediunico-api/commit/a8aa3d220063ae6b535cae94f0165b7ad478703d)
+- Ciclo 02 · [56afdde](https://github.com/Guih9087/taro-mediunico-api/commit/56afdde82ccc8ce6595ac7573527716f04124581)
+- Ciclo 03 · [a95311a](https://github.com/Guih9087/taro-mediunico-api/commit/a95311a1195087f5465c435f416c682eb45b7eaf)
+- Ciclo 04 · [8f22e62](https://github.com/Guih9087/taro-mediunico-api/commit/8f22e62d067f17805a455033aa04a08d12c254cf)
+- Ciclo 05 · [22a34d0](https://github.com/Guih9087/taro-mediunico-api/commit/22a34d0b4c8097e956fd749bbe1dd98aac598c6e)
+- Ciclo 06 · [25f981b](https://github.com/Guih9087/taro-mediunico-api/commit/25f981b9830c00717ee803ceb70a451c0a2b6c1f)
+- Ciclo 07 · [dad9fe9](https://github.com/Guih9087/taro-mediunico-api/commit/dad9fe97a3c1912c59ee59bb493638073e6abffa)
+- Ciclo 08 · [02124c7](https://github.com/Guih9087/taro-mediunico-api/commit/02124c7910a2393f9b54df4f4707a4ac80b5aec2)
+- Ciclo 09 · [4956f0c](https://github.com/Guih9087/taro-mediunico-api/commit/4956f0c23f56135e182a0a47aaa40f69f9d5e80d)
+- Ciclo 10 · [d33e22b](https://github.com/Guih9087/taro-mediunico-api/commit/d33e22bbafd20948b26385ebe5802c4fd0b4000f)
+- Ciclo 11 · [888c52e](https://github.com/Guih9087/taro-mediunico-api/commit/888c52ed8e7478e6898c7aa475fa6619aa8c28a0)
 
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 06](CICLO-06.md) validado. A seguir — Painel do cliente. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/22a34d0b4c8097e956fd749bbe1dd98aac598c6e)
-
-
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 05](CICLO-05.md) validado. A seguir — Notificações internas. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/8f22e62d067f17805a455033aa04a08d12c254cf)
-
-
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 04](CICLO-04.md) validado. A seguir — Agenda e disponibilidade. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/a95311a1195087f5465c435f416c682eb45b7eaf)
-
-
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 03](CICLO-03.md) validado. A seguir — Favoritos. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/56afdde82ccc8ce6595ac7573527716f04124581)
-
-
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 02](CICLO-02.md) validado. A seguir — Avaliações e reputação. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/a8aa3d220063ae6b535cae94f0165b7ad478703d)
-
-**Desenvolvimento contínuo** · feature/desenvolvimento-continuo · [Ciclo 01](CICLO-01-SEGURANCA.md) validado. Próximo passo — Perfis profissionais. [Base confirmada](https://github.com/Guih9087/taro-mediunico-api/commit/82aa7995ce758b186156be7fd89742a20ccf7a16)
+## Histórico anterior à branch contínua
 
 Registro histórico — AGUARDANDO REVISÃO MANUAL — [Ciclo de segurança](CICLO-01-SEGURANCA.md) em `feature/ciclo-01-seguranca`. Implementação publicada em `c51e6b0`. Consultar a ponta remota antes de retomar. [Resultados](TESTES.md) com 489 testes Linux aprovados. As seções abaixo são registros históricos.
 

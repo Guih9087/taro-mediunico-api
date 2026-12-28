@@ -187,3 +187,7 @@ input::placeholder, textarea::placeholder { color: #a08fad; }
     .account-page input, .auth-layout input { font-size: 16px; }
     .account-page .actions { flex-wrap: wrap; gap: 10px; }
 }
+
+/* A seta decorativa independe da cobertura de símbolos da fonte local. */
+.seta-catalogo { position:relative; width:.7em; height:.7em; border-top:2px solid; border-right:2px solid; flex:none; }
+.seta-catalogo::after { content:""; position:absolute; right:0; top:0; width:.9em; border-top:2px solid; transform-origin:top right; transform:rotate(-45deg); }
