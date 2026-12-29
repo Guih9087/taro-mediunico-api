@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright-core');
 
-module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => {
+module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova, editando }) => {
     const browser = await chromium.launch({ headless: true, chromiumSandbox: true,
         executablePath: process.env.CHROME_BIN || '/usr/bin/google-chrome' });
     const p = await browser.newPage({ viewport: { width: 1920, height: 1080 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
@@ -49,6 +49,15 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         await p.click('#login button[type=submit]');
         await clara.waitFor();
         await aurora.waitFor();
+        const identificador = 'Candidato #' + editando.id;
+        const emCorrecao = cartao(profissional, identificador);
+        await emCorrecao.getByRole('button', { name: 'Ver ficha completa de ' + identificador, exact: true }).waitFor();
+        assert.doesNotMatch(await emCorrecao.innerText(), /INEDITO|RASCUNHO-SECRETO|Identidade inédita/);
+        await emCorrecao.getByRole('button', { name: 'Bloquear ' + identificador, exact: true }).click();
+        await l('dialog.confirm-dialog').getByText(identificador, { exact: false }).waitFor();
+        await tecla('Escape');
+        await l('dialog.confirm-dialog').waitFor({state:'detached'});
+        console.log('OK ação de bloqueio identificada pelo mesmo candidato do cartão, sem expor o rascunho');
         // Reproduz o contrato da API carregada antes da atualização da central.
         const legado = { id: 2, nome: 'Cliente de teste', email: 'antigo@example.test', status: 'ATIVO' };
         const respostaAntiga = async persistencia => {
@@ -285,6 +294,17 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         await painelRel.locator('summary').click();
         const anuncios=l('#patrocinadores');
         await anuncios.locator('summary').click();
+        const campanhas=anuncios.locator('.campanha');
+        await campanhas.nth(3).waitFor();
+        assert.deepEqual(await campanhas.locator('.badge').allTextContents(),
+            ['Dentro da vigência','Dentro da vigência','Encerrada','Agendada']);
+        assert.equal(await campanhas.locator('time').count(),8);
+        assert.equal(await campanhas.nth(2).locator('time').last().getAttribute('datetime'),'2001-01-01T00:00:00.000Z');
+        assert.match(await campanhas.nth(2).locator('time').last().innerText(),/2000.*22:00/);
+        assert.equal(new Set(await campanhas.locator('button').evaluateAll(nos=>nos.map(n=>n.getAttribute('aria-label')))).size,4);
+        await largura(320,800);
+        await semExcesso();
+        await largura(1280,900);
         await anuncios.getByText('Nova campanha').click();
         await p.fill('#campanha-nome','Demonstração fictícia');
         await p.fill('#campanha-destino','https://exemplo.test/');
@@ -302,10 +322,14 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         await l('#campanha button[type=submit]').click();
         await anuncios.getByText('Campanha salva.').waitFor();
         assert.equal(await db.patrocinador.count({where:{ativo:false}}),1);
+        const demonstracao=campanhas.filter({hasText:'Demonstração fictícia'});
+        await demonstracao.getByText('Inativa',{exact:true}).waitFor();
         await editarCampanha.click();
         await p.check('#campanha-ativo');
         await l('#campanha button[type=submit]').click();
         await anuncios.getByText('Campanha salva.').waitFor();
+        await demonstracao.getByText('Dentro da vigência',{exact:true}).waitFor();
+        console.log('OK quatro estados de campanha, período local e reativação');
         const titular = await browser.newPage({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
         titular.setDefaultTimeout(12000);
         await titular.goto(base+'/index.html#/entrar');
@@ -332,6 +356,16 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         assert.match(await pub.locator('a').getAttribute('rel'),/noreferrer/);
         if (process.env.CAPTURAS_CICLOS) await pub.screenshot({path:require('node:path').join(process.env.CAPTURAS_CICLOS,'10-publicidade.png')});
         const perfil = titular.locator('.reader-card').filter({hasText:'Aurora das Cartas'});
+        await perfil.locator('summary').click();
+        const baralhos = await perfil.locator('.baralhos').innerText();
+        const fotoPublica = await perfil.locator('img.avatar').getAttribute('src');
+        const conferirFicha = async () => {
+            const ficha = titular.locator('.professional-detail');
+            assert.equal(await ficha.locator('.baralhos').innerText(), baralhos);
+            assert.equal(await ficha.locator('img.avatar').getAttribute('src'), fotoPublica);
+            await ficha.locator('img.avatar').evaluate(img => img.decode());
+            assert.ok(await ficha.evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+        };
         await perfil.getByText('♡ Favoritar',{exact:true}).click();
         await perfil.getByText('♥ Remover dos favoritos',{exact:true}).waitFor();
         await titular.goto(base+'/index.html#/cliente');
@@ -355,6 +389,7 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         await centralAvisos.getByText('(0 não lidas)',{exact:true}).waitFor();
         await titular.locator('#favoritos').getByText('Encontrar profissionais').waitFor();
         await titular.goto(base+'/index.html#/profissional/'+dupla.id);
+        await conferirFicha();
         await titular.getByText('Reputação',{exact:true}).click();
         const reputacao = titular.locator('details.panel-section').filter({hasText:'Reputação'});
         await reputacao.getByText(/Ótima experiência/).waitFor();
@@ -362,6 +397,7 @@ module.exports = async ({ base, senha, db, logo }, { dupla, candidataNova }) => 
         if (process.env.CAPTURAS_CICLOS) await reputacao.screenshot({
             path:path.join(process.env.CAPTURAS_CICLOS,'03-reputacao.png')});
         await titular.goto(base+'/index.html#/agendar/'+dupla.id);
+        await conferirFicha();
         await titular.getByText('Próximos horários',{exact:true}).click();
         const agenda = titular.locator('.agenda');
         await agenda.locator('select').selectOption('mes');

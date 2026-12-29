@@ -30,6 +30,11 @@
 .reader-booking { margin-top: 20px; }
 .professional-page { max-width: 920px; }
 .professional-detail h1, .booking-result h1, .booking-pending h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.professional-title { display: flex; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.professional-title .avatar { flex: none; width: clamp(56px, 12vw, 80px); height: auto; aspect-ratio: 1; }
+.professional-title h1 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.professional-detail .specialty, .baralhos { overflow-wrap: anywhere; }
+.professional-title img, .reader-top img { object-fit: cover; }
 .professional-page .actions { margin-top: 25px; flex-wrap: wrap; }
 .booking-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px; align-items: start; }
 .booking-page .actions, .confirm-dialog .actions { flex-wrap: wrap; }
@@ -48,6 +53,7 @@
 .profile-summary h3 { margin: 0 0 6px; }
 .profile-summary p { margin: 0; overflow-wrap: anywhere; font-size: .85rem; }
 .profile-form { margin-top: 30px; }
+.profile-form .button[hidden] { display: none; }
 .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .metric { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 23px; }
 .metric p { font-size: .8rem; color: var(--muted); margin-bottom: 12px; }
@@ -134,6 +140,9 @@
 .patrocinio small { color:#cbbadf; }
 .patrocinio a { color:#edcb90; text-decoration:underline; }
 .patrocinio img { width:88px; height:44px; object-fit:contain; }
+.campanha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: center; gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.campanha p { margin: .35rem 0 0; }
+.campanha .button { justify-self: start; max-width: 100%; white-space: normal; }
 #campanha { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-block:1rem; }
 #periodo, #campanha { grid-template-columns:repeat(auto-fit,minmax(min(100%, 185px),1fr)); }
 #campanha > :is(h3,div,button,.field:has(input[type=file])) { grid-column:1/-1; }

@@ -77,16 +77,18 @@ export function gestao(signal, tipo = 'TAROLOGO') {
         }, pagina => {
         const lista = el('div', { class: 'admin-list', tabindex: 0, 'aria-label': 'Resultados de ' + plural }, pagina.dados.map(t => {
             const acoes = el('div', { class: 'actions admin-actions' });
+            const nome = t.nome?.trim() || (cliente ? 'Cliente #' : 'Candidato #') + t.id;
+            const identificacao = t.nome?.trim() ? `${nome} (ID #${t.id})` : nome;
             for (const [status, texto] of cliente ? [['ATIVO', 'Desbloquear'], ['BLOQUEADO', 'Bloquear']] : t.status === 'BLOQUEADO' ? [['PENDENTE', 'Desbloquear para análise'], ['APROVADO', 'Restaurar aprovação anterior']] : [['BLOQUEADO', 'Bloquear']]) {
                 if (t.status === status) continue;
                 if (t.status === 'INATIVO') break;
                 acoes.append(el('button', { type: 'button', class: status === 'APROVADO' ? 'button button-small' : 'button button-outline button-small',
-                    'aria-label': `${texto} ${t.nome}`, onClick: async () => {
+                    'aria-label': `${texto} ${nome}`, onClick: async () => {
                         if (alterando || signal.aborted) return;
                         alterando = true;
                         const botoes = [...acoes.querySelectorAll('button')]; botoes.forEach(b => { b.disabled = true; });
                         try {
-                            if (!await confirmar(`${t.nome} (ID #${t.id})`, texto, signal, cliente ? 'cliente' : 'profissional') || signal.aborted) return;
+                            if (!await confirmar(identificacao, texto, signal, cliente ? 'cliente' : 'profissional') || signal.aborted) return;
                             mensagem.replaceChildren(aviso('Atualizando o cadastro…'));
                             await requisitar(`/admin/${plural}/${t.id}/status`, { method: 'PATCH', auth: true, body: { status, statusAnterior: t.status }, signal });
                             if (!signal.aborted) {
@@ -97,8 +99,8 @@ export function gestao(signal, tipo = 'TAROLOGO') {
                         finally { alterando = false; botoes.forEach(b => { b.disabled = false; }); }
                     } }, texto));
             }
-            if (t.ficha) return cartao(t, acoes, signal);
-            return el('article', { class: 'admin-reader' }, el('div', {}, el('h3', {}, t.nome), el('p', { class: 'muted' }, t.email),
+            if (t.ficha) return cartao({ ...t, nome }, acoes, signal);
+            return el('article', { class: 'admin-reader' }, el('div', {}, el('h3', {}, nome), el('p', { class: 'muted' }, t.email),
                 el('p', {}, `ID #${t.id}`), el('p', { class: 'muted' }, t.criadoEm ? 'Cadastro: ' + data(t.criadoEm) : 'Cadastro sem data informada'),
                 cliente ? null : el('p', {}, t.especialidade || 'Especialidade não informada')), selo(t.status), acoes);
         }));

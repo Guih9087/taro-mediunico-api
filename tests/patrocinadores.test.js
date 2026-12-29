@@ -6,6 +6,15 @@ const { PNG }=require('pngjs');
 const logo=PNG.sync.write(new PNG({width:16,height:16,fill:true})).toString('base64');
 const base={nome:'Exemplo',destino:'https://exemplo.test',ativo:true,ordem:0,logo,
     espacos:['inicio'],inicio:'2026-01-01T00:00:00.000Z',fim:'2027-01-01T00:00:00.000Z'};
+test('Lista de campanhas respeita ativação, início inclusivo e fim exclusivo',async()=>{
+    const {vigencia}=await import('../public/js/celestial/patrocinios.mjs');
+    const inicio=Date.parse(base.inicio), fim=Date.parse(base.fim);
+    assert.equal(vigencia(base,inicio-1),'Agendada');
+    assert.equal(vigencia(base,inicio),'Dentro da vigência');
+    assert.equal(vigencia(base,fim-1),'Dentro da vigência');
+    assert.equal(vigencia(base,fim),'Encerrada');
+    for(const agora of [inicio-1,inicio,fim]) assert.equal(vigencia({...base,ativo:false},agora),'Inativa');
+});
 test('Campanhas limitam destino, imagem e datas',()=>{
     assert.equal(validar(base).destino,'https://exemplo.test/');
     for (const destino of ['http://exemplo.test','javascript:void(0)','https://a:b@exemplo.test','//exemplo.test','https://exemplo.test a'])

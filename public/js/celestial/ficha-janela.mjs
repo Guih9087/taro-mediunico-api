@@ -5,7 +5,7 @@ import { dados, profissional, documentos, historico, seguranca } from './ficha-c
 import { consultas, financeiro, avaliacoes } from './ficha-atividade.mjs';
 
 export function cartao(t, acoes, signal) {
-    const nome = t.nome || 'Candidato #' + t.id;
+    const nome = t.nome;
     const abrir = e => ficha(t.id, signal, e.currentTarget);
     const info = botao([avatar(t.foto, nome), el('span', { class: 'cartao-texto' },
         el('strong', {}, nome), el('span', {}, t.email + ' · ID #' + t.id),
@@ -14,6 +14,7 @@ export function cartao(t, acoes, signal) {
     info.setAttribute('aria-haspopup', 'dialog');
     const ver = botao([el('span', { 'aria-hidden': 'true' }, '✧'), 'Ver ficha completa'], abrir, 'button button-small cartao-ver');
     ver.setAttribute('aria-haspopup', 'dialog');
+    ver.setAttribute('aria-label', 'Ver ficha completa de ' + nome);
     acoes.prepend(ver);
     return el('article', { class: 'admin-reader cartao-conta' }, info, selo(t.status), acoes);
 }

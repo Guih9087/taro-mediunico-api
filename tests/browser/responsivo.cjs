@@ -63,6 +63,12 @@ async function testar({base,senha,mesa},dupla) {
                 ['cadastro/tarologo','#cadastro-email'],['recuperar','#recuperar'],['entrar/cliente','#login-email']]) {
                 await abrir(c,rota);
                 await medir(c,rota.replace('/','-'),sel);
+                if (rota==='catalogo') {
+                    const idioma=c.getByRole('combobox',{name:'Idiomas de atendimento'});
+                    assert.ok(await idioma.isDisabled());
+                    await c.getByText(/Nenhum profissional informou/).waitFor();
+                    assert.equal(await c.locator('.reader-card').count(),2);
+                }
             }
             const contraste=await c.evaluate(()=>{
                 const luminosidade=hex=>{
@@ -97,6 +103,29 @@ async function testar({base,senha,mesa},dupla) {
             await entrar(t,dupla.email);
             await t.locator('#minha-agenda summary').first().click();
             await medir(t,'tarologo','#minha-agenda form');
+            await t.setViewportSize({width:375,height:812});
+            const form=t.locator('#perfil-profissional');
+            const informar=form.getByRole('button',{name:'Informar idiomas de atendimento'});
+            await informar.click();
+            const portugues=form.getByRole('checkbox',{name:'Português',exact:true});
+            assert.ok(await portugues.evaluate(n=>document.activeElement===n && !n.checked));
+            await portugues.check();
+            await form.getByRole('button',{name:'Salvar meu perfil'}).click();
+            await form.getByText('Perfil atualizado com sucesso.').waitFor();
+            assert.ok(await informar.isHidden());
+            await t.reload();
+            await form.locator('.oferta summary').click();
+            assert.ok(await portugues.isChecked());
+            assert.ok(await informar.isHidden());
+            await abrir(t,'catalogo');
+            const idioma=t.getByRole('combobox',{name:'Idiomas de atendimento'});
+            await idioma.selectOption('Português');
+            assert.equal(await t.locator('.reader-card').count(),1);
+            await t.locator('.reader-card').getByText('Aurora das Cartas').waitFor();
+            await t.getByLabel('Anos mínimos').fill('90');
+            await t.getByRole('button',{name:'Limpar filtros'}).click();
+            assert.equal(await t.locator('.reader-card').count(),2);
+            console.log('OK idioma informado pelo titular, persistência, filtro e retorno ao catálogo completo');
             await t.close();
             const a=await pagina();
             await abrir(a,'entrar');

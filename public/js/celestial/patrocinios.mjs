@@ -1,4 +1,4 @@
-import { el,campo,envio,carregar,aviso } from './ui.mjs';
+import { el,campo,envio,carregar,aviso,data } from './ui.mjs';
 import { requisitar } from './api.mjs';
 
 function cartao({nome,logo,destino}) {
@@ -18,6 +18,33 @@ export function publicidade(signal,espaco) {
     return alvo;
 }
 const local=d=>new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+export function vigencia(c, agora=Date.now()) {
+    if (!c.ativo) return 'Inativa';
+    if (agora < Date.parse(c.inicio)) return 'Agendada';
+    return agora < Date.parse(c.fim) ? 'Dentro da vigência' : 'Encerrada';
+}
+
+function campanha(c, editar, signal) {
+    const estado=el('strong',{class:'badge'});
+    // Mantém o estado correto quando a Central fica aberta na mudança de período.
+    let timer;
+    function atualizar() {
+        const agora=Date.now();
+        estado.textContent=vigencia(c,agora);
+        if (!c.ativo) return;
+        const proximo=[c.inicio,c.fim].map(Date.parse).find(t=>t>agora);
+        if (proximo) timer=setTimeout(atualizar,Math.min(proximo-agora,2147483647));
+    }
+    atualizar();
+    if (timer) signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+    const espacos=[c.inicial && 'Página inicial', c.catalogo && 'Catálogo'].filter(Boolean).join(' e ');
+    return el('article',{class:'campanha'},cartao({...c,destino:null}),
+        el('div',{},estado,
+            el('p',{},el('time',{datetime:c.inicio},data(c.inicio)), ' até ', el('time',{datetime:c.fim},data(c.fim))),
+            el('p',{class:'muted'},espacos+' · Ordem '+c.ordem+' · #'+c.id)),
+        el('button',{type:'button',class:'button button-outline button-small',
+            'aria-label':'Editar '+c.nome+' #'+c.id,onClick:()=>editar(c)},'Editar '+c.nome));
+}
 export function patrocinadores(signal) {
     const rota='/admin/patrocinadores', lista=el('div'), editor=el('div');
     const painel=el('details',{id:'patrocinadores',class:'panel-section'},el('summary',{},'Patrocinadores'),
@@ -28,9 +55,8 @@ export function patrocinadores(signal) {
         controle=new AbortController();
         const atual=AbortSignal.any([signal,controle.signal]);
         carregar(lista,atual,()=>requisitar(rota+'?pagina='+p,{signal:atual,auth:true}),r=>
-            el('div',{},r.itens.map(c=>el('article',{class:'panel-section'},cartao({...c,destino:null}),
-                el('p',{},(c.ativo?'Ativada':'Inativa')+' · Ordem '+c.ordem),
-                el('button',{class:'button button-outline',onClick:()=>editar(c)},'Editar '+c.nome))),
+            el('div',{},el('p',{class:'muted'},'Horários locais. A exibição depende do espaço e da ordem de cada campanha.'),
+                r.itens.map(c=>campanha(c,editar,atual)),
                 el('div',{class:'actions'},p>1?el('button',{class:'button',onClick:()=>buscar(p-1)},'Voltar'):null,
                 r.mais?el('button',{class:'button',onClick:()=>buscar(p+1)},'Mais campanhas'):null)));
     }

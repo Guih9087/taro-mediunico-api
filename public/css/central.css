@@ -145,6 +145,8 @@ html:has(.ficha[open]) { overflow: hidden; }
 .oferta .check-field input { width: 1.1rem; flex: none; }
 .oferta-filtros { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .oferta-filtros label { min-width: 0; font-size: .9rem; }
+.oferta-filtros .field-hint { grid-column: 1 / -1; font-size: .85rem; }
+.oferta-filtros select:disabled { border-color: var(--line); color: var(--muted); }
 .oferta-filtros :is(input,select) { display: block; width: 100%; margin-top: .45rem; padding: .7rem; border-radius: .75rem; background: #241737; color: #fff4d5; border: 1px solid #ad91b5; }
 
 .agenda { max-width: 100%; margin-block: 1rem; }
